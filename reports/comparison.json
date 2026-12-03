@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "baseline": "tp8",
+  "treatment": "pd",
+  "same_200_ordered_inputs": true,
+  "same_official_client": true,
+  "same_warmup_prompt": true,
+  "same_per_request_cached_counts": true,
+  "requests_with_different_cached_counts": 0,
+  "pd_relative_to_tp8_pct": {
+    "output_tok_s": 80.59261133388291,
+    "duration_s": -44.62674897860679,
+    "ttft_mean_ms": 122.61141901746613,
+    "ttft_p99_ms": -13.449521312264888,
+    "tpot_mean_ms": -71.1632434561525,
+    "tpot_p99_ms": -69.66706401950604,
+    "e2e_p99_ms": -55.41037487455319
+  }
+}

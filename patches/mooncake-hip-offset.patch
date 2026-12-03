@@ -1,0 +1,359 @@
+diff --git a/mooncake-transfer-engine/include/transfer_metadata.h b/mooncake-transfer-engine/include/transfer_metadata.h
+index 228003d9..bd104f91 100644
+--- a/mooncake-transfer-engine/include/transfer_metadata.h
++++ b/mooncake-transfer-engine/include/transfer_metadata.h
+@@ -228,6 +228,14 @@ class TransferMetadata {
+ 
+     int removeLocalMemoryBuffer(void *addr, bool update_metadata);
+ 
++    // Removes the buffer at addr only when pred accepts the entry, so
++    // transports sharing an address in the local buffer list remove only
++    // their own entries.
++    int removeLocalMemoryBuffer(
++        void *addr, const std::function<bool(const BufferDesc &)> &pred,
++        bool update_metadata);
++
++
+     int addLocalSegment(SegmentID segment_id, const std::string &segment_name,
+                         std::shared_ptr<SegmentDesc> &&desc);
+ 
+diff --git a/mooncake-transfer-engine/include/transport/hip_transport/hip_transport.h b/mooncake-transfer-engine/include/transport/hip_transport/hip_transport.h
+index a8f48c35..145569b6 100644
+--- a/mooncake-transfer-engine/include/transport/hip_transport/hip_transport.h
++++ b/mooncake-transfer-engine/include/transport/hip_transport/hip_transport.h
+@@ -9,6 +9,8 @@
+ #include <memory>
+ #include <mutex>
+ #include <string>
++#include <unordered_map>
++#include <unordered_set>
+ #include <vector>
+ #include <utility>
+ 
+@@ -90,6 +92,14 @@ class HipTransport : public Transport {
+     bool use_fabric_mem_;
+ 
+     std::mutex register_mutex_;
++    // Registered sub-range address → its hipMalloc base; base → live alias
++    // count. One IPC registration per base, removed by the last unregister.
++    std::unordered_map<uint64_t, uint64_t> registered_addr_to_base_;
++    std::unordered_map<uint64_t, size_t> registered_base_refs_;
++    // Addresses registerLocalMemory deliberately skipped (e.g. host memory
++    // left to other transports), distinguishing them from never-registered
++    // ones at unregister time.
++    std::unordered_set<uint64_t> skipped_addrs_;
+ 
+     // Stream and event pools for async operations
+     StreamPool stream_pool_;
+diff --git a/mooncake-transfer-engine/src/transfer_metadata.cpp b/mooncake-transfer-engine/src/transfer_metadata.cpp
+index 31488612..e94d458b 100644
+--- a/mooncake-transfer-engine/src/transfer_metadata.cpp
++++ b/mooncake-transfer-engine/src/transfer_metadata.cpp
+@@ -1409,6 +1409,13 @@ int TransferMetadata::addLocalMemoryBuffer(const BufferDesc &buffer_desc,
+ 
+ int TransferMetadata::removeLocalMemoryBuffer(void *addr,
+                                               bool update_metadata) {
++    return removeLocalMemoryBuffer(
++        addr, [](const BufferDesc &) { return true; }, update_metadata);
++}
++
++int TransferMetadata::removeLocalMemoryBuffer(
++    void *addr, const std::function<bool(const BufferDesc &)> &pred,
++    bool update_metadata) {
+     bool addr_exist = false;
+     {
+         RWSpinlock::WriteGuard guard(segment_lock_);
+@@ -1418,12 +1425,12 @@ int TransferMetadata::removeLocalMemoryBuffer(void *addr,
+         segment_desc = new_segment_desc;
+         for (auto iter = segment_desc->buffers.begin();
+              iter != segment_desc->buffers.end(); ++iter) {
+-            if (iter->addr == (uint64_t)addr
++            if ((iter->addr == (uint64_t)addr
+ #ifdef USE_CXL
+                 ||
+                 (iter->offset + segment_desc->cxl_base_addr) == (uint64_t)addr
+ #endif
+-            ) {
++                 ) && pred(*iter)) {
+                 segment_desc->buffers.erase(iter);
+                 addr_exist = true;
+                 break;
+diff --git a/mooncake-transfer-engine/src/transport/hip_transport/hip_transport.cpp b/mooncake-transfer-engine/src/transport/hip_transport/hip_transport.cpp
+index 71031c3b..cfe47f86 100644
+--- a/mooncake-transfer-engine/src/transport/hip_transport/hip_transport.cpp
++++ b/mooncake-transfer-engine/src/transport/hip_transport/hip_transport.cpp
+@@ -652,6 +652,22 @@ Status HipTransport::submitTransferTask(
+     return Status::OK();
+ }
+ 
++namespace {
++
++// Matches the descs this transport published into the shared local buffer
++// list. Under multi-protocol the protocol field is authoritative; without it,
++// the serialized IPC/fabric handle is the discriminator (only GPU-IPC
++// transports fill shm_name, and they never coexist with HIP in one build).
++bool isOwnDesc(const TransferMetadata::BufferDesc& desc) {
++#ifdef ENABLE_MULTI_PROTOCOL
++    return desc.protocol == "hip";
++#else
++    return !desc.shm_name.empty();
++#endif
++}
++
++}  // namespace
++
+ int HipTransport::registerLocalMemory(void* addr, size_t length,
+                                       const std::string& location,
+                                       bool remote_accessible,
+@@ -680,27 +696,65 @@ int HipTransport::registerLocalMemory(void* addr, size_t length,
+                 LOG(INFO) << "HipTransport: skipping non-device memory " << addr
+                           << ", leaving it to other transports";
+             }
++            skipped_addrs_.insert((uint64_t)addr);
++            return 0;
++        }
++
++        // Resolve the true hipMalloc base address. Framework caching
++        // allocators (PyTorch, etc.) sub-allocate tensors within larger
++        // hipMalloc segments. hipIpcGetMemHandle always returns a handle for
++        // the entire segment, so we must register at segment granularity or
++        // relocateSharedMemoryAddress() maps every sub-range back onto the
++        // segment base and the peer silently reads the wrong bytes.
++        void* base_ptr = nullptr;
++        size_t alloc_size = 0;
++        if (!checkHip(hipMemGetAddressRange((hipDeviceptr_t*)&base_ptr,
++                                            &alloc_size, (hipDeviceptr_t)addr),
++                      "HipTransport: hipMemGetAddressRange failed")) {
++            return -1;
++        }
++
++        // Re-registering the same address is idempotent; a new sub-range of
++        // an already exported allocation just takes another reference.
++        uint64_t base = (uint64_t)base_ptr;
++        if (!registered_addr_to_base_.emplace((uint64_t)addr, base).second) {
++            return 0;
++        }
++        auto it = registered_base_refs_.find(base);
++        if (it != registered_base_refs_.end()) {
++            it->second++;
+             return 0;
+         }
+ 
+         // Get IPC handle
+         hipIpcMemHandle_t handle;
+-        if (!checkHip(hipIpcGetMemHandle(&handle, addr),
++        if (!checkHip(hipIpcGetMemHandle(&handle, base_ptr),
+                       "HipTransport: hipIpcGetMemHandle failed")) {
++            registered_addr_to_base_.erase((uint64_t)addr);
+             return -1;
+         }
+ 
+         // Register buffer with metadata
+         (void)remote_accessible;
+         BufferDesc desc;
+-        desc.addr = (uint64_t)addr;
+-        desc.length = length;
++        desc.addr = (uint64_t)base_ptr;
++        desc.length = alloc_size;
+         desc.name = location;
+         desc.shm_name = serializeBinaryData(&handle, sizeof(hipIpcMemHandle_t));
+ #ifdef ENABLE_MULTI_PROTOCOL
+         desc.protocol = "hip";
+ #endif
+-        return metadata_->addLocalMemoryBuffer(desc, true);
++        int rc = metadata_->addLocalMemoryBuffer(desc, true);
++        if (rc == 0) {
++            registered_base_refs_[base] = 1;
++        } else {
++            // addLocalMemoryBuffer appends the desc before publishing it;
++            // drop the leftover so a failed registration leaves nothing
++            // behind for a later rollback or unregister to miss.
++            metadata_->removeLocalMemoryBuffer((void*)base, isOwnDesc, false);
++            registered_addr_to_base_.erase((uint64_t)addr);
++        }
++        return rc;
+     }
+ 
+     // Fabric memory registration
+@@ -712,6 +766,7 @@ int HipTransport::registerLocalMemory(void* addr, size_t length,
+             LOG(WARNING) << "Memory region " << addr
+                          << " is not allocated by hipMemCreate, "
+                          << "but it can be used as local buffer";
++            skipped_addrs_.insert((uint64_t)addr);
+             return 0;
+         }
+ 
+@@ -728,15 +783,38 @@ int HipTransport::registerLocalMemory(void* addr, size_t length,
+             real_size = (length + granularity - 1) & ~(granularity - 1);
+         }
+ 
++        // Sub-ranges of one allocation share its page-granular registration.
++        // Track aliases and reference-count them like the IPC path so an
++        // unregister cannot consume another alias's registration. The
++        // shareable handle for the page is exported only once, so drop the
++        // retained allocation handle on these fast paths.
++        uint64_t page = (uint64_t)real_addr;
++        if (!registered_addr_to_base_.emplace((uint64_t)addr, page).second) {
++            (void)hipMemRelease(handle);
++            return 0;
++        }
++        auto refs_it = registered_base_refs_.find(page);
++        if (refs_it != registered_base_refs_.end()) {
++            refs_it->second++;
++            (void)hipMemRelease(handle);
++            return 0;
++        }
++
+         // Export shareable handle
+         hipxFabricHandle export_handle_raw = {};
+         if (!checkHip(
+                 hipMemExportToShareableHandle(&export_handle_raw, handle,
+                                               HIPX_MEM_HANDLE_TYPE_FABRIC, 0),
+                 "HipTransport: hipMemExportToShareableHandle failed")) {
++            registered_addr_to_base_.erase((uint64_t)addr);
++            (void)hipMemRelease(handle);
+             return -1;
+         }
+         export_handle_raw.pid = getpid();
++        // The shareable handle keeps the allocation alive on its own; drop
++        // the reference taken above so registrations do not accumulate
++        // retains over the process lifetime.
++        (void)hipMemRelease(handle);
+ 
+         (void)remote_accessible;
+         BufferDesc desc;
+@@ -745,12 +823,54 @@ int HipTransport::registerLocalMemory(void* addr, size_t length,
+         desc.name = location;
+         desc.shm_name = serializeBinaryData((const void*)&export_handle_raw,
+                                             sizeof(hipxFabricHandle));
+-        return metadata_->addLocalMemoryBuffer(desc, true);
++#ifdef ENABLE_MULTI_PROTOCOL
++        desc.protocol = "hip";
++#endif
++        int rc = metadata_->addLocalMemoryBuffer(desc, true);
++        if (rc == 0) {
++            registered_base_refs_[page] = 1;
++        } else {
++            // addLocalMemoryBuffer appends the desc before publishing it;
++            // drop the leftover so a failed registration leaves nothing
++            // behind for a later rollback or unregister to miss.
++            metadata_->removeLocalMemoryBuffer(real_addr, isOwnDesc, false);
++            registered_addr_to_base_.erase((uint64_t)addr);
++        }
++        return rc;
+     }
+ }
+ 
+ int HipTransport::unregisterLocalMemory(void* addr, bool update_metadata) {
+-    return metadata_->removeLocalMemoryBuffer(addr, update_metadata);
++    // Hold register_mutex_ through the metadata removal, mirroring the
++    // register path, so a concurrent register of another sub-range cannot
++    // republish the buffer in between.
++    std::lock_guard<std::mutex> lock(register_mutex_);
++    auto alias_it = registered_addr_to_base_.find((uint64_t)addr);
++    if (alias_it == registered_addr_to_base_.end()) {
++        // The address is not one we registered. If it equals a live base or
++        // page, slab-level cleanup must not drop the shared registration
++        // while its aliases are still alive.
++        if (registered_base_refs_.count((uint64_t)addr)) {
++            return ERR_ADDRESS_NOT_REGISTERED;
++        }
++        // Skipped registrations belong to another transport; addresses we
++        // never saw are invalid or repeated unregisters.
++        if (skipped_addrs_.erase((uint64_t)addr) > 0) {
++            return 0;
++        }
++        return ERR_ADDRESS_NOT_REGISTERED;
++    }
++    uint64_t base = alias_it->second;
++    registered_addr_to_base_.erase(alias_it);
++    skipped_addrs_.erase((uint64_t)addr);
++    // Both maps are updated in pairs under this mutex, so the base always
++    // has a refcount entry here. Only the last alias removes the shared
++    // registration, whether it is keyed by IPC allocation base or fabric
++    // physical page.
++    if (--registered_base_refs_[base] > 0) return 0;
++    registered_base_refs_.erase(base);
++    return metadata_->removeLocalMemoryBuffer((void*)base, isOwnDesc,
++                                              update_metadata);
+ }
+ 
+ int HipTransport::relocateSharedMemoryAddress(uint64_t& dest_addr,
+diff --git a/mooncake-transfer-engine/src/transport/rdma_transport/rdma_transport.cpp b/mooncake-transfer-engine/src/transport/rdma_transport/rdma_transport.cpp
+index e2850d9a..2f693f5b 100644
+--- a/mooncake-transfer-engine/src/transport/rdma_transport/rdma_transport.cpp
++++ b/mooncake-transfer-engine/src/transport/rdma_transport/rdma_transport.cpp
+@@ -40,6 +40,22 @@
+ 
+ namespace mooncake {
+ 
++namespace {
++
++// Mirrors the ownership test the submit path already uses (see the
++// buffer.protocol checks below): descs published by this transport, plus
++// legacy descs with no protocol field. Without this, RDMA's removal can
++// erase a same-address desc belonging to HIP/nvlink, which now filter.
++bool isOwnRdmaDesc(const TransferMetadata::BufferDesc &desc) {
++#ifdef ENABLE_MULTI_PROTOCOL
++    return desc.protocol.empty() || desc.protocol == "rdma";
++#else
++    return desc.shm_name.empty();
++#endif
++}
++
++}  // namespace
++
+ static bool MCIbRelaxedOrderingEnabled = false;
+ static int MCIbRelaxedOrderingMode = 2;
+ 
+@@ -372,7 +388,7 @@ int RdmaTransport::registerLocalMemoryInternal(void *addr, size_t length,
+         size_t n = std::min(committed, chunks.size());
+         for (size_t ri = 0; ri < n; ++ri) {
+             int rc = metadata_->removeLocalMemoryBuffer(
+-                chunks[ri].first, /*update_metadata=*/false);
++                chunks[ri].first, isOwnRdmaDesc, /*update_metadata=*/false);
+             if (rc)
+                 LOG(WARNING) << "Rollback: failed to remove metadata for chunk "
+                                 "at "
+@@ -565,7 +581,7 @@ int RdmaTransport::unregisterLocalMemoryInternal(void *addr,
+         // chunk); publish once after all removals, below.
+         for (uint64_t ca : chunk_addrs) {
+             int rc = metadata_->removeLocalMemoryBuffer(
+-                reinterpret_cast<void *>(ca), /*update_metadata=*/false);
++                reinterpret_cast<void *>(ca), isOwnRdmaDesc, /*update_metadata=*/false);
+             if (rc && !first_err) first_err = rc;
+         }
+ 
+@@ -616,7 +632,7 @@ int RdmaTransport::unregisterLocalMemoryInternal(void *addr,
+         return first_err;
+     }
+ 
+-    int rc = metadata_->removeLocalMemoryBuffer(addr, update_metadata);
++    int rc = metadata_->removeLocalMemoryBuffer(addr, isOwnRdmaDesc, update_metadata);
+     if (rc) return rc;
+ 
+     // force_sequential is used by batch operations to avoid nested parallelism
+diff --git a/mooncake-transfer-engine/src/transport/tcp_transport/tcp_transport.cpp b/mooncake-transfer-engine/src/transport/tcp_transport/tcp_transport.cpp
+index 25db90bd..140273fa 100644
+--- a/mooncake-transfer-engine/src/transport/tcp_transport/tcp_transport.cpp
++++ b/mooncake-transfer-engine/src/transport/tcp_transport/tcp_transport.cpp
+@@ -480,7 +480,18 @@ int TcpTransport::registerLocalMemory(void* addr, size_t length,
+ }
+ 
+ int TcpTransport::unregisterLocalMemory(void* addr, bool update_metadata) {
+-    return metadata_->removeLocalMemoryBuffer(addr, update_metadata);
++    // Remove only the descs this transport published. Under multi-protocol
++    // the protocol field is authoritative; otherwise ours are the entries
++    // without a serialized IPC handle.
++    static const std::function<bool(const BufferDesc&)> own_desc =
++        [](const BufferDesc& desc) {
++#ifdef ENABLE_MULTI_PROTOCOL
++            return desc.protocol == "tcp";
++#else
++            return desc.shm_name.empty();
++#endif
++        };
++    return metadata_->removeLocalMemoryBuffer(addr, own_desc, update_metadata);
+ }
+ 
+ int TcpTransport::registerLocalMemoryBatch(

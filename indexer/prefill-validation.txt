@@ -1,0 +1,4 @@
+SCORER: BF16 reference=True, rows=32, heads=32, context=65536, ms=0.2837
+SCORER: BF16 reference=False, rows=32, heads=32, context=65536, ms=0.2038
+PASS: FP8 score finite, top-512 overlap=1.000000, device=AMD Instinct MI300X
+PASS: FP8 scorer unaligned short contexts 1/15/17/1023

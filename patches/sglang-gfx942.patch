@@ -1,0 +1,710 @@
+--- a/python/sglang/kernels/ops/attention/dsv4/candidate_blocks.py
++++ b/python/sglang/kernels/ops/attention/dsv4/candidate_blocks.py
+@@ -115,6 +115,17 @@
+         if max_seqlen == 0:
+             max_seqlen = max_len
+         out = scores.new_empty(num_tokens, (max_seqlen + 7) // 8, dtype=torch.float32)
++    if torch.version.hip is not None and scores.is_cuda:
++        from .candidate_blocks_hip import _candidate_block_scores_kernel
++
++        # HIP 复用已有的 Triton 分块归约，跳过 CUDA C++ JIT。
++        active_lens = torch.where(seq_lens > topk * 8, seq_lens, 0) if topk else seq_lens
++        _candidate_block_scores_kernel[(scores.shape[0], triton.cdiv(out.shape[1], 256))](
++            scores, active_lens, out, scores.stride(0), scores.shape[1],
++            out.shape[1], out.stride(0),
++            BLOCK_SIZE=8, BLOCKS_PER_PROGRAM=256, FILL_TAIL=False,
++        )
++        return out
+     module = _jit_block_amax_module(scores.dtype, out.dtype)
+     module.amax8_varlen(scores, seq_lens, out, topk)
+     return out
+--- a/python/sglang/kernels/ops/moe/rocm_moe_utils.py
++++ b/python/sglang/kernels/ops/moe/rocm_moe_utils.py
+@@ -13,6 +13,66 @@
+ 
+ _is_hip = is_hip()
+ _use_aiter = get_bool_env_var("SGLANG_USE_AITER") and _is_hip
++
++
++def rocm_mxfp4_a16w4(
++    hidden_states: torch.Tensor,
++    w1: torch.Tensor,
++    w2: torch.Tensor,
++    w1_scale: torch.Tensor,
++    w2_scale: torch.Tensor,
++    topk_weights: torch.Tensor,
++    topk_ids: torch.Tensor,
++    swiglu_limit: float,
++    expert_map: Optional[torch.Tensor] = None,
++) -> torch.Tensor:
++    """gfx942 原生存储 MXFP4 的两阶段 MoE，保留 DeepSeek 的激活截断。"""
++    from aiter.ops.triton.fusions.fused_routing_from_topk import fused_routing_from_topk
++    from aiter.ops.triton.moe.moe_op_gemm_a16w4 import moe_gemm_a16w4
++    from aiter.ops.triton.moe.moe_routing.routing import ExptData, RoutingData
++
++    gates = topk_ids.numel()
++    experts = expert_map.numel() if expert_map is not None else w1.shape[0]
++    topk = topk_ids.shape[1]
++    if gates <= 4096:
++        hist, gather, scatter, weights = fused_routing_from_topk(
++            topk_weights.contiguous(), topk_ids.contiguous(), experts,
++        )
++    else:
++        # 预填充超过融合路由的 4096 项上限时，整批排序，避免重复读取专家权重。
++        ids = topk_ids.flatten()
++        gather = torch.argsort(ids, stable=True).to(torch.int32)
++        scatter = torch.empty_like(gather)
++        scatter.scatter_(0, gather.long(), torch.arange(gates, device=ids.device, dtype=torch.int32))
++        weights = topk_weights.flatten()[gather.long()]
++        hist = torch.histc(ids.float(), bins=experts, min=0, max=experts - 1).to(torch.int32)
++    block_m = max(16, min(triton.next_power_of_2(max(1, gates // experts)), 128))
++    zero = torch.zeros(1, device=hist.device, dtype=torch.int32)
++    raw_offsets = torch.cat((zero, hist.cumsum(0, dtype=torch.int32)))
++    padded_offsets = torch.cat((zero, ((hist + block_m - 1) // block_m).cumsum(0, dtype=torch.int32)))
++    count = gates if gates <= experts else triton.cdiv(gates - experts + 1, block_m) + experts - 1
++    tiles = torch.arange(count, device=hist.device, dtype=torch.int32)
++    expert_ids = torch.searchsorted(padded_offsets[1:], tiles, right=True).to(torch.int32)
++    safe_experts = expert_ids.clamp_max(experts - 1)
++    codes = ((tiles - padded_offsets[safe_experts.long()]) << 16) | safe_experts
++    block_map = torch.where(tiles < padded_offsets[-1], codes, -1)
++    routing = RoutingData(
++        block_m, weights, hist, experts, topk,
++        ExptData(hist, raw_offsets, padded_offsets, block_map),
++    )
++    valid = expert_map[topk_ids.long()] >= 0 if expert_map is not None else None
++    intermediate = moe_gemm_a16w4(
++        hidden_states, w1.transpose(1, 2), None, w1_scale.transpose(1, 2),
++        routing_data=routing, gather_indx=gather,
++        apply_swiglu=True, alpha=1.0,
++        limit=float(swiglu_limit) if swiglu_limit > 0 else None,
++        swiglu_add_residual=False, backend="triton", expert_map=expert_map, gate_valid=valid,
++    )
++    return moe_gemm_a16w4(
++        intermediate, w2.transpose(1, 2), None, w2_scale.transpose(1, 2),
++        routing_data=routing, scatter_indx=scatter, gammas=weights,
++        backend="triton", expert_map=expert_map, gate_valid=valid,
++    )
+ 
+ 
+ class ActivationMethod(IntEnum):
+--- a/python/sglang/kernels/ops/quantization/fp8_kernel.py
++++ b/python/sglang/kernels/ops/quantization/fp8_kernel.py
+@@ -187,6 +187,7 @@
+     y_num_columns,
+     # Stride from one column to the next of y_s
+     y_s_col_stride,
++    y_s_row_stride,
+     # Avoid to divide zero
+     eps,
+     # Information for float8
+@@ -210,7 +211,7 @@
+     blocks_per_row = y_num_columns // group_size
+     scale_col = g_id % blocks_per_row
+     scale_row = g_id // blocks_per_row
+-    y_s_ptr += scale_col * y_s_col_stride + scale_row
++    y_s_ptr += scale_col * y_s_col_stride + scale_row * y_s_row_stride
+ 
+     cols = tl.arange(0, BLOCK)  # group_size <= BLOCK
+     mask = cols < group_size
+@@ -308,6 +309,7 @@
+             group_size,
+             x.shape[1],
+             x_s.stride(1),
++            x_s.stride(0),
+             eps,
+             bit8_min=bit8_min,
+             bit8_max=bit8_max,
+@@ -542,6 +544,19 @@
+     checks. Whole-row (per-token) quantization is a different op:
+     ``sglang_per_token_quant_fp8``.
+     """
++    if _is_hip:
++        # ROCm 复用现有 Triton 量化算子，按真实步长写回行主序或列主序缩放。
++        assert x.ndim == 2 and x_s.ndim == 2
++        assert not fuse_silu_and_mul and masked_m is None
++        assert x_s.dtype == torch.float32
++        _per_token_group_quant_8bit_colmajor[(x.numel() // group_size,)](
++            x, x_q, x_s, group_size, x.shape[-1], x_s.stride(1), x_s.stride(0), eps,
++            bit8_min=fp8_min, bit8_max=fp8_max,
++            BLOCK=triton.next_power_of_2(group_size),
++            SCALE_UE8M0=scale_ue8m0, num_warps=1,
++        )
++        return
++
+     if scale_ue8m0 and x_s.dtype == torch.float32 and not _is_musa:
+         from sglang.kernels.ops.quantization.per_token_group_quant_8bit_v2 import (
+             per_token_group_quant_8bit_v2,
+--- a/python/sglang/srt/arg_groups/deepseek_v4_hook.py
++++ b/python/sglang/srt/arg_groups/deepseek_v4_hook.py
+@@ -18,7 +18,7 @@
+ from sglang.srt.environ import envs
+ from sglang.srt.model_executor.cuda_graph_config import Backend, Phase, with_phase
+ from sglang.srt.runtime_context import attn_dp_enabled_of, get_platform
+-from sglang.srt.utils.common import is_gfx95_supported, is_npu
++from sglang.srt.utils.common import is_gfx942_supported, is_gfx95_supported, is_npu
+ 
+ if TYPE_CHECKING:
+     from sglang.srt.server_args import ServerArgs
+@@ -142,11 +142,16 @@
+             ("multiple nodes", cfg.nnodes > 1),
+             (
+                 "DeepSeek-V4.1",
+-                model_config_of(server_args).hf_config.model_type == "deepseek_v41",
++                model_config_of(server_args).hf_config.model_type == "deepseek_v41"
++                and not is_gfx942_supported(),
+             ),
+             (
+                 "--enable-decoder-swa-bounded-replay",
+-                cfg.enable_decoder_swa_bounded_replay,
++                cfg.enable_decoder_swa_bounded_replay
++                and not (
++                    is_gfx942_supported()
++                    and model_config_of(server_args).hf_config.model_type == "deepseek_v41"
++                ),
+             ),
+             ("--enable-two-batch-overlap", cfg.enable_two_batch_overlap),
+         )
+--- a/python/sglang/srt/arg_groups/model_hook.py
++++ b/python/sglang/srt/arg_groups/model_hook.py
+@@ -34,6 +34,7 @@
+ from sglang.srt.configs.embedding_model_spec import BCGPrefillPolicy
+ from sglang.srt.configs.linear_attn_model_registry import get_linear_attn_spec
+ from sglang.srt.connector import ConnectorType
++from sglang.srt.utils.common import is_gfx942_supported
+ from sglang.srt.environ import envs
+ from sglang.srt.hardware_backend.mlx.runtime import use_mlx
+ from sglang.srt.model_executor.cuda_graph_config import Backend, Phase, with_phase
+@@ -43,7 +44,6 @@
+     get_platform,
+ )
+ from sglang.srt.utils.common import (
+-    get_quantization_config,
+     is_mps,
+     parse_connector_type,
+ )
+@@ -196,7 +196,7 @@
+         if cfg.cp_decode_attn_mode == "dp":
+             if not (
+                 hf_config.model_type == "deepseek_v41"
+-                and get_platform().is_sm90
++                and (get_platform().is_sm90 or is_gfx942_supported())
+                 and cfg.cp_strategy in (None, "interleave")
+                 and cfg.tp_size > 1
+                 and cfg.nnodes == 1
+@@ -205,7 +205,7 @@
+                 and not cfg.enable_kv_cache_sharding
+             ):
+                 raise ValueError(
+-                    "CP decode attention DP requires single-node SM90 DeepSeek-V4.1 "
++                    "CP decode attention DP requires single-node SM90/gfx942 DeepSeek-V4.1 "
+                     "with interleave CP, tp_size>1, dp_size=attn_dp_size=1, "
+                     "and replicated KV/index-K caches"
+                 )
+@@ -562,8 +562,6 @@
+                 f"- Decode: {decode_attn_backend}\n"
+             )
+ 
+-        quant_method = get_quantization_config(hf_config)
+-        is_mxfp4_quant_format = quant_method == "mxfp4"
+         if (
+             not attn_dp_enabled_of(resolved_view(server_args))
+             and cfg.nnodes == 1
+@@ -574,11 +572,6 @@
+             # logger.info("Enable Aiter AllReduce Fusion for GptOssForCausalLM")
+             pass
+ 
+-        quantization_config = getattr(hf_config, "quantization_config", None)
+-        is_mxfp4_quant_format = (
+-            quantization_config is not None
+-            and quantization_config.get("quant_method") == "mxfp4"
+-        )
+         # The mxfp4 dtype override moved to the override registry
+         # (arg_groups/overrides.py: _gpt_oss_overrides).
+ 
+--- a/python/sglang/srt/layers/attention/deepseek_v4_backend_hip_radix.py
++++ b/python/sglang/srt/layers/attention/deepseek_v4_backend_hip_radix.py
+@@ -93,6 +93,11 @@
+     SparsePrefillChunkCache,
+     SparsePrefillWorkspace,
+ )
++from sglang.srt.layers.attention.dsv4.v41_indexer import (
++    CandidateMetadata,
++    make_candidate_indexer,
++    make_full_topk_indexer,
++)
+ from sglang.srt.layers.attention.hip_flash_mla import (
+     _apply_inverse_rope,
+     flash_mla_with_kvcache_entrypoint,
+@@ -679,6 +684,7 @@
+     fp4_q_positions: Optional[torch.Tensor] = field(default=None, repr=False)
+     # only on the metadata built for the late layers under decoder SWA bounded replay
+     late_layer_tail: Optional[LateLayerTail] = None
++    candidate_metadata: Optional[CandidateMetadata] = None
+ 
+     @property
+     def core_metadata(self) -> DSV4AttnMetadata:
+@@ -859,11 +865,20 @@
+     can_run_prefill_cuda_graph = DeepseekV4AttnBackend.can_run_prefill_cuda_graph
+     _low_ratio_in_prefill_graph = DeepseekV4AttnBackend._low_ratio_in_prefill_graph
+     _low_ratio_compress = DeepseekV4AttnBackend._low_ratio_compress
++    _use_c2_verify_epilogue = DeepseekV4AttnBackend._use_c2_verify_epilogue
+     _low_ratio_compress_decode = DeepseekV4AttnBackend._low_ratio_compress_decode
+     _low_ratio_compress_torch = DeepseekV4AttnBackend._low_ratio_compress_torch
+     _low_ratio_pair_partners = DeepseekV4AttnBackend._low_ratio_pair_partners
+     _low_ratio_write_group = DeepseekV4AttnBackend._low_ratio_write_group
+     _low_ratio_compress_fused = DeepseekV4AttnBackend._low_ratio_compress_fused
++    _make_low_ratio_decode_indexer_inputs = (
++        DeepseekV4AttnBackend._make_low_ratio_decode_indexer_inputs
++    )
++    _make_low_ratio_prefill_indexer_inputs = (
++        DeepseekV4AttnBackend._make_low_ratio_prefill_indexer_inputs
++    )
++    _publish_candidate_metadata = DeepseekV4AttnBackend._publish_candidate_metadata
++    _late_layer_tail_cp_layout = DeepseekV4AttnBackend._late_layer_tail_cp_layout
+     # MIXED BCG replay regresses ROCm DSV4 DP-attention serving throughput.
+     prefer_eager_mixed_prefill_under_dp_attention: bool = True
+ 
+@@ -876,6 +891,10 @@
+         speculative_num_steps=0,
+     ):
+         super().__init__()
++        self.model_runner = model_runner
++        self.encoder_row_floor = None
++        self.trtllm_attn = False
++        self._bcg_tail_num_token_non_padded = None
+         self.device = torch.device(model_runner.device)
+         self.max_context_len = model_runner.model_config.context_len
+         head_dim = model_runner.model_config.head_dim
+@@ -912,6 +931,19 @@
+         self.has_c128: bool = 128 in self.present_ratios
+         # rows whose compressed context fits index_topk take the sequential selection, unscored
+         hf_text_config = model_runner.model_config.hf_text_config
++        self.portable_low_ratio_indexer = bool(self.low_ratios) and not is_gfx95_supported()
++        if self.portable_low_ratio_indexer:
++            # 复用同一套通用 Indexer，避免在 MI300X 上生成 gfx950 专用 FP4 指令。
++            self.prefill_candidates, self.decode_candidates = make_candidate_indexer(
++                token_to_kv_pool=self.token_to_kv_pool,
++                req_to_token=self.req_to_token,
++                page_size=self.page_size,
++                candidate_topk_blocks=hf_text_config.candidate_topk_blocks,
++                candidate_block_size=hf_text_config.candidate_block_size,
++            )
++            self.full_topk_indexer = make_full_topk_indexer(
++                token_to_kv_pool=self.token_to_kv_pool, req_to_token=self.req_to_token
++            )
+         self.low_ratio_identity_skip: bool = bool(
+             self.low_ratios
+         ) and low_ratio_identity_skip_enabled(
+@@ -1093,13 +1125,26 @@
+         # token map skip an implicit D2H.
+         exact_num_tokens: bool = True,
+         forward_batch: Optional[ForwardBatch] = None,
++        cp_metadata=None,
+     ) -> DSV4Metadata:
+         padded_num_tokens = out_cache_loc.shape[0]
+-        cp_active = forward_batch is not None and is_cp_active(forward_batch)
++        cp_active = cp_metadata is not None or (
++            forward_batch is not None and is_cp_active(forward_batch)
++        )
+         if cp_active:
+-            cp_metadata = forward_batch.attn_cp_metadata
++            if cp_metadata is None:
++                cp_metadata = forward_batch.attn_cp_metadata
+             assert cp_metadata is not None
+             padded_num_tokens = sum(cp_metadata.per_rank_actual_token)
++            if (
++                swa_replay_start is not None
++                and swa_replay_start.shape[0] < padded_num_tokens
++            ):
++                # CP 的补齐行必须同时体现在滑窗重放起点中。
++                swa_replay_start = torch.nn.functional.pad(
++                    swa_replay_start,
++                    (0, padded_num_tokens - swa_replay_start.shape[0]),
++                )
+ 
+         from sglang.kernels.ops.attention.dsv4_attn_metadata_kernels import (
+             ExpandPrefillCausally,
+@@ -1151,7 +1196,9 @@
+             exact_num_tokens=exact_num_tokens or host_proves_exact_num_tokens,
+         )
+         if cp_active:
+-            core_attn_metadata.apply_cp_reindex(num_tokens=num_tokens)
++            core_attn_metadata.apply_cp_reindex(
++                num_tokens=num_tokens, local_index=cp_metadata.local_index
++            )
+             if need_compress:
+                 core_attn_metadata.init_flashmla_related()
+         if attach_decode_streams:
+@@ -1682,20 +1729,21 @@
+                 metadata.low_ratio_req_indices = token_req_indices(forward_batch)
+                 metadata.low_ratio_pos_i64 = forward_batch.positions.to(torch.int64)
+             # same capture-safe workspace contract as the c4 ones below
+-            metadata.fp4_low_ratio_decode_workspaces = (
+-                build_low_ratio_decode_workspaces(
+-                    {
+-                        ratio: indexer_metadata
+-                        for ratio, indexer_metadata in (
+-                            metadata.low_ratio_indexer_metadata_by_ratio().items()
+-                        )
+-                        # Identity rows are not scored, so they need no schedule.
+-                        if not low_ratio_decode_rows_are_identity(
+-                            self, forward_batch, ratio
+-                        )
+-                    }
+-                )
+-            )
++            if not self.portable_low_ratio_indexer:
++                metadata.fp4_low_ratio_decode_workspaces = (
++                    build_low_ratio_decode_workspaces(
++                        {
++                            ratio: indexer_metadata
++                            for ratio, indexer_metadata in (
++                                metadata.low_ratio_indexer_metadata_by_ratio().items()
++                            )
++                            # Identity rows are not scored, so they need no schedule.
++                            if not low_ratio_decode_rows_are_identity(
++                                self, forward_batch, ratio
++                            )
++                        }
++                    )
++                )
+ 
+         # Decode's schedule builder is capture-safe (the workspace pins its scratch);
+         # prefill/target-verify's is not, see _refresh_fp4_prefill_workspace.
+@@ -1733,6 +1781,7 @@
+         if (
+             isinstance(metadata, DSV4Metadata)
+             and metadata.core_metadata.low_ratios
++            and not self.portable_low_ratio_indexer
+             and forward_batch.forward_mode in (ForwardMode.EXTEND, ForwardMode.MIXED)
+             and not torch.cuda.is_current_stream_capturing()
+         ):
+@@ -2087,6 +2136,10 @@
+         """Metadata for the layers after the last kv_source layer under decoder SWA bounded
+         replay: each request's last SWA_WINDOW extend tokens, whose window is floored at the
+         tail start since no window KV before it is written at those layers."""
++        if self.portable_low_ratio_indexer:
++            return DeepseekV4AttnBackend._build_late_layer_tail_metadata(
++                self, forward_batch
++            )
+         extend_lens_cpu = forward_batch.extend_seq_lens_cpu
+         seq_lens_cpu = forward_batch.seq_lens_cpu
+         assert extend_lens_cpu is not None and seq_lens_cpu is not None
+@@ -2153,6 +2206,8 @@
+     def enter_late_layer_tail(self, forward_batch: ForwardBatch) -> tuple:
+         """Switch the late layers onto the tail metadata; exit_late_layer_tail takes the
+         return value. Each request's candidate mask is cut to its tail rows."""
++        if self.portable_low_ratio_indexer:
++            return DeepseekV4AttnBackend.enter_late_layer_tail(self, forward_batch)
+         tail_metadata = self.tail_forward_metadata
+         assert tail_metadata is not None, "no tail metadata for this forward"
+         saved = (self.forward_metadata, self.candidate_masks)
+@@ -2205,6 +2260,8 @@
+         return saved
+ 
+     def exit_late_layer_tail(self, saved: tuple, forward_batch: ForwardBatch) -> None:
++        if self.portable_low_ratio_indexer:
++            return DeepseekV4AttnBackend.exit_late_layer_tail(self, saved, forward_batch)
+         self.forward_metadata, self.candidate_masks = saved
+         window = self.token_to_kv_pool.request_window
+         if window is not None:
+@@ -2589,7 +2646,6 @@
+ 
+         if q.ndim == 4:
+             q = q.squeeze(1)
+-        device = q.device
+         positions = forward_batch.positions.to(torch.int64)
+         T = q.shape[0]
+         positions = positions[:T]
+@@ -3035,6 +3091,7 @@
+         q_rope: Optional[torch.Tensor] = None,
+         k_rope: Optional[torch.Tensor] = None,
+         inv_rope: Optional[Tuple[torch.Tensor, torch.Tensor]] = None,
++        query_layout=None,
+         **_,
+     ) -> torch.Tensor:
+         """inv_rope=(freqs_real, positions) has the kernel apply the inverse RoPE
+@@ -3128,12 +3185,20 @@
+             swa_page_indices = core_attn_metadata.swa_page_indices
+             swa_topk_lengths = core_attn_metadata.swa_topk_lengths
+ 
+-            swa_page_indices = _match_num_queries(swa_page_indices, q.shape[0], value=0)
+-            swa_topk_lengths = _match_num_queries(swa_topk_lengths, q.shape[0], value=1)
+-            extra_indices = _match_num_queries(extra_indices, q.shape[0], value=-1)
++            rows = query_layout.rows if query_layout is not None else q.shape[0]
++            swa_page_indices = _match_num_queries(swa_page_indices, rows, value=0)
++            swa_topk_lengths = _match_num_queries(swa_topk_lengths, rows, value=1)
++            extra_indices = _match_num_queries(extra_indices, rows, value=-1)
+             extra_topk_lengths = _match_num_queries(
+-                extra_topk_lengths, q.shape[0], value=1
+-            )
++                extra_topk_lengths, rows, value=1
++            )
++            if query_layout is not None:
++                # 先按全局行数补齐，再选当前 rank 的请求行，不能取前 N 行。
++                swa_page_indices = query_layout.select(swa_page_indices)
++                swa_topk_lengths = query_layout.select(swa_topk_lengths, value=1)
++                if extra_indices is not None:
++                    extra_indices = query_layout.select(extra_indices, value=-1)
++                    extra_topk_lengths = query_layout.select(extra_topk_lengths, value=1)
+ 
+             if q.ndim == 3:
+                 q = q.unsqueeze(1)
+@@ -3233,6 +3298,7 @@
+         forward_batch,
+         *,
+         rows_per_request=None,  # NOTE: only used in CP
++        query_rows=None,
+     ) -> None:
+         """FlyDSL fp4 paged logits for decode, target-verify and ragged prefill;
+         target-verify takes the decode body (one-token rows)."""
+@@ -3241,6 +3307,11 @@
+             layer.compress_ratio
+         )
+         self._drop_opus_topk_csr(layer.compress_ratio)
++        if self.portable_low_ratio_indexer:
++            return DeepseekV4AttnBackend._low_ratio_index_topk(
++                self, layer, x, q_lora, req, pos, forward_batch,
++                rows_per_request=rows_per_request, query_rows=query_rows,
++            )
+         if (
+             forward_batch.forward_mode.is_decode()
+             or forward_batch.forward_mode.is_target_verify()
+@@ -3265,6 +3336,9 @@
+             raise NotImplementedError(
+                 f"low-ratio indexer for {forward_batch.forward_mode} on HIP"
+             )
++
++    def _low_ratio_prefill_reads_page_indices(self, forward_batch: ForwardBatch):
++        return True
+ 
+     def expand_extend_with_same_length(
+         self,
+--- a/python/sglang/srt/layers/attention/dsv4/dsv41_sparse.py
++++ b/python/sglang/srt/layers/attention/dsv4/dsv41_sparse.py
+@@ -287,6 +287,27 @@
+         self, q: torch.Tensor, k: torch.Tensor, weights: torch.Tensor
+     ) -> torch.Tensor:
+         """q [t, H, d], k [n, d], weights [t, H] -> [t, n], summed over all heads."""
++        if (
++            not envs.SGLANG_DSV41_TORCH_PREFILL_INDEXER.get()
++            and torch.version.hip is not None
++            and q.dtype == k.dtype == weights.dtype == torch.bfloat16
++        ):
++            from sglang.kernels.ops.attention.dsv4.index_score_reduce import (
++                reduce_head_scores,
++            )
++            from sglang.kernels.ops.quantization.fp8_kernel import fp8_dtype
++
++            # 用 MI300X 原生 FP8 GEMM 实现相同的评分步骤，缩放已经包含在 FP4 反量化结果中。
++            limit = torch.finfo(fp8_dtype).max
++            scale = torch.ones((), device=q.device, dtype=torch.float32)
++            width = k.shape[0]
++            padded_k = torch.nn.functional.pad(k, (0, 0, 0, (-width) % 16))
++            products = torch._scaled_mm(
++                q.flatten(0, 1).clamp(-limit, limit).to(fp8_dtype),
++                padded_k.clamp(-limit, limit).to(fp8_dtype).t(),
++                scale_a=scale, scale_b=scale, out_dtype=torch.bfloat16,
++            ).view(q.shape[0], q.shape[1], padded_k.shape[0])[..., :width]
++            return reduce_head_scores(products, weights)
+         s = torch.einsum("bhd,nd->bhn", q, k)
+         if (
+             not envs.SGLANG_DSV41_TORCH_PREFILL_INDEXER.get()
+--- a/python/sglang/srt/layers/attention/dsv4/v41_indexer/scoring.py
++++ b/python/sglang/srt/layers/attention/dsv4/v41_indexer/scoring.py
+@@ -532,7 +532,7 @@
+     ratio = inputs.compress_ratio
+     indexer = inputs.indexer
+     req, pos = inputs.req_rows, inputs.positions
+-    paged = get_platform().is_sm90
++    paged = get_platform().is_sm90 or get_platform().is_hip
+     bs = req.shape[0]
+     assert pos.shape[0] == bs, (
+         f"decode expects one token per request, {pos.shape=} {bs=}"
+--- a/python/sglang/srt/layers/moe/moe_runner/aiter.py
++++ b/python/sglang/srt/layers/moe/moe_runner/aiter.py
+@@ -70,6 +70,8 @@
+     intermediate_pad: int = 0
+     swiglu_limit: float = 0.0
+     fused_moe_kwargs: Optional[dict[str, Any]] = None
++    native_a16w4: bool = False
++    expert_map: Optional[torch.Tensor] = None
+ 
+ 
+ @dataclass
+@@ -197,6 +199,18 @@
+                     )
+                 )
+             return AiterRunnerOutput(hidden_states=runner_input.hidden_states)
++
++        if quant_info.native_a16w4:
++            from sglang.kernels.ops.moe.rocm_moe_utils import rocm_mxfp4_a16w4
++
++            assert self.config.activation == "silu" and not self.config.no_combine
++            assert not self.config.apply_router_weight_on_input
++            return AiterRunnerOutput(hidden_states=rocm_mxfp4_a16w4(
++                runner_input.hidden_states, quant_info.w13_weight, quant_info.w2_weight,
++                quant_info.w13_scale, quant_info.w2_scale,
++                runner_input.topk_weights, runner_input.topk_ids,
++                quant_info.swiglu_limit, quant_info.expert_map,
++            ))
+ 
+         from aiter.fused_moe import fused_moe
+ 
+--- a/python/sglang/srt/layers/moe/moe_runner/triton_utils/fused_moe.py
++++ b/python/sglang/srt/layers/moe/moe_runner/triton_utils/fused_moe.py
+@@ -759,7 +759,7 @@
+             swiglu_limit_for_triton: Optional[float] = None
+             swiglu_limit_for_silu_and_mul_clamp: Optional[float] = None
+ 
+-            if filter_expert:
++            if filter_expert or _is_hip:
+                 swiglu_limit_for_triton = swiglu_limit
+             else:
+                 assert _is_cuda or _is_xpu, (
+@@ -767,7 +767,7 @@
+                 )
+                 swiglu_limit_for_silu_and_mul_clamp = swiglu_limit
+ 
+-            if not filter_expert:
++            if not filter_expert and not _is_hip:
+                 if swiglu_limit_for_silu_and_mul_clamp is not None:
+                     from sglang.kernels.ops.moe.dsv4 import silu_and_mul_clamp
+ 
+--- a/python/sglang/srt/layers/quantization/fp8.py
++++ b/python/sglang/srt/layers/quantization/fp8.py
+@@ -100,6 +100,7 @@
+     is_cpu,
+     is_cuda,
+     is_flashinfer_available,
++    is_gfx942_supported,
+     is_gfx95_supported,
+     is_gfx1250_supported,
+     is_hip,
+@@ -417,7 +418,10 @@
+             fp8_method = Fp8MoEMethod(self)
+ 
+             if self.is_fp4_experts and self.dequant_fp4_to_fp8:
+-                assert get_moe_runner_backend().is_auto(), (
++                assert (
++                    get_moe_runner_backend().is_auto()
++                    or get_moe_runner_backend().is_triton()
++                ), (
+                     f"{get_moe_runner_backend()} is not compatible with SGLANG_DSV4_FP4_DEQUANT=1"
+                 )
+                 return fp8_method
+@@ -1754,8 +1758,41 @@
+         ):
+             self._ensure_cutlass_buffers_initialized(layer)
+ 
++    def _prepare_aiter_gfx942_fp4_experts(self, layer: Module) -> None:
++        """仅重排 gate/up 和缩放字节，保留原生 FP4 权重。"""
++        for param in (layer.w13_weight, layer.w13_weight_scale_inv):
++            experts, twice_inter, columns = param.shape
++            param.data = param.data.view(experts, 2, twice_inter // 2, columns).transpose(1, 2).reshape(experts, twice_inter, columns)
++        for param in (layer.w13_weight_scale_inv, layer.w2_weight_scale_inv):
++            assert param.dtype == torch.float8_e8m0fnu
++            param.data = param.data.view(torch.uint8)
++        layer.w13_weight.data = layer.w13_weight.data.view(torch.uint8)
++        layer.w2_weight.data = layer.w2_weight.data.view(torch.uint8)
++        layer._aiter_native_a16w4 = True
++
+     def _dequantize_aiter_fp4_experts(self, layer: Module) -> None:
+         """Convert packed FP4 expert weights to block-FP8 in place."""
++        experts, twice_inter, packed_hidden = layer.w13_weight.shape
++        inter = twice_inter // 2
++        padding = (-inter) % 128
++        if padding:
++            # TP4 的 576 维专家分片补零到 640，满足转换算子的 128 维分块。
++            # 补充维的 gate/up 均为零，down 权重也为零，不改变模型计算结果。
++            layer.w13_weight.data = torch.nn.functional.pad(
++                layer.w13_weight.data.view(experts, 2, inter, packed_hidden),
++                (0, 0, 0, padding),
++            ).reshape(experts, 2 * (inter + padding), packed_hidden)
++            layer.w2_weight.data = torch.nn.functional.pad(
++                layer.w2_weight.data, (0, padding // 2)
++            )
++            scale_columns = layer.w13_weight_scale_inv.shape[-1]
++            layer.w13_weight_scale_inv.data = torch.nn.functional.pad(
++                layer.w13_weight_scale_inv.data.view(experts, 2, inter, scale_columns),
++                (0, 0, 0, padding), value=1,
++            ).reshape(experts, 2 * (inter + padding), scale_columns)
++            layer.w2_weight_scale_inv.data = torch.nn.functional.pad(
++                layer.w2_weight_scale_inv.data, (0, padding // 32), value=1
++            )
+         for weight_param, scale_param in [
+             (layer.w13_weight, layer.w13_weight_scale_inv),
+             (layer.w2_weight, layer.w2_weight_scale_inv),
+@@ -1774,6 +1811,13 @@
+         logger.warning_once("Dequantized FP4 MoE expert weights to FP8.")
+ 
+     def process_weights_after_loading_block_quant(self, layer: Module) -> None:
++        if (
++            _use_aiter and is_gfx942_supported() and self.is_fp4_expert
++            and self.quant_config.is_dsv4_fp4_experts and not self.dequant_fp4_to_fp8
++        ):
++            assert self.runner.runner_backend.is_aiter()
++            self._prepare_aiter_gfx942_fp4_experts(layer)
++            return
+         if _use_aiter and self.is_fp4_expert:
+             # aiter MegaMoEv2 builds from the packed FP4 layout, so it has to
+             # claim the experts before the native-MXFP4 and dequant arms.
+@@ -1819,7 +1863,6 @@
+                 layer.intermediate_pad = padded_inter - inter_per_part
+                 layer.hidden_pad = 0
+                 if padded_inter != inter_per_part:
+-                    pad_amount = padded_inter - inter_per_part
+                     fp4_block_k = 32
+ 
+                     # Pad w13_weight: (E, 2*inter, K_packed) → (E, 2*padded, K_packed)
+@@ -3307,6 +3350,15 @@
+         w13_weight = layer.w13_weight
+         w2_weight = layer.w2_weight
+ 
++        if getattr(layer, "_aiter_native_a16w4", False):
++            return AiterMoeQuantInfo(
++                w13_weight=w13_weight, w2_weight=w2_weight,
++                w13_scale=layer.w13_weight_scale_inv, w2_scale=layer.w2_weight_scale_inv,
++                quant_type=AiterQuantType.PER_1X32,
++                swiglu_limit=float(self.moe_runner_config.swiglu_limit or 0),
++                native_a16w4=True, expert_map=layer.dispatcher.local_expert_mapping,
++            )
++
+         if self.use_mxfp8:
+             gemm1_alpha = self.moe_runner_config.gemm1_alpha
+             if gemm1_alpha != 1.702:
+--- a/python/sglang/srt/mem_cache/deepseek_v4_memory_pool.py
++++ b/python/sglang/srt/mem_cache/deepseek_v4_memory_pool.py
+@@ -540,7 +540,10 @@
+         if use_fp4_indexer is None:
+             use_fp4_indexer = get_exec().kernel.enable_deepseek_v4_fp4_indexer
+         self.use_fp4_indexer = use_fp4_indexer
+-        self.uses_aiter_fp4_layout = _is_hip and self.use_fp4_indexer
++        # MI300X 没有原生 FP4 MFMA，使用通用 BF16/Triton Indexer 的分页布局。
++        self.uses_aiter_fp4_layout = (
++            _is_hip and is_gfx95_supported() and self.use_fp4_indexer
++        )
+         # Low-ratio pools round to nearest even; c4 keeps threshold rounding.
+         self.index_k_rne = False
+ 
+@@ -1802,7 +1805,6 @@
+         if ONLINE_C128 or num_draft_tokens <= 1 or req_pool_indices.numel() == 0:
+             return
+ 
+-        bs = req_pool_indices.numel()
+         for pool in self.compress_state_pools:
+             if pool is None or pool.ratio != 128:
+                 continue
+--- a/python/sglang/srt/models/deepseek_v2.py
++++ b/python/sglang/srt/models/deepseek_v2.py
+@@ -768,6 +768,10 @@
+             )
+             # DSV4 override: ungrouped sqrtsoftplus + fp4 expert layout flag.
+             if is_deepseek_v4:
++                if _use_aiter and get_moe_runner_backend().is_triton():
++                    # AITER router 已将 routed_scaling_factor 乘入路由权重，
++                    # Triton 的 MoE 输出归约不能重复乘一次。
++                    self.experts.moe_runner_config.routed_scaling_factor = 1.0
+                 topk_kwargs.update(
+                     use_grouped_topk=False,
+                     scoring_func=config.scoring_func,

@@ -1,0 +1,117 @@
+{
+  "image": "sha256:84615bde43049c4380587b267b0163455c4916173535cb1c3574fc3e9f35abcf",
+  "triton_version": "3.8.0",
+  "torch_version": "2.11.0+rocm10.0.0",
+  "target": "GPUTarget(backend='hip', arch='gfx942', warp_size=64)",
+  "source": "/blog/python/sglang/kernels/ops/attention/dsv4/fp4_indexer.py",
+  "source_sha256": "d65d5557e24d294d25c31ad9e567d566fa70dcef13a220d54a33ece1b48333b2",
+  "gpu_visible": false,
+  "method": "Offline codegen; static ISA only",
+  "results": [
+    {
+      "kernel": "_fp4_index_logits_paged_kernel",
+      "fp8": true,
+      "ratio": 1,
+      "group": 1,
+      "masked": false,
+      "bf16_repair": false,
+      "block_l": 128,
+      "num_warps": 4,
+      "amdgcn_mfma_static_instruction_counts": {
+        "v_mfma_f32_32x32x8_f16": 32
+      },
+      "hsaco_sha256": "40042fed1a6ef1dc66b9433907aef436e46c22682bbb815f3828bbcf349ce66a",
+      "hsaco_bytes": 78568
+    },
+    {
+      "kernel": "_fp4_index_logits_paged_kernel",
+      "fp8": false,
+      "ratio": 1,
+      "group": 1,
+      "masked": false,
+      "bf16_repair": false,
+      "block_l": 64,
+      "num_warps": 4,
+      "amdgcn_mfma_static_instruction_counts": {
+        "v_mfma_f32_32x32x8_bf16": 32
+      },
+      "hsaco_sha256": "ba78af47d99c6abd8bf3e1eed6997ccaea5a71e6734696409ebaa827583262c0",
+      "hsaco_bytes": 59752
+    },
+    {
+      "kernel": "_fp4_index_logits_grouped_kernel",
+      "fp8": true,
+      "ratio": 1,
+      "group": 6,
+      "masked": false,
+      "bf16_repair": false,
+      "block_l": 128,
+      "num_warps": 4,
+      "amdgcn_mfma_static_instruction_counts": {
+        "v_mfma_f32_32x32x8_f16": 32
+      },
+      "hsaco_sha256": "5633118c11b825b7fe2cb6fbd90ec5d77cd26553d88fa17caab80c05666fd7ed",
+      "hsaco_bytes": 164160
+    },
+    {
+      "kernel": "_fp4_index_logits_grouped_kernel",
+      "fp8": false,
+      "ratio": 1,
+      "group": 6,
+      "masked": false,
+      "bf16_repair": false,
+      "block_l": 64,
+      "num_warps": 4,
+      "amdgcn_mfma_static_instruction_counts": {
+        "v_mfma_f32_32x32x8_bf16": 32
+      },
+      "hsaco_sha256": "4986e77c2e486259bfddf66965f4f87510025ab1d7803c6a2d0cc2dc587b520e",
+      "hsaco_bytes": 40256
+    },
+    {
+      "kernel": "_fp4_index_logits_paged_kernel",
+      "fp8": true,
+      "ratio": 2,
+      "group": 1,
+      "masked": true,
+      "bf16_repair": false,
+      "block_l": 128,
+      "num_warps": 4,
+      "amdgcn_mfma_static_instruction_counts": {
+        "v_mfma_f32_32x32x8_f16": 32
+      },
+      "hsaco_sha256": "d105561b592dcb513469c9c839c3d410989f75fec6bf2a21c626c1da7e6e1eb8",
+      "hsaco_bytes": 80624
+    },
+    {
+      "kernel": "_fp4_index_logits_grouped_kernel",
+      "fp8": true,
+      "ratio": 2,
+      "group": 2,
+      "masked": false,
+      "bf16_repair": false,
+      "block_l": 128,
+      "num_warps": 4,
+      "amdgcn_mfma_static_instruction_counts": {
+        "v_mfma_f32_32x32x8_f16": 32
+      },
+      "hsaco_sha256": "7c6f05e8b37187f4bdd29a66f6a1c4a62bb1685f6a91b3fe3e1fe7eb185222fa",
+      "hsaco_bytes": 101728
+    },
+    {
+      "kernel": "_fp4_index_logits_paged_kernel",
+      "fp8": false,
+      "ratio": 2,
+      "group": 1,
+      "masked": false,
+      "bf16_repair": true,
+      "block_l": 128,
+      "num_warps": 4,
+      "amdgcn_mfma_static_instruction_counts": {
+        "v_mfma_f32_32x32x8_bf16": 16
+      },
+      "hsaco_sha256": "cdd093d3b64843598e5da3dcb5e4559122914f60b97e738d5667c704e17b8b28",
+      "hsaco_bytes": 43136
+    }
+  ]
+}
