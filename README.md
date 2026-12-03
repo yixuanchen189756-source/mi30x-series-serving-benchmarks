@@ -1,31 +1,27 @@
-# DeepSeek-V4.1-Flash-1017 在 8×MI300X 上的 FP8 推理压测
+# DeepSeek-V4.1-Flash-1017 在 8×MI300X 上的 vLLM 与 SGLang 压测
 
-在同一台 8×AMD Instinct MI300X（gfx942）上，对比 SGLang 的两种部署。共置组用八张卡同时承担预填充和解码，分离组用四张卡预填充、四张卡解码。两组的路由专家均在加载时从 FP4 转成块量化 FP8，主模型和 DSpark 草稿模型都使用 Triton MoE。
+**vLLM 0.34.0 最新实测：4 卡预填充 + 4 卡解码（4P4D）的整批输出吞吐达到 2,371.6 token/s，比相同输入、相同拓扑的 8,192-token 分块阈值对照组高 60.46%。** 两组各重放相同的 200 条请求，每条输入 50,000、输出 5,000 个 token，客户端最多同时保持 64 条在途请求（C64）。各组均完成 200/200，吞吐按核实的 **1,000,000 个输出 token ÷ 正式批次用时**计算。[vLLM 优化策略 HTML](reports/vllm-mi300x-optimizations.html) · [实测报告](reports/vllm-mi300x-pd.md) · [结果 JSON](reports/vllm-mi300x-pd.json) · [启动、压测与验收脚本](scripts/vllm-gfx942/README.md)
 
-**整批输出吞吐**为 4P4D **1,269.76 token/s**、TP8 **703.11 token/s**，4P4D 高 **80.6%**。连续 60 秒的最高解码速率则分别为 **1,563.97** 和 **2,219.79 token/s**。两组各完成 200/200 条，逐请求输入及缓存命中一致。
+## vLLM 4P4D：组合优化的收益与代价
 
-[完整压测报告](reports/benchmark.md) · [两组结果 JSON](reports/comparison.json)
+两组均使用单机 8 张 AMD Instinct MI300X（gfx942），预填充和解码各自 TP4，主模型和五 token 的 DSpark 草稿模型都使用 W8A8 Triton 路由专家。组合组把预填充每步总预算从 16,384 提至 24,576，保留单请求 8,192 阈值，同时启用 SWA bounded replay、调整预填充索引打分内核、调优主模型 MoE 并使用 INT4 QuickReduce。
 
-| 实验条件 | 设置 |
-|---|---|
-| 模型 | DeepSeek-V4.1-Flash-1017 |
-| 客户端 | SGLang 原生 `/generate`，流式返回 |
-| 工作负载 | 200 条固定长度的随机 token ID 请求，种子 42 |
-| 单条请求 | 50,000 个输入 token，5,000 个输出 token |
-| 最大在途请求 | 64 |
-| 输出吞吐口径 | 1,000,000 个由服务端终帧核实的输出 token ÷ 正式批次用时 |
-| 精度和缓存 | FP8 专家、FP8 KV、FP8 预填充索引打分；预热 1 条，独立于正式计时 |
+| 指标 | 8,192 阈值对照 | 组合优化 |
+|---|---:|---:|
+| 整批输出吞吐 | 1,478.02 token/s | **2,371.58 token/s** |
+| 平均首 token 延迟 | 133.55 秒 | **19.96 秒** |
+| P95 首 token 延迟 | 170.63 秒 | **77.42 秒** |
+| 首 token 后的平均输出间隔 | **10.59 ms** | 19.68 ms |
 
-## vLLM 4P4D 复测
+组合组更快开始回答，随后单条回答的平均输出间隔变长。两种配置各测一轮，60.46% 是整组改动的实测收益。组合组另通过 50,000-token 冷、暖检索和峰值并发 16 的 20/20 条聊天任务。吞吐批次使用固定的合成 token ID；检索与聊天验收单独运行。[测试方法、逐项配置与验收结果](reports/vllm-mi300x-pd.md)
 
-同一台 8×MI300X 上，vLLM 0.34.0 的 4P4D 组合优化在 **200 条、C64、50K 输入 / 5K 输出**下完成全部请求，整批输出 **2,371.58 token/s**。相比只调整 P 端长请求分块的 **1,478.02 token/s**，提升 **60.5%**，P95 首 token 延迟从 **170.63 秒**降到 **77.42 秒**。
+## SGLang：八卡共置与 4P4D
 
-优化配置通过 50K 冷、温检索验证，以及峰值并发 16 的 **20/20 条**实际聊天任务。逐题核对答案和 Unicode 输出，未观察到乱码。[优化策略 HTML](reports/vllm-mi300x-optimizations.html) · [vLLM 实测报告](reports/vllm-mi300x-pd.md) · [结果 JSON](reports/vllm-mi300x-pd.json) · [vLLM 启动和验收脚本](scripts/vllm-gfx942/)
+SGLang 实验比较同一台机器上的两种部署。TP8 共置组用全部八卡同时承担预填充和解码，4P4D 组拆分这两个阶段。两组均在加载时将主模型和 DSpark 的路由专家从 FP4 转成块量化 FP8，使用 Triton MoE、FP8 KV 与 FP8 预填充索引打分。SGLang 原生客户端通过流式 `/generate` 提交种子 42 的固定随机 token ID，正式负载同为 C64、200 条、每条 50,000 入 / 5,000 出。两组各在计时前预热一条，200/200 均完成，逐请求输入与缓存命中一致。
 
-## 复现
+| SGLang 指标 | TP8 共置 | 4P4D |
+|---|---:|---:|
+| 整批输出吞吐 | 703.11 token/s | **1,269.76 token/s** |
+| 最高连续 60 秒解码速率 | **2,219.79 token/s** | 1,563.97 token/s |
 
-1. 根据[服务端说明](scripts/SERVING.md)准备本地模型、固定版本源码、gfx942 补丁和运行镜像。两组顺序使用同一套八卡资源。
-2. 根据[客户端说明](scripts/BENCHMARK.md)运行原生压测、采样调度器和 GPU 指标，保留每条请求的终帧收据。
-3. 根据[压测报告](reports/benchmark.md)比较整批输出吞吐、连续 60 秒解码峰值、实测并发和延迟。请求数与客户端上限相同，实际同时解码的数量由服务端调度决定。
-
-仓库中的数值汇总可以直接查看。原始权重、提示和生成正文留在运行机器上。[索引器打分的本机验证](indexer/README.md)
+4P4D 的整批输出吞吐比 TP8 共置高 **80.6%**。TP8 共置在连续 60 秒的峰值窗口里解码更快。vLLM 使用经 NIXL 代理的流式 completions 客户端；两节报告分别列出各自的计时、缓存和验收证据。[SGLang 完整报告](reports/benchmark.md) · [两组结果 JSON](reports/comparison.json) · [服务端复现](scripts/SERVING.md) · [客户端与采样](scripts/BENCHMARK.md) · [索引打分验证](indexer/README.md)
