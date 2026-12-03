@@ -1,0 +1,4 @@
+ARG BASE_IMAGE=vllm/vllm-openai-rocm:v0.34.0@sha256:2a6642bc2e5a76f42145d816031dc518258902e22ebdf2b74f71ecf78a9f5574
+FROM ${BASE_IMAGE}
+COPY install_fp8_hook.py fp8_moe_integration.py convert_mxfp4.py convert_rocm.py /tmp/dsv41-fp8/
+RUN python3 /tmp/dsv41-fp8/install_fp8_hook.py

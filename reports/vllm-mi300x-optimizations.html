@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="DeepSeek-V4.1-Flash-1017 在八张 AMD MI300X 上的 vLLM 预填充与解码分离实测，涵盖 FP8 专家、调度、通信、尾延迟、长上下文正确性与复现入口。">
+<title>八张 MI300X 上的 DeepSeek-V4.1 推理优化实测</title>
+<style>
+:root{color-scheme:light;--ink:#152a33;--muted:#425a65;--paper:#fff;--bg:#f6f7f3;--line:#d8e1de;--teal:#006e64;--deep:#143741;--copper:#975013;--pale:#eaf4ef;font-family:Inter,"Source Sans 3","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:1rem}body{margin:0;background:var(--bg);line-height:1.75}a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:.22em}a:hover{text-decoration-thickness:2px}a:focus-visible{outline:3px solid #eab64b;outline-offset:4px}h1,h2,h3,p,dl,figure{margin:0}h1,h2,h3{line-height:1.35;text-wrap:balance}h2{font-size:clamp(1.65rem,3vw,2.35rem);letter-spacing:-.035em;margin:0 0 1rem}h3{font-size:1.16rem;margin:1.4rem 0 .45rem}p+p{margin-top:.65rem}code,pre,.num{font-family:"IBM Plex Mono",Consolas,"Liberation Mono",monospace}code{font-size:.88em;overflow-wrap:anywhere}p code,li code,td code{color:#174e50;background:#eef3f0;padding:.07em .23em;border-radius:3px}
+header{background:var(--deep);color:#fff}.inside,main,.footer{width:min(1160px,calc(100% - 3rem));margin:auto}header .inside{padding:3.6rem 0 2.5rem}.meta{color:#a4d5c9;font-size:.85rem;letter-spacing:.04em}h1{max-width:29ch;margin:.8rem 0 1rem;font-size:clamp(2.1rem,5vw,3.8rem);font-weight:750;letter-spacing:-.045em}header .lead{color:#e1ece9;max-width:57rem;font-size:clamp(1rem,2vw,1.18rem)}
+main{display:grid;grid-template-columns:minmax(145px,180px) minmax(0,1fr);gap:clamp(1rem,3.5vw,3rem);align-items:start}.toc{position:sticky;top:1.3rem;margin:2.6rem 0}.toc strong{display:block;font-size:.82rem;color:var(--muted);margin-bottom:.65rem}.toc a{display:block;padding:.38rem .72rem;border-left:2px solid var(--line);text-decoration:none;font-size:.9rem}.toc a:hover{border-color:var(--teal);background:#edf3ef}
+article{min-width:0;background:var(--paper);border-left:1px solid var(--line);border-right:1px solid var(--line);padding:0 clamp(1rem,3.5vw,2.8rem)}section{padding:2.35rem 0;border-top:1px solid var(--line)}section:first-child{border:0}.deck{color:var(--muted);margin:-.35rem 0 1rem}.score{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1.35rem 0}.score div{border-top:3px solid var(--teal);padding:.65rem .1rem}.score div:last-child{border-color:var(--copper)}.score dt{color:var(--muted);font-size:.86rem}.score dd{font-weight:740;font-size:clamp(1.55rem,3vw,2.25rem);line-height:1.35;margin:.25rem 0}.score small{color:var(--muted)}
+.tablebox{overflow:auto;max-width:100%;margin:.9rem 0 1rem}table{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.55}caption,figcaption{color:var(--muted);font-size:.86rem;text-align:left}caption{padding:0 0 .5rem}th,td{text-align:left;vertical-align:top;padding:.55rem .6rem;border-bottom:1px solid var(--line)}thead th{background:#e9efeb;border-top:1px solid #b6c9bf;color:#29423f}tbody th{font-weight:600}.numbers td{text-align:right;white-space:nowrap}.numbers thead th:not(:first-child){text-align:right}.numbers tbody td:last-child{background:#f1f7f3}.note{background:var(--pale);border-left:3px solid var(--teal);padding:.8rem 1rem;margin:1rem 0}.caution{border-left-color:var(--copper);background:#f8f2e9}
+.flow{border:1px solid var(--line);border-radius:.35rem;padding:1rem;margin:1rem 0}.route{display:grid;grid-template-columns:1fr 2rem 1fr;gap:.1rem;align-items:center}.node{padding:.8rem 1rem;background:#edf4f0;border:1px solid #c7d8cf}.node strong{display:block;font-size:1.1rem}.node span{display:block;font-size:.88rem}.arrow{text-align:center;font-size:1.25rem;color:var(--teal)}.route-title{font-weight:650;margin-bottom:.5rem}.route-detail{margin:.75rem 0 .35rem;color:var(--deep);font-weight:600}.bars{display:grid;grid-template-columns:minmax(8rem,auto) 1fr;column-gap:.8rem;row-gap:.45rem;align-items:center;font-size:.88rem;margin:1rem 0}.barcell{height:1.55rem;position:relative;background:#eef2ed}.barcell i{display:block;height:100%;background:#b2d2c5;width:var(--w)}.barcell b{position:absolute;left:.4rem;top:.06rem;font-weight:650;line-height:1.45}.barcell.alt i{background:#d0bea2}
+.links{padding-left:1.15rem}.links li{margin:.35rem 0}pre{padding:.9rem 1.1rem;background:var(--deep);color:#f1fbf7;overflow:auto;font-size:.83rem;line-height:1.65;border-radius:.3rem}pre code{color:inherit;font-size:inherit;overflow-wrap:normal}.footer{font-size:.82rem;color:var(--muted);padding:1.25rem 0 2rem}.skip{position:absolute;left:-10000px;top:0}.skip:focus{left:1rem;top:.5rem;color:white}.small{color:var(--muted);font-size:.88rem}
+@media(max-width:800px){.inside,main,.footer{width:min(100% - 1.6rem,720px)}header .inside{padding:2.2rem 0 1.8rem}main{display:block}.toc{position:static;margin:.8rem 0;display:flex;gap:.15rem .6rem;flex-wrap:wrap}.toc a{border:0;padding:.16rem .1rem;text-decoration:underline}.toc strong{display:none}article{padding:0 1rem}.score{gap:.5rem}.score dd{font-size:1.5rem}.tablebox{padding-bottom:.2rem}}
+@media(max-width:520px){header .inside{padding:1.65rem 0}.score{grid-template-columns:1fr}.score div{display:grid;grid-template-columns:1.3fr 1fr;gap:0 .25rem;align-items:center;border-top-width:1px}.score dd{margin:0}.score small{grid-column:1 / -1}.route{grid-template-columns:1fr}.arrow{transform:rotate(90deg);height:1.8rem}.numbers{min-width:520px}.bars{grid-template-columns:1fr}.barcell{margin-bottom:.35rem}section{padding:1.65rem 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@page{size:A4;margin:14mm}
+@media print{html,body{background:white;color:#111;font-size:9.5pt}.inside,main,.footer{width:100%}header{background:white;color:#111;border-bottom:2pt solid #243d38}header .inside{padding:.1rem 0 .8rem}header .lead,.meta{color:#253b3a}h1{font-size:22pt;max-width:none}main{display:block}.toc,.skip{display:none}article{border:0;padding:0}section{padding:.8rem 0}h2{font-size:16pt}h3{font-size:12pt}h2,h3,caption{break-after:avoid}.tablebox{overflow:visible}table,.numbers{min-width:0;font-size:8.6pt}th,td{padding:.3rem .45rem}thead{display:table-header-group}tr,.score,.flow,pre{break-inside:avoid}.score{display:grid;grid-template-columns:repeat(3,1fr)}.score div{display:block}.score dd{font-size:16pt}.route{grid-template-columns:1fr 2rem 1fr}.arrow{transform:none}pre{color:#111;background:#f2f4f1;white-space:pre-wrap}.node,.note,.barcell,.score{print-color-adjust:exact}a{color:#164944}}
+</style>
+</head>
+<body>
+<a class="skip" href="#overview">跳到正文</a>
+<header><div class="inside">
+<p class="meta">2026 年 12 月 3 日 · AMD Instinct MI300X · vLLM 0.34.0</p>
+<h1>八张 MI300X 上的 DeepSeek-V4.1 推理优化实测</h1>
+<p class="lead">在同一组 200 条长请求上，组合配置把整批输出从 1,478 提高到 2,372 token/s。预填充更早把请求交给解码，更多用户能更快看到首个 token；首 token 之后，每个用户的平均输出间隔也随之变长。</p>
+</div></header>
+<main>
+<nav class="toc" aria-label="文档目录"><strong>本文内容</strong>
+<a href="#overview">结果与口径</a><a href="#latency">等待与尾延迟</a><a href="#kv">两组 GPU 如何交接</a><a href="#experts">专家权重与显存</a><a href="#prefill">预填充与通信</a><a href="#validation">正确性验收</a><a href="#reproduce">复现与资料</a></nav>
+<article>
+<section id="overview"><h2>同一百万个输出 token</h2>
+<p>模型为 <strong>DeepSeek-V4.1-Flash-1017</strong>。单机 8 张 gfx942 GPU 分为两组，各自采用 4 路张量并行（TP4）。每条请求输入 50,000、固定输出 5,000 token；客户端保持最多 64 条在途请求，一条完成即补发下一条。</p>
+<dl class="score"><div><dt>组合配置整批输出</dt><dd>2,371.58</dd><small>token/s，较阈值组增加 60.46%</small></div><div><dt>组合配置批次时间</dt><dd>421.66 秒</dd><small>较阈值组缩短 254.92 秒</small></div><div><dt>组合配置 P95 TPOT</dt><dd>27.07 ms</dd><small>阈值组为 14.44 ms</small></div></dl>
+<div class="tablebox"><table class="numbers"><caption>同一组输入、同一并发、每种配置一次正式批次</caption>
+<thead><tr><th scope="col">测量项</th><th scope="col">原始 P 设置</th><th scope="col">长输入阈值组</th><th scope="col">组合优化</th></tr></thead>
+<tbody><tr><th scope="row">P 每轮预算 / 单条长请求阈值</th><td>16,384 / 默认</td><td>16,384 / 8,192</td><td>24,576 / 8,192</td></tr><tr><th scope="row">完整验收 / 派发请求</th><td>199 / 200</td><td>200 / 200</td><td>200 / 200</td></tr><tr><th scope="row">已验收输出 token</th><td>995,000</td><td>1,000,000</td><td>1,000,000</td></tr><tr><th scope="row">整批耗时，秒</th><td>676.34</td><td>676.58</td><td>421.66</td></tr><tr><th scope="row">完整批次输出，token/s</th><td>未通过整批验收</td><td>1,478.02</td><td><strong>2,371.58</strong></td></tr></tbody></table></div>
+<p>每次先用第 0 条输入生成 32 个 token 预热，另计耗时；正式批次复用同一新缓存盐。200 条输入的 SHA-256 逐条匹配。正式分母是首批派发至最后一条结束的墙钟时间，分子只计返回并核对过的输出 token，不含输入与投机草稿。三个批次的 P 端均命中 49,984 / 10,000,000 个输入 token，约 0.50%。</p>
+<p class="note caution">原始组第 196 号请求（从 0 编号）在客户端解析 SSE 时中断。D 侧计数器记录 995,156 个生成 token，对应 1,471.39 token/s；只计 199 份完整收据则为 1,471.16 token/s。后两组使用按字节 LF 分行的修正代理。文中的增益使用两个全部通过的批次比较。<a href="vllm-mi300x-pd.json">三组机器可读统计</a></p>
+</section>
+<section id="latency"><h2>请求在哪一段变快了？</h2>
+<p>TTFT 从派发到收到第一个输出 token，包含排队。每条请求的 TPOT 用首 token 后剩余用时除以 4,999，反映该请求的平均输出间隔。下表分别对请求取分位数。端到端耗时包含 TTFT 与生成；各行分位数可能来自不同请求。</p>
+<div class="tablebox"><table class="numbers"><caption>客户端时延分布。原始组 199 条，另两组各 200 条。</caption>
+<thead><tr><th scope="col">请求指标</th><th scope="col">原始 P 设置</th><th scope="col">长输入阈值组</th><th scope="col">组合优化</th></tr></thead>
+<tbody><tr><th scope="row">TTFT 均值 / P50，秒</th><td>133.87 / 148.45</td><td>133.55 / 146.90</td><td>19.96 / 6.98</td></tr><tr><th scope="row">TTFT P95 / P99，秒</th><td>171.38 / 194.25</td><td>170.63 / 195.28</td><td>77.42 / 89.28</td></tr><tr><th scope="row">TPOT 均值 / P50，ms</th><td>10.62 / 9.81</td><td>10.59 / 9.76</td><td>19.68 / 18.43</td></tr><tr><th scope="row">TPOT P95 / P99，ms</th><td>14.27 / 14.80</td><td>14.44 / 14.66</td><td>27.07 / 28.09</td></tr><tr><th scope="row">端到端 P95 / P99，秒</th><td>230.48 / 246.18</td><td>226.46 / 250.58</td><td>182.99 / 207.79</td></tr><tr><th scope="row">最慢单条，秒</th><td>248.93</td><td>255.39</td><td>421.32</td></tr></tbody></table></div>
+<figure><figcaption>服务端约每 5 秒采一次，条形宽度按 64 条请求归一。这里是采样点均值。</figcaption>
+<div class="bars"><span>阈值组 · P 排队</span><div class="barcell alt"><i style="--w:58.16%"></i><b>37.22 条</b></div><span>组合组 · P 排队</span><div class="barcell alt"><i style="--w:10.81%"></i><b>6.92 条</b></div><span>阈值组 · D 运行</span><div class="barcell"><i style="--w:24.61%"></i><b>15.75 条</b></div><span>组合组 · D 运行</span><div class="barcell"><i style="--w:72.72%"></i><b>46.54 条</b></div></div></figure>
+<p>P 同时运行峰值依次为 1、2、3 条，D 为 20、21、64 条；所有组均未记录抢占。组合组 P95 首 token 等待下降 54.63%，D 同时服务的用户增多，整机输出上升。D 单采样区间峰值约 3,082 token/s；421.66 秒全窗口内的平均值为 2,371.58。</p>
+<p><strong>批尾仍有慢请求。</strong> 组合组第 53 号请求在派发后 78.12 秒收到首 token，整条用时 421.32 秒，TPOT 为 68.65 ms。它最后完成，比倒数第二条晚 7.38 秒。按代理回下游响应头估算，最后一次 P 交付距全批结束约 98.71 秒；这段包含多条请求继续解码。现有收据不能确定第 53 号变慢的具体内核或调度原因。</p>
+</section>
+<section id="kv"><h2>两组 GPU 怎样交接长上下文</h2>
+<figure class="flow"><p class="route-title">单机 8 卡 · 每个角色 4 路张量并行</p>
+<div class="route"><div class="node"><strong>预填充 P</strong><span>GPU 0–3 · 读取提示、建立各秩 KV</span></div><div class="arrow" aria-hidden="true">→</div><div class="node"><strong>解码 D</strong><span>GPU 4–7 · 拉取对应 KV、生成并流式返回</span></div></div>
+<p class="route-detail">KV 数据走 NixlConnector → UCX → ROCm IPC；HTTP 代理负责请求与交接元数据。</p>
+<figcaption>代理先向 P 发送一次非流式预填充请求（max_tokens=1），取得交接描述，再把正式请求连同描述发给 D。客户端接收 D 的 SSE 及用量收据。服务对 KV 加载失败设置 <code>kv_load_failure_policy=fail</code>。</figcaption></figure>
+<div class="tablebox"><table class="numbers"><caption>正式批次 D 侧的 KV 来源与传输计数</caption><thead><tr><th scope="col">D 侧计量</th><th scope="col">长输入阈值组</th><th scope="col">组合优化</th></tr></thead><tbody>
+<tr><th scope="row">外部 KV / 本地缓存命中，token</th><td>9,950,016 / 49,984</td><td>9,949,816 / 49,984</td></tr><tr><th scope="row">本地重算，token</th><td>0</td><td>200</td></tr><tr><th scope="row">NIXL 完成句柄 / 接收 GiB</th><td>800 / 71.330</td><td>800 / 71.344</td></tr><tr><th scope="row">传输描述符 / 传输失败</th><td>131,908 / 0</td><td>171,836 / 0</td></tr></tbody></table></div>
+<p>组合组外部 KV、本地命中、本地计算三项合计恰好 10,000,000 个输入 token。另行对 768 和 1,536 token 的短请求跟踪底层拷贝，四个秩分别合计看到 184 和 132 次 <code>rocm_ipc</code> 拷贝。长批次记录 NIXL 传输计数，两种证据的观测粒度不同。<a href="vllm-mi300x-pd.md">传输测量说明</a></p>
+</section>
+<section id="experts"><h2>专家权重如何在 gfx942 上执行</h2>
+<h3>主模型与草稿模型的路由专家使用分块 FP8</h3>
+<p>磁盘检查点中的 MXFP4 专家权重每字节打包两个四位值，每 32 个权重带一个 E8M0 尺度。加载器沿用 vLLM 的专家与 TP 分片规则。在每个秩的 GPU 上，转换器解包 gate/up 和 down 权重，为每个 64×64 权重块计算一个 FP32 尺度，并写出 gfx942 支持的 <code>float8_e4m3fnuz</code>。每个本地 gate/up 分界对齐块边界，避免两路投影共用同一尺度。</p>
+<p>装载后的路由专家通过动态激活量化的 Triton W8A8 执行。加载器检查 TP4 / EP1、64 对齐、无偏置、SwiGLU 上限 10，并保留共享专家的独立路径。模型的注意力、KV 缓存与 TP 通信各自有自己的数据格式。CPU 抽查 3,440,640 个检查点权重，失配为 0；GPU 分别抽取一个主模型专家和一个草稿专家，每个检查 8,847,360 个权重及块尺度。这里验证的是转换实现与参考结果的一致性。<a href="../scripts/vllm-gfx942/convert_rocm.py">GPU 转换</a> · <a href="../scripts/vllm-gfx942/fp8_moe_integration.py">加载与内核选择</a></p>
+<h3>Engram 卸载与 DSpark 是三组共有的配置</h3>
+<p>层 1、14 的两张 Engram 表每张每秩约 23.60 GiB。将两张表移入锁页主存后，每秩约 47.2 GiB 的表数据由主存承载，为设备上的权重与 KV 分配留出空间。这个数字描述表大小；实际 KV 容量还取决于运行时分配。</p>
+<p>DSpark 每轮最多提出 5 个草稿 token，由目标模型验证；使用概率草稿采样和按块拒绝采样，关闭自适应验证。服务启用 <code>FULL_DECODE_ONLY</code> 图模式、前缀缓存和 67,584 token 上下文。三组都使用上述 FP8、Engram 与 DSpark 配置，因此这次对照无法量化单独启用它们的收益。<a href="../scripts/vllm-gfx942/launch.sh">公共参数及两角色设置</a></p>
+</section>
+<section id="prefill"><h2>组合配置给预填充改了什么</h2>
+<h3>每步预算与单请求阈值</h3>
+<p>单独设置 <code>--long-prefill-token-threshold 8192</code> 后，单条长输入每轮最多推进 8,192 token。P 总预算仍为 16,384 时，实测最多同时推进两条；组合组将 <code>--max-num-batched-tokens</code> 提至 24,576，允许容纳三份完整分块，实测 P 峰值为三条。D 的总预算始终为 8,192，两侧 <code>--max-num-seqs</code> 均为 64。原始组和阈值组的整批时间相差约 0.24 秒。</p>
+<h3>SWA 回放保留窗口内的计算</h3>
+<p>P、D 同时启用 <code>--swa-bounded-replay</code>。在符合条件的 eager 预填充步，第 20 层仍为每个 token 写入 KV；该层余下计算以及第 21–39 层仅对每条请求末尾 128 个 token 执行。这样在长前缀回放时，可以跳过早期位置上超出滑动窗口的后续计算。</p>
+<p>开启时的 P→D 交接保留一个 token 由 D 重算。正式批次 D 本地计算正好是 200 条 × 1 token。验收脚本同步按这个边界核账，冷、温两次都要求 D 重算量、外部 KV 和本地命中之和等于完整输入。<a href="../scripts/vllm-gfx942/check-50k-recall.py">冷暖前缀核算</a></p>
+<h3>索引打分与 INT4 QuickReduce</h3>
+<p>P 的 FP8 MQA 索引打分通过 <code>FLYDSL_FP8_MQA_LOGITS_VARIANT=mfma_r4_w4</code> 固定 AITER FlyDSL 的 MFMA 实现变体，改变长输入索引打分内核的选型。D 保持原有路径；运行时同时存在 paged-MQA 等其他索引调用。现有测量没有逐个算子计数，也没有该选项单独改变时的整批数据。</p>
+<p>P 的四秩张量并行集合通信启用 AITER FlyDSL INT4 QuickReduce，以压缩形式交换符合条件的 BF16 载荷，上限 256 MiB，显式关闭 BF16→FP16 的转换。D 保持原集合通信。这种 INT4 通信引入近似误差，与专家权重的 FP8 格式分别设置。</p>
+<p>固定镜像中的 vLLM 在预热时调用 <code>QuickAllReduceInt4.compile</code>，镜像内的 AITER 类缺少该接口，P 第一次启动因此失败。兼容层核验源文件哈希，在方法缺失时让同一个 <code>allreduce</code> 用零输入完成预热。四秩 BF16 消息按每 16,384 个元素抽一个点，与 FP32 参考和比较；2、80、240 MiB 消息的相对平方误差依次为 <strong>0.01252、0.01223、0.01150</strong>，均低于 0.02 门槛。误差定义为误差平方和除以参考平方和。<a href="../scripts/vllm-gfx942/install_quick_reduce_compat.py">接口兼容层</a> · <a href="../scripts/vllm-gfx942/tuning/check_quick_reduce.py">四秩数值检查</a></p>
+<h3>按 P 侧真实专家形状选择 Triton 参数</h3>
+<p>单卡测量用主模型 TP4 分片形状：384 个专家，每秩中间维度 576，隐藏维度 5,120，top-6，FP8 尺度块 64×64。对不同 M 先做数值抽查，再把候选与默认配置交错计时。M 是本次向专家路径送入的 token 数。计时覆盖路由结果对齐、gate/up 和 down 两次 GEMM，使用预量化合成输入；激活函数、激活量化、路由选择和通信没有纳入计时。</p>
+<div class="tablebox"><table class="numbers"><caption>调优微测相对原启发式的确认中位数；倍率仅适用于所测计算步骤。</caption><thead><tr><th scope="col">M</th><th scope="col">GEMM 块 M×N×K</th><th scope="col">GROUP_SIZE_M / warps</th><th scope="col">微测加速</th></tr></thead><tbody><tr><th scope="row">8,192</th><td>128×64×64</td><td>8 / 8</td><td>1.101×</td></tr><tr><th scope="row">16,384</th><td>128×64×64</td><td>8 / 8</td><td>1.137×</td></tr><tr><th scope="row">24,576</th><td>64×128×64</td><td>4 / 4</td><td>1.181×</td></tr></tbody></table></div>
+<p>P 端通过 <code>VLLM_TUNED_CONFIG_FOLDER</code> 加载结果，表中为已确认的三种形状；相邻 M 保留默认选型。组合组同时改变了预算、回放、索引、通信和专家内核。现有整批实验只能给出这组改动的共同效果。<a href="../scripts/vllm-gfx942/tuning/tune.py">调优程序</a> · <a href="../scripts/vllm-gfx942/tuned/">实测内核参数</a></p>
+</section>
+<section id="validation"><h2>生成的答案和中文编码是否正确？</h2>
+<div class="tablebox"><table><caption>组合配置下的独立语义验收。真实文本请求允许模型自然停止。</caption><thead><tr><th scope="col">场景</th><th scope="col">答案与传输证据</th></tr></thead><tbody>
+<tr><th scope="row">20 条中英文业务工单<br>C16</th><td><strong>20 / 20 通过</strong>，实测 16 条同时在途。18 条核对严格 JSON 字段、类型与 Unicode 值，2 条检查自然语言事实。共 10,457 个输入、372 个输出 token，全部通过流式 UTF-8、结束帧、返回 ID 与 usage 核对。<span lang="es">José Muñoz</span>、β批次·夜班、换箱完成✓ 等原样保留。</td></tr>
+<tr><th scope="row">同批长工单</th><td>9,276 token、512 条中文仓储记录，三条例外位于第 7、255、504 条。模型按序返回青竹甲、白露乙、海岬丙及对应点位，汇总 57 分钟。此题计入上行 20 题。</td></tr>
+<tr><th scope="row">另行人工复核<br>4 条开放题</th><td>中文 Engram 卸载解释、中文队列指标解读、英文故障交接、Python 区间切分各一。人工复核关键事实、运算和代码示例；4 条均自然停止，输出 ID 共 456 个。</td></tr>
+<tr><th scope="row">50K 前缀冷、暖检索<br>2 / 2</th><td>同一随机盐，两个 50,000 token 提示共享 49,986 个前缀 token。答案分别在从零起第 8,000 和 31,000 个位置植入；两次分问不同的六码，均准确返回。</td></tr>
+</tbody></table></div>
+<div class="tablebox"><table class="numbers"><caption>长检索的 D 侧输入分解，单位为 token</caption><thead><tr><th scope="col">请求</th><th scope="col">P 本地命中</th><th scope="col">D 本地命中</th><th scope="col">D 外部 KV</th><th scope="col">D 重算</th><th scope="col">用时</th></tr></thead><tbody><tr><th scope="row">冷请求</th><td>0</td><td>0</td><td>49,999</td><td>1</td><td>1.69 秒</td></tr><tr><th scope="row">暖请求</th><td>49,984</td><td>49,984</td><td>15</td><td>1</td><td>0.35 秒</td></tr></tbody></table></div>
+<p>两次分别完成 4 个 NIXL 传输句柄。固定随机 ID 的长压测用于比较时延与容量；中英文、代码及长检索样本用于核实内容、编码与 KV 正确性。覆盖范围限于这些工单，尚无通用任务精度或 INT4 通信质量变化的统计估计。<a href="../scripts/vllm-gfx942/check-real-chat.py">真实聊天评分</a> · <a href="../scripts/vllm-gfx942/check-50k-recall.py">双次检索程序</a></p>
+</section>
+<section id="reproduce"><h2>在相同工作负载上复核</h2>
+<p>从仓库的 <a href="../scripts/vllm-gfx942/">vLLM 复现目录</a>运行。先核对输入指纹，再按脚本构建固定版本的 FP8 镜像和 P 侧 QuickReduce 兼容镜像；设置 <code>MODEL_DIR</code> 指向本机 1017 检查点。<code>PD_PROFILE</code> 支持 <code>baseline</code>、<code>threshold8192</code> 和 <code>combined</code>。不同批次分别保存，以便检查每条收据和指标差值。</p>
+<pre><code># 在 scripts/vllm-gfx942 中，仅核对 200 条输入
+python3 bench-match-200.py --validate-only
+
+# P、D 和代理按 launch.sh 启动并就绪后
+python3 check-50k-recall.py --prefill-backoff 1 --output runs/combined/recall50k.json
+python3 check-real-chat.py --output runs/combined/real-chat.json
+python3 bench-match-200.py --out-dir runs/combined/c64</code></pre>
+<p>每次计量使用独占端点，并把语义验收与压力测试分时执行。核对整批结果时，先看 200/200 及完整输出计数，再看引擎计数器、NIXL 错误、TTFT 和 TPOT。八卡 TP8 共置另有一次中途暂停的试验（222 / 500 条完成验收），现有数据不足以给出共置与 PD 的等量整批加速比。</p>
+<ul class="links"><li><a href="vllm-mi300x-pd.md">vLLM 实测报告</a> · <a href="vllm-mi300x-pd.json">三组数值摘要</a></li>
+<li><a href="../scripts/vllm-gfx942/launch.sh">角色设置</a> · <a href="../scripts/vllm-gfx942/inputs/manifest.json">输入指纹清单</a> · <a href="../scripts/vllm-gfx942/bench-match-200.py">严格收据客户端</a> · <a href="../scripts/vllm-gfx942/disagg_proxy_multiturn_sse_lf.py">流式代理</a></li>
+<li><a href="benchmark.md">同仓库 SGLang 对照报告</a> · <a href="../README.md">仓库首页</a></li></ul>
+</section>
+</article></main>
+<footer class="footer">DeepSeek-V4.1-Flash-1017 · 8 × AMD Instinct MI300X · vLLM 0.34.0 · 2026-12-03</footer>
+</body></html>

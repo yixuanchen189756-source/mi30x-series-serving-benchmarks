@@ -1,0 +1,4 @@
+ARG FP8_IMAGE=ds41-gfx942:fp8
+FROM ${FP8_IMAGE}
+COPY install_quick_reduce_compat.py /tmp/dsv41-fp8/install_quick_reduce_compat.py
+RUN python3 /tmp/dsv41-fp8/install_quick_reduce_compat.py
