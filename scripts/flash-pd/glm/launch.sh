@@ -37,6 +37,7 @@ name=glm53-flash-vllm-pd-$role-v034-ucx-none
 if [[ $mtp != 0 ]]; then name+=-mtp$mtp; fi
 docker_args=(run -d --pull never --network host --log-driver local --log-opt max-size=100m --log-opt max-file=3)
 tune_signature=()
+qr_source=
 if [[ $role == proxy ]]; then
     proxy=${PD_PROXY_SCRIPT:-"$here/../../vllm-gfx942/disagg_proxy_multiturn_sse_lf.py"}
     [[ -r $proxy ]] || { echo "Missing SSE proxy: $proxy" >&2; exit 1; }
@@ -47,6 +48,7 @@ if [[ $role == proxy ]]; then
 else
     weights=$(realpath -m -- "${GLM_MODEL_DIR:-$PWD/GLM-5.3-Flash}")
     aiter_cache=$cache_root/aiter-4ddadc9b1b7b
+    collective=(--disable-custom-all-reduce)
     extra_env=(-e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=0)
     extra_args=()
     table='E=288,N=512,device_name=AMD_Instinct_MI300X,dtype=fp8_w8a8,block_shape=[128,128].json'
@@ -68,6 +70,33 @@ else
             fi
         fi
         extra_env+=(-e FLYDSL_FP8_MQA_LOGITS_VARIANT=mfma_r4_w4)
+        quick=${GLM_PD_P_QUICKREDUCE_INT4:-0}
+        dense=${GLM_PD_P_DENSE:-0}
+        if [[ ! $quick =~ ^[01]$ || ! $dense =~ ^[01]$ ]]; then
+            echo "GLM_PD_P_QUICKREDUCE_INT4 and GLM_PD_P_DENSE accept 0 or 1" >&2
+            exit 2
+        fi
+        if [[ $quick == 1 ]]; then
+            name+=-qrint4
+            collective=()
+            qr_source=$cache_root/quickreduce-4ddadc9b1b7b/quick_all_reduce.py
+            qr_dest=/usr/local/lib/python3.12/dist-packages/vllm/distributed/device_communicators/quick_all_reduce.py
+            qr_digest=9b4512195eaf7084f9d8532ed3c5efc39b43df5cc2c8d30cfda185c91c956b1b
+            extra_env+=(-v "$qr_source:$qr_dest:ro" -e VLLM_ROCM_QUICK_REDUCE_QUANTIZATION=INT4
+                -e VLLM_ROCM_QUICK_REDUCE_MAX_SIZE_BYTES_MB=256 -e VLLM_ROCM_QUICK_REDUCE_CAST_BF16_TO_FP16=0)
+            tune_signature+=("$qr_digest")
+        fi
+        if [[ $dense == 1 ]]; then
+            name+=-dense
+            dense_dir=$here/../tables/glm-prefill-dense
+            dense_dest=/usr/local/lib/python3.12/dist-packages/aiter/ops/triton/configs/gfx942/triton/gemm/gemm_a8w8_blockscale
+            for pair in N=1024-K=4096 N=4096-K=3072; do
+                file=GEMM-A8W8_BLOCKSCALE-$pair.json
+                src=$(realpath -e -- "$dense_dir/$file")
+                tune_signature+=("$(sha256sum -- "$src")")
+                extra_env+=(-v "$src:$dense_dest/$file:ro")
+            done
+        fi
     else
         devices=4,5,6,7; port=$d_port; side=${GLM_D_NIXL_PORT:-32361}
         kv_role=kv_consumer; tokens=8192
@@ -100,7 +129,7 @@ else
         -e VLLM_NIXL_SIDE_CHANNEL_HOST=127.0.0.1 -e "VLLM_NIXL_SIDE_CHANNEL_PORT=$side"
         "${extra_env[@]}" "$image" serve /model --served-model-name "$model" --host 127.0.0.1 --port "$port"
         --device-ids "$devices" --tensor-parallel-size 4 --distributed-executor-backend mp
-        --language-model-only --disable-custom-all-reduce --no-async-scheduling --enable-prefix-caching
+        --language-model-only "${collective[@]}" --no-async-scheduling --enable-prefix-caching
         --max-model-len 67584 --max-num-seqs 64 --max-num-batched-tokens "$tokens" "${extra_args[@]}"
         --gpu-memory-utilization 0.90 --compilation-config '{"custom_ops":["+silu_and_mul","+silu_and_mul_with_clamp"]}'
         --tool-call-parser glm47 --reasoning-parser glm47 --enable-auto-tool-choice --enable-prompt-tokens-details
@@ -112,6 +141,22 @@ image_id=$(docker image inspect -f '{{.Id}}' "$image")
 mkdir -p -- "$cache_root"
 exec 200>"$cache_root/.glm-pd-launch.lock"
 flock 200
+if [[ -n $qr_source ]]; then
+    if [[ ! -e $qr_source ]]; then
+        mkdir -p -- "$(dirname -- "$qr_source")"
+        staging=$(mktemp "$qr_source.XXXXXX")
+        trap 'rm -f -- "$staging"' EXIT
+        installer=$here/../../vllm-gfx942/install_quick_reduce_compat.py
+        docker run --rm --pull never --network none --entrypoint sh -v "$installer:/install.py:ro" "$image" \
+            -ec 'python3 /install.py >&2; cat "$1"' sh "$qr_dest" > "$staging"
+        printf '%s  %s\n' "$qr_digest" "$staging" | sha256sum --check --status
+        chmod 644 "$staging"
+        mv -T -- "$staging" "$qr_source"
+        trap - EXIT
+    fi
+    printf '%s  %s\n' "$qr_digest" "$qr_source" | sha256sum --check --status || {
+        echo "Unexpected QuickReduce compatibility file: $qr_source" >&2; exit 1; }
+fi
 signature=$(printf '%s\0' "$image_id" "${command[@]}" "${tune_signature[@]}" | sha256sum | cut -d ' ' -f1)
 state=$(docker ps -a --filter "name=^/$name$" --format '{{.State}}')
 if [[ -n $state ]]; then

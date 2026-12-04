@@ -1,0 +1,104 @@
+{
+  "measurement_start": 1796353886.6303616,
+  "measurement_end": 1796354494.3639293,
+  "prefill": {
+    "num_requests_running": {
+      "mean_sampled": 3.022222222222222,
+      "max_sampled": 6.0
+    },
+    "num_requests_waiting": {
+      "mean_sampled": 32.04197530864197,
+      "max_sampled": 60.0
+    },
+    "kv_cache_usage_perc": {
+      "mean_sampled": 0.027766814948101494,
+      "max_sampled": 0.05133603238866402
+    },
+    "samples": 1215,
+    "frontend_reports": 193,
+    "tokens_in_frontend_reports": 9950464,
+    "mean_tokens_per_frontend_report": 51556.80829015544,
+    "isolated_frontend_reports": 193,
+    "observed_tokens_per_frontend_report": [
+      [
+        50000,
+        187
+      ],
+      [
+        100000,
+        3
+      ],
+      [
+        150000,
+        2
+      ],
+      [
+        464,
+        1
+      ]
+    ],
+    "gfx_busy_pct": {
+      "mean_card_samples": 88.65378289473684,
+      "max_card_sample": 100
+    },
+    "memory_busy_pct": {
+      "mean_card_samples": 15.858552631578947,
+      "max_card_sample": 20
+    },
+    "socket_power_w": {
+      "mean_card_samples": 642.858552631579,
+      "max_card_sample": 739
+    }
+  },
+  "decode": {
+    "num_requests_running": {
+      "mean_sampled": 18.608230452674896,
+      "max_sampled": 24.0
+    },
+    "num_requests_waiting": {
+      "mean_sampled": 0.03374485596707819,
+      "max_sampled": 2.0
+    },
+    "kv_cache_usage_perc": {
+      "mean_sampled": 0.1863788473952179,
+      "max_sampled": 0.24089721923490548
+    },
+    "spec_decode_between_scrapes": {
+      "valid": true,
+      "first_scrape_unix_s": 1796353886.8718941,
+      "last_scrape_unix_s": 1796354493.9028044,
+      "scrapes": 1215,
+      "drafts": 196420.0,
+      "draft_tokens": 982100.0,
+      "accepted_tokens": 803971.0,
+      "observed_drafting": true,
+      "accepted_fraction_of_draft_tokens": 0.8186243763364219,
+      "mean_acceptance_length_including_bonus": 5.0931218816821096,
+      "accepted_tokens_by_position_zero_based": {
+        "0": 194000.0,
+        "1": 188908.0,
+        "2": 144502.0,
+        "3": 139130.0,
+        "4": 137431.0
+      }
+    },
+    "samples": 1215,
+    "frontend_reports": 11005,
+    "tokens_in_frontend_reports": 1000131,
+    "mean_tokens_per_frontend_report": 90.87969104952295,
+    "isolated_frontend_reports": 0,
+    "observed_tokens_per_frontend_report": [],
+    "gfx_busy_pct": {
+      "mean_card_samples": 99.6126644736842,
+      "max_card_sample": 100
+    },
+    "memory_busy_pct": {
+      "mean_card_samples": 17.879111842105264,
+      "max_card_sample": 21
+    },
+    "socket_power_w": {
+      "mean_card_samples": 495.4407894736842,
+      "max_card_sample": 538
+    }
+  }
+}

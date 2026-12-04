@@ -2,6 +2,8 @@
 
 本仓库按 GPU 型号记录推理优化和实测结果。Qwen 和 GLM 的基准使用单机 8×MI300X，DeepSeek 同时提供 MI300X 和 MI308X 的结果。
 
+两机型的最高完整吞吐、同拓扑对照、延迟和验收见 [MI300X／MI308X 八卡压测报告](reports/mi30x-optimal-serving.md)。
+
 ## DeepSeek-V4.1-Flash-1017 在 MI300X 上的最新结果
 
 **8×MI300X、vLLM 0.34.0、4P4D。只替换解码端主模型和 DSpark 草稿的 FP8 MoE 参数表，整批输出从 2,371.58 提至 2,564.73 tok/s（+8.14%）。** 两组均通过同一批 200 条、50,000 输入／5,000 输出、并发 64 的请求验收，各输出 100 万 token。
@@ -19,12 +21,13 @@
 
 每组在单机八卡上重放相同的 200 条请求，每条 50,000 个输入 token、5,000 个输出 token，客户端并发 64。下表按最后一个请求完成时的整批墙钟时间计算输出吞吐。
 
-| 模型与部署 | 同模型对照（输出 tok/s） | 解码端 MoE 调优后（输出 tok/s） | 相对同一 MTP 配置 |
+| 模型与此次改动 | 对照输出 tok/s | 改动后输出 tok/s | 整批变化 |
 |---|---:|---:|---:|
-| Qwen3.8-Flash-Next-FP8，3 个 TP2 预填充副本 + 1 个 TP2 解码副本 | 2,305.45（MTP3） | **2,478.93** | **+7.52%** |
-| GLM-5.3-Flash，TP4 预填充 + TP4 解码 | 1,075.52（关闭 MTP），1,436.38（MTP5） | **1,514.11** | **+5.41%** |
+| Qwen3.8-Flash-Next-FP8，6P2D、TP2、MTP3，扩展 D 端 FP8 MoE 参数表 | 2,478.93 | **2,485.21** | +0.25% |
+| GLM-5.3-Flash，4P4D、TP4、MTP5，P 端启用 INT4 QuickReduce | 1,514.11 | **1,645.46** | **+8.67%** |
+| GLM 在 P 端 INT4 基础上补充六个密集 FP8 GEMM 形状 | 1,645.46 | 1,615.42 | −1.83% |
 
-Qwen 的输出间隔中位数由 19.56 降至 18.73 ms，P95 基本持平。GLM 启用 MTP5 后整批输出吞吐提高 33.55%，首 token 等待时间也随请求在预填充端排队而改变。[完整结果、延迟分布与测量方法](reports/flash-pd-20261204/README.md) · [Qwen 启动器](scripts/flash-pd/qwen/launch.sh) · [GLM 启动器](scripts/flash-pd/glm/launch.sh)
+GLM 的 P 端 INT4 组仍是整批最快配置。密集 GEMM 调优令 P 提前 13.48 秒交付完 200 条，D 的排空阶段多用约 25 秒。Qwen 扩展表与上一版整批吞吐基本持平，P99 输出间隔从 32.98 增至 40.55 ms。[完整结果、延迟分布与测量方法](reports/flash-pd-20261204/README.md) · [Qwen 启动器](scripts/flash-pd/qwen/launch.sh) · [GLM 启动器](scripts/flash-pd/glm/launch.sh)
 
 ## DeepSeek vLLM 4P4D 的早期组合优化
 

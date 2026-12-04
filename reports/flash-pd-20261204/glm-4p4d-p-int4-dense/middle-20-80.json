@@ -1,0 +1,29 @@
+{
+  "start_after_dispatch_s": 137.85978150367737,
+  "end_after_dispatch_s": 454.6576027870178,
+  "generated_tokens": 600000,
+  "output_tokens_per_s": 1893.9524191467424,
+  "method": "Interpolate D cumulative generation_tokens_total at 200,000 and 800,000 above the last scrape at or before client dispatch, matching the archived comparison window.",
+  "sampled_origin_tokens": 57.0,
+  "formal_batch_normalized": {
+    "start_after_dispatch_s": 137.87443327903748,
+    "end_after_dispatch_s": 454.67331528663635,
+    "generated_tokens": 600000,
+    "output_tokens_per_s": 1893.9460777061963,
+    "origin_tokens": 85.0,
+    "method": "Use the final D generation counter minus the verified 1,000,000-token formal delta as origin. This includes the complete 32-token warmup in the baseline counter."
+  },
+  "measurement_unit": "output tokens/s",
+  "mean_sampled": {
+    "prefill": {
+      "num_requests_running": 3.424960505529226,
+      "num_requests_waiting": 36.03317535545024,
+      "kv_cache_usage_perc": 0.03184910873611298
+    },
+    "decode": {
+      "num_requests_running": 23.10742496050553,
+      "num_requests_waiting": 0.02527646129541864,
+      "kv_cache_usage_perc": 0.23132243433991143
+    }
+  }
+}

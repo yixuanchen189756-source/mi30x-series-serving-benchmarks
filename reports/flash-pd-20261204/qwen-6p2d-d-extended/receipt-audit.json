@@ -1,0 +1,55 @@
+{
+  "manifest_sha256": "5af80706c3bc3e23ae0fb6b7b64390ef8e5021aefc6d1b676ec1266493e9a8d1",
+  "measurement_requests": 200,
+  "matches_all_200_deepseek_input_hashes": true,
+  "unique_input_sha256": 200,
+  "peak_clients": 64,
+  "output_ids": 1000000,
+  "stream_finish_done_exact_usage_all_verified": true,
+  "completed_per_engine": {
+    "prefill0": 67,
+    "prefill1": 66,
+    "prefill2": 67,
+    "decode": 200
+  },
+  "generated_per_engine": {
+    "prefill0": 67.0,
+    "prefill1": 66.0,
+    "prefill2": 67.0,
+    "decode": 1000000.0
+  },
+  "external_prompt_tokens_per_engine": {
+    "prefill0": 0.0,
+    "prefill1": 0.0,
+    "prefill2": 0.0,
+    "decode": 9950200.0
+  },
+  "nixl_bytes_per_engine": {
+    "prefill0": 0.0,
+    "prefill1": 0.0,
+    "prefill2": 0.0,
+    "decode": 312466099200.0
+  },
+  "transport_checks": {
+    "declared_external_kv": true,
+    "received_kv_handles": true,
+    "received_kv_bytes": true,
+    "no_nixl_failures": true
+  },
+  "separate_correctness_cases_passed": 7,
+  "warmup_requests_excluded": 1,
+  "receipt_file_sha256": "bdb6e78be9560e27a146e277c4faae692f2f4f8a92fad60be6ad015dd1c850c7",
+  "tuning_table_sha256": "3fd0b1e59b168fe5244d890f1c6fd33d49b408e66d848f3c5ea43163c9df055f",
+  "matches_all_control_prompt_sources_and_nixl_bytes": true,
+  "measured_configuration": {
+    "tensor_parallel_per_worker": 2,
+    "prefill_replicas": 3,
+    "decode_replicas": 1,
+    "speculative_method": "mtp",
+    "draft_tokens": 3,
+    "decode_moe_table": {
+      "filename": "E=512,N=320,device_name=AMD_Instinct_MI300X,dtype=fp8_w8a8,block_shape=[64,64].json",
+      "sha256": "3fd0b1e59b168fe5244d890f1c6fd33d49b408e66d848f3c5ea43163c9df055f"
+    }
+  }
+}
