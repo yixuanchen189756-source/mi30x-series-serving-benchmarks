@@ -52,6 +52,12 @@ fi
 if [[ "$role" == prefill && "$profile" != baseline ]]; then
     extra_args+=(--long-prefill-token-threshold 8192)
 fi
+if [[ "$role" == decode && -n ${DECODE_TUNED_CONFIG_DIR:-} ]]; then
+    tune_dir=$(realpath -e -- "$DECODE_TUNED_CONFIG_DIR")
+    [[ -d "$tune_dir" ]] || { echo "Missing decode tuning directory: $tune_dir" >&2; exit 2; }
+    extra_env+=(-v "$tune_dir:/opt/ds41-decode-moe:ro"
+        -e VLLM_TUNED_CONFIG_FOLDER=/opt/ds41-decode-moe)
+fi
 cache_root=${CACHE_ROOT:-"${XDG_CACHE_HOME:-$HOME/.cache}/ds41-gfx942"}
 image_id=$(docker image inspect --format '{{.Id}}' "$image")
 role_cache=$cache_root/$prefix-$role

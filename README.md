@@ -2,6 +2,19 @@
 
 本仓库按 GPU 型号记录推理优化和实测结果。Qwen 和 GLM 的基准使用单机 8×MI300X，DeepSeek 同时提供 MI300X 和 MI308X 的结果。
 
+## DeepSeek-V4.1-Flash-1017 在 MI300X 上的最新结果
+
+**8×MI300X、vLLM 0.34.0、4P4D。只替换解码端主模型和 DSpark 草稿的 FP8 MoE 参数表，整批输出从 2,371.58 提至 2,564.73 tok/s（+8.14%）。** 两组均通过同一批 200 条、50,000 输入／5,000 输出、并发 64 的请求验收，各输出 100 万 token。
+
+| 指标 | 原组合配置 | D 端 MoE 调优 |
+|---|---:|---:|
+| 整批耗时 | 421.66 秒 | **389.90 秒** |
+| P95 首 token 延迟 | 77.42 秒 | **76.55 秒** |
+| 平均输出 token 间隔 | 19.68 ms | **18.62 ms** |
+| 累计输出 20%–80% 区间吞吐 | 2,896.76 tok/s | **3,031.45 tok/s** |
+
+两轮本地缓存命中量和 NIXL 传输量相同。主模型和草稿的参数分别按 MI300X 上的实际专家形状筛选。[完整结果、正确性检查与复现](reports/vllm-mi300x-decode-moe.md)
+
 ## Qwen 与 GLM 的 vLLM 预填充、解码分离实测
 
 每组在单机八卡上重放相同的 200 条请求，每条 50,000 个输入 token、5,000 个输出 token，客户端并发 64。下表按最后一个请求完成时的整批墙钟时间计算输出吞吐。
@@ -13,11 +26,7 @@
 
 Qwen 的输出间隔中位数由 19.56 降至 18.73 ms，P95 基本持平。GLM 启用 MTP5 后整批输出吞吐提高 33.55%，首 token 等待时间也随请求在预填充端排队而改变。[完整结果、延迟分布与测量方法](reports/flash-pd-20261204/README.md) · [Qwen 启动器](scripts/flash-pd/qwen/launch.sh) · [GLM 启动器](scripts/flash-pd/glm/launch.sh)
 
-## DeepSeek-V4.1-Flash-1017
-
-**vLLM 0.34.0 最新实测：4 卡预填充 + 4 卡解码（4P4D）的整批输出吞吐达到 2,371.6 token/s，比相同输入、相同拓扑的 8,192-token 分块阈值对照组高 60.46%。** 两组各重放相同的 200 条请求，每条输入 50,000、输出 5,000 个 token，客户端最多同时保持 64 条在途请求（C64）。各组均完成 200/200，吞吐按核实的 **1,000,000 个输出 token ÷ 正式批次用时**计算。[vLLM 优化策略 HTML](reports/vllm-mi300x-optimizations.html) · [实测报告](reports/vllm-mi300x-pd.md) · [结果 JSON](reports/vllm-mi300x-pd.json) · [启动、压测与验收脚本](scripts/vllm-gfx942/README.md)
-
-## vLLM 4P4D：组合优化的收益与代价
+## DeepSeek vLLM 4P4D 的早期组合优化
 
 两组均使用单机 8 张 AMD Instinct MI300X（gfx942），预填充和解码各自 TP4，主模型和五 token 的 DSpark 草稿模型都使用 W8A8 Triton 路由专家。组合组把预填充每步总预算从 16,384 提至 24,576，保留单请求 8,192 阈值，同时启用 SWA bounded replay、调整预填充索引打分内核、调优主模型 MoE 并使用 INT4 QuickReduce。
 
@@ -28,7 +37,7 @@ Qwen 的输出间隔中位数由 19.56 降至 18.73 ms，P95 基本持平。GLM 
 | P95 首 token 延迟 | 170.63 秒 | **77.42 秒** |
 | 首 token 后的平均输出间隔 | **10.59 ms** | 19.68 ms |
 
-组合组更快开始回答，随后单条回答的平均输出间隔变长。两种配置各测一轮，60.46% 是整组改动的实测收益。组合组另通过 50,000-token 冷、暖检索和峰值并发 16 的 20/20 条聊天任务。吞吐批次使用固定的合成 token ID；检索与聊天验收单独运行。[测试方法、逐项配置与验收结果](reports/vllm-mi300x-pd.md)
+组合组的整批输出吞吐提高 60.46%，同时单条请求的平均输出间隔变长。组合组另通过 50,000-token 冷、暖检索和峰值并发 16 的 20/20 条聊天任务。[测试方法与验收结果](reports/vllm-mi300x-pd.md) · [vLLM 优化策略 HTML](reports/vllm-mi300x-optimizations.html) · [启动、压测与验收脚本](scripts/vllm-gfx942/README.md)
 
 ## SGLang：八卡共置与 4P4D
 

@@ -33,7 +33,20 @@ QWEN_TP4 = Profile(
     "sha256:9c723ee8076c2e9a523f0f2eba334798261e3b7c0f34d4b02009d77918891b49",
 )
 
+DEEPSEEK_TARGET = Profile(
+    384, 576, 5120, 6, 64, "0.34.0+rocm100",
+    "31b3d0b8eec45f1efc6555dfde354279187aefd45afbd509853a85f3ae2a5c8c",
+    "3185cbf74a523de9f83671e5ac1850c8e13956791b266c35b859a767dbb031ff",
+    "sha256:5c91536c235bcb7f4c1a5d2c15d32644ed95b94456af504f08f39a139ceafe72",
+    (
+        ("experts/triton_moe.py", "02098eef9bdc03834f87a568b699566b843facfd90b795920f4f7f0a481260d0"),
+        ("oracle/fp8.py", "f3431a5564a49a25bcc1d7740368c6aff7f74f97feed312a3aa48a08b07e715d"),
+    ),
+)
+
 PROFILES = {
+    "deepseek-tp4-target": DEEPSEEK_TARGET,
+    "deepseek-tp4-dspark": replace(DEEPSEEK_TARGET, experts=128, topk=3),
     "qwen": QWEN_TP4,
     "qwen-tp2": replace(
         QWEN_TP4, shard_intermediate=320, block=64, tp=2,
@@ -59,7 +72,11 @@ PROFILES = {
     ),
 }
 
+DSV41_DECODE_ROWS = (42, 48, 64, 96, 144, 186, 192, 240, 288, 336, 384)
+
 DECODE_ROWS = {
+    "deepseek-tp4-target": DSV41_DECODE_ROWS,
+    "deepseek-tp4-dspark": DSV41_DECODE_ROWS,
     "glm-v034": (16, 24, 32, 40, 48, 56, 64, 96, 112, 128),
     # C64 MTP3: up to 256 target/first-draft rows and 64 later-draft rows.
     "qwen-tp2": (16, 24, 32, 40, 48, 56, 64, 96, 128, 160, 192, 216, 224, 232, 240, 248, 256),
@@ -313,7 +330,7 @@ if __name__ == "__main__":
     ap.add_argument("--out",type=Path,help="Fresh output directory for per-candidate timings and a winning vLLM JSON")
     args = ap.parse_args()
     if args.decode and args.model not in DECODE_ROWS:
-        ap.error("Decode tuning supports the pinned glm-v034 and qwen-tp2 profiles")
+        ap.error("Select a profile with a decode tuning grid")
     if args.rows is None:
         args.rows = DECODE_ROWS[args.model] if args.decode else [8192]
     min_rows = 1 if args.decode else 66

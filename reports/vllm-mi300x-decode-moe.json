@@ -1,0 +1,227 @@
+{
+  "date": "2026-12-04",
+  "model": "DeepSeek-V4.1-Flash-1017",
+  "vllm": "0.34.0+rocm100",
+  "gpus": "8×MI300X (gfx942)",
+  "topology": "4P4D, TP4/EP1 on both workers",
+  "num_speculative_tokens": 5,
+  "manifest_sha256": "5af80706c3bc3e23ae0fb6b7b64390ef8e5021aefc6d1b676ec1266493e9a8d1",
+  "workload": {
+    "requests": 200,
+    "input_tokens_per_request": 50000,
+    "output_tokens_per_request": 5000,
+    "client_concurrency": 64
+  },
+  "delta_output_throughput_fraction": 0.08144284401182356,
+  "tuning": {
+    "target": {
+      "config_file": "E=384,N=576,device_name=AMD_Instinct_MI300X,dtype=fp8_w8a8,block_shape=[64,64].json",
+      "sha256": "5cc7f51d635e8dd3c301b6128ce316f172a66a206e1b2a1dae69db1ea955fd15",
+      "timing_file": "vllm-mi300x-decode-moe-target-timing.json",
+      "selected_rows": [
+        96,
+        144,
+        186,
+        192,
+        240,
+        288,
+        336,
+        384
+      ]
+    },
+    "dspark": {
+      "config_file": "E=128,N=576,device_name=AMD_Instinct_MI300X,dtype=fp8_w8a8,block_shape=[64,64].json",
+      "sha256": "f1a107aaff0523618c5190d06e034d178f7c682483237dabb14e375d67d18ce7",
+      "timing_file": "vllm-mi300x-decode-moe-dspark-timing.json",
+      "selected_rows": [
+        48,
+        96,
+        144,
+        186,
+        192,
+        240,
+        288,
+        336,
+        384
+      ]
+    }
+  },
+  "runs": {
+    "combined": {
+      "measurement": {
+        "whole_batch_verified": true,
+        "requests_dispatched": 200,
+        "requests_verified": 200,
+        "failed_indices": [],
+        "undispatched_indices": [],
+        "wall_s": 421.6591936610639,
+        "client_active_peak": 64,
+        "verified_output_tokens": 1000000,
+        "verified_input_tokens": 10000000,
+        "output_tokens_per_s": 2371.5835324672544,
+        "ttft_ms": {
+          "mean": 19963.414357537404,
+          "p50": 6981.285679969005,
+          "p95": 77420.15863952691,
+          "p99": 89280.52696669707,
+          "min": 590.0023380527273,
+          "max": 90660.16177099664
+        },
+        "tpot_ms": {
+          "mean": 19.683024846583603,
+          "p50": 18.42619401249911,
+          "p95": 27.073176205856864,
+          "p99": 28.093781303967386,
+          "min": 9.030949732929225,
+          "max": 68.65431643388294
+        },
+        "request_wall_s": {
+          "mean": 118.35885556560883,
+          "p50": 105.30036719393684,
+          "p95": 182.98614346531681,
+          "p99": 207.7921585458422,
+          "min": 45.73572005296592,
+          "max": 421.3238857690012
+        },
+        "decode_usage_cached_tokens_reported_requests": 200,
+        "decode_usage_cached_tokens_sum": 49984
+      },
+      "measurement_counter_delta": {
+        "prefill": {
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_xfer_time_seconds_sum": 0.0,
+          "nixl_bytes_transferred_sum": 0.0,
+          "num_preemptions_total": 0.0,
+          "external_prefix_cache_queries_total": 9949816.0,
+          "request_success_total": 200.0,
+          "nixl_num_descriptors_sum": 0.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 49984.0,
+          "prompt_tokens_total": 9999800.0,
+          "generation_tokens_total": 200.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 0.0,
+          "prompt_tokens_by_source_total/local_compute": 9949816.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "nixl_bytes_transferred_count": 0.0,
+          "external_prefix_cache_hits_total": 0.0,
+          "nixl_num_kv_expired_reqs_total": 0.0
+        },
+        "decode": {
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_xfer_time_seconds_sum": 76.39735400000005,
+          "nixl_bytes_transferred_sum": 76605212928.0,
+          "num_preemptions_total": 0.0,
+          "external_prefix_cache_queries_total": 9950016.0,
+          "request_success_total": 200.0,
+          "nixl_num_descriptors_sum": 171836.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 49984.0,
+          "prompt_tokens_total": 10000000.0,
+          "generation_tokens_total": 1000000.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 9949816.0,
+          "prompt_tokens_by_source_total/local_compute": 200.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "nixl_bytes_transferred_count": 800.0,
+          "external_prefix_cache_hits_total": 9949816.0,
+          "nixl_num_kv_expired_reqs_total": 0.0
+        }
+      },
+      "warmup_wall_s": 1.9821750610135496,
+      "middle_20_80_output_tokens_per_s": 2896.76,
+      "receipts_sha256": "1243d80ebfa0cabf427947425d2fb517232e53aa362f460ed0e55e3e5fbf6327"
+    },
+    "decode_moe": {
+      "measurement": {
+        "whole_batch_verified": true,
+        "requests_dispatched": 200,
+        "requests_verified": 200,
+        "failed_indices": [],
+        "undispatched_indices": [],
+        "wall_s": 389.90428019000683,
+        "client_active_peak": 64,
+        "verified_output_tokens": 1000000,
+        "verified_input_tokens": 10000000,
+        "output_tokens_per_s": 2564.7320401629945,
+        "ttft_ms": {
+          "mean": 20050.732849112246,
+          "p50": 8052.341476082802,
+          "p95": 76554.51583685352,
+          "p99": 89033.12833276461,
+          "min": 624.2902780650184,
+          "max": 90381.15911302157
+        },
+        "tpot_ms": {
+          "mean": 18.620629115350376,
+          "p50": 17.86226582916308,
+          "p95": 26.482398008361482,
+          "p99": 27.81491801998956,
+          "min": 9.104532833782324,
+          "max": 31.340256221826234
+        },
+        "request_wall_s": {
+          "mean": 113.13525779674877,
+          "p50": 101.14508053101599,
+          "p95": 176.82187611337284,
+          "p99": 197.78547323148342,
+          "min": 50.94547606899869,
+          "max": 204.44432186090853
+        },
+        "decode_usage_cached_tokens_reported_requests": 200,
+        "decode_usage_cached_tokens_sum": 49984
+      },
+      "measurement_counter_delta": {
+        "prefill": {
+          "prompt_tokens_by_source_total/external_kv_transfer": 0.0,
+          "nixl_num_descriptors_sum": 0.0,
+          "request_success_total": 200.0,
+          "prompt_tokens_by_source_total/local_compute": 9949816.0,
+          "prompt_tokens_total": 9999800.0,
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "nixl_bytes_transferred_count": 0.0,
+          "external_prefix_cache_hits_total": 0.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "num_preemptions_total": 0.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 49984.0,
+          "nixl_xfer_time_seconds_sum": 0.0,
+          "nixl_bytes_transferred_sum": 0.0,
+          "generation_tokens_total": 200.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "external_prefix_cache_queries_total": 9949816.0
+        },
+        "decode": {
+          "prompt_tokens_by_source_total/external_kv_transfer": 9949816.0,
+          "nixl_num_descriptors_sum": 173012.0,
+          "request_success_total": 200.0,
+          "prompt_tokens_by_source_total/local_compute": 200.0,
+          "prompt_tokens_total": 10000000.0,
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "nixl_bytes_transferred_count": 800.0,
+          "external_prefix_cache_hits_total": 9949816.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "num_preemptions_total": 0.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 49984.0,
+          "nixl_xfer_time_seconds_sum": 75.09261900000001,
+          "nixl_bytes_transferred_sum": 76605212928.0,
+          "generation_tokens_total": 1000000.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "external_prefix_cache_queries_total": 9950016.0
+        }
+      },
+      "warmup_wall_s": 3.6403675170149654,
+      "middle_20_80_output_tokens_per_s": 3031.45,
+      "receipts_sha256": "2a7b554c13fb0eee07f1386200533adb588c37c70493fc296c12886abec917f3"
+    }
+  },
+  "separate_quality_checks": {
+    "recall_50k_cold_warm": "passed",
+    "chat_strict_passed": 19,
+    "chat_total": 20,
+    "chat_valid_utf8": 20,
+    "format_difference": {
+      "expected": "Dock B",
+      "returned": "B"
+    }
+  }
+}

@@ -60,6 +60,14 @@ docker run --rm --ipc=host --device /dev/kfd --device /dev/dri --group-add video
   --entrypoint python3 ds41-gfx942:fp8 /work/tune.py --rows 8192 16384 24576 --out /out
 ```
 
+The December 4 decode test adds two tables under `decode-tuned/`. The target has 384 experts and DSpark has 128. The tables cover TP4/EP1 with a 576-wide intermediate shard and 64×64 scales. With the combined profile, start the prefill worker and proxy as above and start D with the following command.
+
+```bash
+DECODE_TUNED_CONFIG_DIR="$PWD/decode-tuned" bash launch.sh decode
+```
+
+To repeat the single-GPU decode screening in the FP8 image, mount `../flash-pd/tune-fp8-moe.py`. Run it separately with `--model deepseek-tp4-target` and `--model deepseek-tp4-dspark`, passing `--decode --min-speedup 1.05 --out /out` and a fresh output mount for each run. [Matched serving result](../../reports/vllm-mi300x-decode-moe.md)
+
 `tuning/check_quick_reduce.py` additionally exercises a four-rank collective with 2, 80 and 240 MiB BF16 inputs via `torchrun --standalone --nproc-per-node=4`. Run it in the compatibility image with four idle MI300X GPUs, host IPC and the `tuning/` directory mounted. `test_convert_mxfp4.py` accepts the local checkpoint directory and the path to SGLang’s reference FP8 source containing `cast_e2m1fn_to_e4m3fn`. It compares the CPU conversion using PyTorch and safetensors.
 
 ## Source and license
