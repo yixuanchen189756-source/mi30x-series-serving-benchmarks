@@ -1,6 +1,6 @@
 # AMD Instinct MI30X 系列大模型推理服务基准
 
-本仓库按 GPU 型号记录推理优化和实测结果。下列 DeepSeek、Qwen 和 GLM 基准均使用单机 8×MI300X。
+本仓库按 GPU 型号记录推理优化和实测结果。Qwen 和 GLM 的基准使用单机 8×MI300X，DeepSeek 同时提供 MI300X 和 MI308X 的结果。
 
 ## Qwen 与 GLM 的 vLLM 预填充、解码分离实测
 
@@ -40,3 +40,15 @@ SGLang 实验比较同一台机器上的两种部署。TP8 共置组用全部八
 | 最高连续 60 秒解码速率 | **2,219.79 token/s** | 1,563.97 token/s |
 
 4P4D 的整批输出吞吐比 TP8 共置高 **80.6%**。TP8 共置在连续 60 秒的峰值窗口里解码更快。vLLM 使用经 NIXL 代理的流式 completions 客户端；两节报告分别列出各自的计时、缓存和验收证据。[SGLang 完整报告](reports/benchmark.md) · [两组结果 JSON](reports/comparison.json) · [服务端复现](scripts/SERVING.md) · [客户端与采样](scripts/BENCHMARK.md) · [索引打分验证](indexer/README.md)
+
+## MI308X 上的 DeepSeek-V4.1-Flash-1017
+
+同一台八卡 MI308X 服务器使用 vLLM，重放与 MI300X vLLM 参考逐条一致的 200 条输入。每条 50,000 输入 / 5,000 输出，客户端并发 64，各组均完成 200/200。吞吐按整批已验收输出 token 除以正式批次用时计算。
+
+| MI308X 配置 | 整批用时（秒） | 整批输出 tok/s | 平均首 token（秒） |
+|---|---:|---:|---:|
+| 4P4D 基线 | 1,663.92 | 600.99 | 222.89 |
+| 4P4D 优化 | 636.79 | 1,570.37 | 54.94 |
+| 双 TP4/EP4 共置，小批 MoE 优化与 Prefill 间隔 16 | 530.63 | **1,884.54** | 19.75 |
+
+优化 4P4D 通过 50K 冷、暖检索，双 TP4 的两个实例也分别通过。报告列出 NUMA 停顿排查、两种部署的算子和调度配置，以及逐请求验收收据。[实测报告与收据](reports/vllm-mi308x-deepseek.md) · [结果 JSON](reports/vllm-mi308x-deepseek.json)
