@@ -1,0 +1,113 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "status": "passed",
+      "prompt_tokens": 2305,
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finished": true,
+        "exact_visible_answer": true,
+        "exact_prompt_usage": true,
+        "output_usage": true,
+        "final_usage_only": true,
+        "total_usage": true
+      },
+      "transfer_checks": {
+        "one_success_each": true,
+        "cold_prefill_and_decode": true,
+        "prefill_computed": true,
+        "decode_prompt_accounted": true,
+        "decode_nixl_completed": true,
+        "decode_nixl_bytes": true,
+        "decode_external_tokens": true,
+        "no_observed_connector_errors": true,
+        "prefill_computed_n_minus_1": true,
+        "decode_external_n_minus_1": true,
+        "decode_recomputed_one": true
+      }
+    },
+    {
+      "status": "passed",
+      "prompt_tokens": 2306,
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finished": true,
+        "exact_visible_answer": true,
+        "exact_prompt_usage": true,
+        "output_usage": true,
+        "final_usage_only": true,
+        "total_usage": true
+      },
+      "transfer_checks": {
+        "one_success_each": true,
+        "cold_prefill_and_decode": true,
+        "prefill_computed": true,
+        "decode_prompt_accounted": true,
+        "decode_nixl_completed": true,
+        "decode_nixl_bytes": true,
+        "decode_external_tokens": true,
+        "no_observed_connector_errors": true,
+        "prefill_computed_n_minus_1": true,
+        "decode_external_n_minus_1": true,
+        "decode_recomputed_one": true
+      }
+    },
+    {
+      "status": "passed",
+      "prompt_tokens": 2307,
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finished": true,
+        "exact_visible_answer": true,
+        "exact_prompt_usage": true,
+        "output_usage": true,
+        "final_usage_only": true,
+        "total_usage": true
+      },
+      "transfer_checks": {
+        "one_success_each": true,
+        "cold_prefill_and_decode": true,
+        "prefill_computed": true,
+        "decode_prompt_accounted": true,
+        "decode_nixl_completed": true,
+        "decode_nixl_bytes": true,
+        "decode_external_tokens": true,
+        "no_observed_connector_errors": true,
+        "prefill_computed_n_minus_1": true,
+        "decode_external_n_minus_1": true,
+        "decode_recomputed_one": true
+      }
+    },
+    {
+      "status": "passed",
+      "prompt_tokens": 2308,
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finished": true,
+        "exact_visible_answer": true,
+        "exact_prompt_usage": true,
+        "output_usage": true,
+        "final_usage_only": true,
+        "total_usage": true
+      },
+      "transfer_checks": {
+        "one_success_each": true,
+        "cold_prefill_and_decode": true,
+        "prefill_computed": true,
+        "decode_prompt_accounted": true,
+        "decode_nixl_completed": true,
+        "decode_nixl_bytes": true,
+        "decode_external_tokens": true,
+        "no_observed_connector_errors": true,
+        "prefill_computed_n_minus_1": true,
+        "decode_external_n_minus_1": true,
+        "decode_recomputed_one": true
+      }
+    }
+  ]
+}

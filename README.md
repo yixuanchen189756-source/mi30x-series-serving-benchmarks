@@ -1,4 +1,17 @@
-# DeepSeek-V4.1-Flash-1017 在 8×MI300X 上的 vLLM 与 SGLang 压测
+# 8×MI300X 大模型推理服务基准
+
+## Qwen 与 GLM 的 vLLM 预填充、解码分离实测
+
+每组在单机八卡上重放相同的 200 条请求，每条 50,000 个输入 token、5,000 个输出 token，客户端并发 64。下表按最后一个请求完成时的整批墙钟时间计算输出吞吐。
+
+| 模型与部署 | 同模型对照（输出 tok/s） | 解码端 MoE 调优后（输出 tok/s） | 相对同一 MTP 配置 |
+|---|---:|---:|---:|
+| Qwen3.8-Flash-Next-FP8，3 个 TP2 预填充副本 + 1 个 TP2 解码副本 | 2,305.45（MTP3） | **2,478.93** | **+7.52%** |
+| GLM-5.3-Flash，TP4 预填充 + TP4 解码 | 1,075.52（关闭 MTP），1,436.38（MTP5） | **1,514.11** | **+5.41%** |
+
+Qwen 的输出间隔中位数由 19.56 降至 18.73 ms，P95 基本持平。GLM 启用 MTP5 后整批输出吞吐提高 33.55%，首 token 等待时间也随请求在预填充端排队而改变。[完整结果、延迟分布与测量方法](reports/flash-pd-20261204/README.md) · [Qwen 启动器](scripts/flash-pd/qwen/launch.sh) · [GLM 启动器](scripts/flash-pd/glm/launch.sh)
+
+## DeepSeek-V4.1-Flash-1017
 
 **vLLM 0.34.0 最新实测：4 卡预填充 + 4 卡解码（4P4D）的整批输出吞吐达到 2,371.6 token/s，比相同输入、相同拓扑的 8,192-token 分块阈值对照组高 60.46%。** 两组各重放相同的 200 条请求，每条输入 50,000、输出 5,000 个 token，客户端最多同时保持 64 条在途请求（C64）。各组均完成 200/200，吞吐按核实的 **1,000,000 个输出 token ÷ 正式批次用时**计算。[vLLM 优化策略 HTML](reports/vllm-mi300x-optimizations.html) · [实测报告](reports/vllm-mi300x-pd.md) · [结果 JSON](reports/vllm-mi300x-pd.json) · [启动、压测与验收脚本](scripts/vllm-gfx942/README.md)
 

@@ -1,0 +1,540 @@
+{
+  "status": "passed",
+  "manifest": "/home/kunlun/cyx/benchmarks/deepseek41-mi300x-pd-20261203/runs/native200-c64-pd-fp8-triton/receipts/manifest.json",
+  "manifest_sha256": "5af80706c3bc3e23ae0fb6b7b64390ef8e5021aefc6d1b676ec1266493e9a8d1",
+  "all_200_hashes_match": true,
+  "count": 200,
+  "input_tokens": 50000,
+  "output_tokens": 5000,
+  "concurrency": 64,
+  "request_rate": "unlimited",
+  "ports": {
+    "prefill": 32051,
+    "decode": 32052,
+    "router": 32053
+  },
+  "warmup_policy": "first measured input, 32 tokens, no flush; one fresh cache salt shared by all requests",
+  "cache_accounting": "P local_cache_hit is P-side input reuse. D usage.cached_tokens can include P-to-D KV.",
+  "versions": {
+    "prefill": "0.34.0",
+    "decode": "0.34.0"
+  },
+  "model": "DeepSeek-V4.1-Flash-1017",
+  "warmup_start_unix_s": 1796302341.5870948,
+  "counters_before_warmup": {
+    "prefill": {
+      "nixl_xfer_time_seconds_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_bytes_transferred_count": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_bytes_transferred_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_descriptors_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_failed_transfers_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_failed_notifications_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_kv_expired_reqs_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_notifications_after_expiry_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "external_prefix_cache_queries_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 101307.0
+      },
+      "external_prefix_cache_hits_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "num_preemptions_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "prompt_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 201275.0
+      },
+      "prompt_tokens_by_source_total/local_compute": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_compute\"}": 101307.0
+      },
+      "prompt_tokens_by_source_total/local_cache_hit": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_cache_hit\"}": 99968.0
+      },
+      "prompt_tokens_by_source_total/external_kv_transfer": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"external_kv_transfer\"}": 0.0
+      },
+      "generation_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 5.0
+      },
+      "request_success_total": {
+        "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 5.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      }
+    },
+    "decode": {
+      "nixl_xfer_time_seconds_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.121503
+      },
+      "nixl_bytes_transferred_count": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 20.0
+      },
+      "nixl_bytes_transferred_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 833558016.0
+      },
+      "nixl_num_descriptors_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 784.0
+      },
+      "nixl_num_failed_transfers_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_failed_notifications_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_kv_expired_reqs_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_notifications_after_expiry_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "external_prefix_cache_queries_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 101312.0
+      },
+      "external_prefix_cache_hits_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 101307.0
+      },
+      "num_preemptions_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "prompt_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 201280.0
+      },
+      "prompt_tokens_by_source_total/local_compute": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_compute\"}": 5.0
+      },
+      "prompt_tokens_by_source_total/local_cache_hit": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_cache_hit\"}": 99968.0
+      },
+      "prompt_tokens_by_source_total/external_kv_transfer": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"external_kv_transfer\"}": 101307.0
+      },
+      "generation_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 28.0
+      },
+      "request_success_total": {
+        "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 4.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 1.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      }
+    }
+  },
+  "warmup": {
+    "phase": "warmup",
+    "index": 0,
+    "prompt_sha256": "97ea7bd669050ec8b09a9d42ce9f16af12ff2d6323e51b776f9c437a32b070d2",
+    "start_unix_s": 1796302341.587529,
+    "start_monotonic": 694201.450077098,
+    "verified": true,
+    "http_status": 200,
+    "headers_s": 1.6035575700225309,
+    "prompt_echo_matches": true,
+    "first_token_after_headers_s": 0.1435185349546373,
+    "finish_reason": "length",
+    "usage": {
+      "prompt_tokens": 50000,
+      "total_tokens": 50032,
+      "completion_tokens": 32,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "done": true,
+    "returned_token_ids": 32,
+    "output_ids_sha256": "74bb523d94dc6f45257995d0e30d129b0ad487e2c9b2658e3ce28cac0c73d7f2",
+    "request_wall_s": 1.9821750610135496,
+    "checks": {
+      "http_200": true,
+      "sse_done": true,
+      "finish_length": true,
+      "prompt_echo": true,
+      "prompt_usage": true,
+      "output_usage": true,
+      "output_ids": true
+    },
+    "ttft_s": 1.7470761049771681,
+    "tpot_s": 0.007583837291496175,
+    "end_unix_s": 1796302343.5721676,
+    "end_monotonic": 694203.434714875
+  },
+  "warmup_counter_delta": {
+    "prefill": {
+      "nixl_num_failed_notifications_total": 0.0,
+      "nixl_xfer_time_seconds_sum": 0.0,
+      "nixl_bytes_transferred_sum": 0.0,
+      "num_preemptions_total": 0.0,
+      "external_prefix_cache_queries_total": 49999.0,
+      "request_success_total": 1.0,
+      "nixl_num_descriptors_sum": 0.0,
+      "prompt_tokens_by_source_total/local_cache_hit": 0.0,
+      "prompt_tokens_total": 49999.0,
+      "generation_tokens_total": 1.0,
+      "prompt_tokens_by_source_total/external_kv_transfer": 0.0,
+      "prompt_tokens_by_source_total/local_compute": 49999.0,
+      "nixl_num_notifications_after_expiry_total": 0.0,
+      "nixl_num_failed_transfers_total": 0.0,
+      "nixl_bytes_transferred_count": 0.0,
+      "external_prefix_cache_hits_total": 0.0,
+      "nixl_num_kv_expired_reqs_total": 0.0
+    },
+    "decode": {
+      "nixl_num_failed_notifications_total": 0.0,
+      "nixl_xfer_time_seconds_sum": 0.013728999999999991,
+      "nixl_bytes_transferred_sum": 384852480.0,
+      "num_preemptions_total": 0.0,
+      "external_prefix_cache_queries_total": 50000.0,
+      "request_success_total": 1.0,
+      "nixl_num_descriptors_sum": 224.0,
+      "prompt_tokens_by_source_total/local_cache_hit": 0.0,
+      "prompt_tokens_total": 50000.0,
+      "generation_tokens_total": 32.0,
+      "prompt_tokens_by_source_total/external_kv_transfer": 49999.0,
+      "prompt_tokens_by_source_total/local_compute": 1.0,
+      "nixl_num_notifications_after_expiry_total": 0.0,
+      "nixl_num_failed_transfers_total": 0.0,
+      "nixl_bytes_transferred_count": 4.0,
+      "external_prefix_cache_hits_total": 49999.0,
+      "nixl_num_kv_expired_reqs_total": 0.0
+    }
+  },
+  "warmup_transfer_checks": {
+    "one_success_each": true,
+    "cold_prefill_and_decode": true,
+    "prefill_computed": true,
+    "decode_prompt_accounted": true,
+    "decode_nixl_completed": true,
+    "decode_nixl_bytes": true,
+    "decode_external_tokens": true,
+    "no_observed_connector_errors": true
+  },
+  "counters_before_measurement": {
+    "prefill": {
+      "nixl_xfer_time_seconds_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_bytes_transferred_count": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_bytes_transferred_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_descriptors_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_failed_transfers_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_failed_notifications_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_kv_expired_reqs_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_notifications_after_expiry_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "external_prefix_cache_queries_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 151306.0
+      },
+      "external_prefix_cache_hits_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "num_preemptions_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "prompt_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 251274.0
+      },
+      "prompt_tokens_by_source_total/local_compute": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_compute\"}": 151306.0
+      },
+      "prompt_tokens_by_source_total/local_cache_hit": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_cache_hit\"}": 99968.0
+      },
+      "prompt_tokens_by_source_total/external_kv_transfer": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"external_kv_transfer\"}": 0.0
+      },
+      "generation_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 6.0
+      },
+      "request_success_total": {
+        "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 6.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      }
+    },
+    "decode": {
+      "nixl_xfer_time_seconds_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.135232
+      },
+      "nixl_bytes_transferred_count": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 24.0
+      },
+      "nixl_bytes_transferred_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 1218410496.0
+      },
+      "nixl_num_descriptors_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 1008.0
+      },
+      "nixl_num_failed_transfers_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_failed_notifications_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_kv_expired_reqs_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_notifications_after_expiry_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "external_prefix_cache_queries_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 151312.0
+      },
+      "external_prefix_cache_hits_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 151306.0
+      },
+      "num_preemptions_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "prompt_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 251280.0
+      },
+      "prompt_tokens_by_source_total/local_compute": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_compute\"}": 6.0
+      },
+      "prompt_tokens_by_source_total/local_cache_hit": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_cache_hit\"}": 99968.0
+      },
+      "prompt_tokens_by_source_total/external_kv_transfer": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"external_kv_transfer\"}": 151306.0
+      },
+      "generation_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 60.0
+      },
+      "request_success_total": {
+        "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 4.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 2.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      }
+    }
+  },
+  "measurement_start_unix_s": 1796302343.5997283,
+  "measurement_end_unix_s": 1796302765.2599783,
+  "measurement": {
+    "whole_batch_verified": true,
+    "requests_dispatched": 200,
+    "requests_verified": 200,
+    "failed_indices": [],
+    "undispatched_indices": [],
+    "wall_s": 421.6591936610639,
+    "client_active_peak": 64,
+    "verified_output_tokens": 1000000,
+    "verified_input_tokens": 10000000,
+    "output_tokens_per_s": 2371.5835324672544,
+    "ttft_ms": {
+      "mean": 19963.414357537404,
+      "p50": 6981.285679969005,
+      "p95": 77420.15863952691,
+      "p99": 89280.52696669707,
+      "min": 590.0023380527273,
+      "max": 90660.16177099664
+    },
+    "tpot_ms": {
+      "mean": 19.683024846583603,
+      "p50": 18.42619401249911,
+      "p95": 27.073176205856864,
+      "p99": 28.093781303967386,
+      "min": 9.030949732929225,
+      "max": 68.65431643388294
+    },
+    "request_wall_s": {
+      "mean": 118.35885556560883,
+      "p50": 105.30036719393684,
+      "p95": 182.98614346531681,
+      "p99": 207.7921585458422,
+      "min": 45.73572005296592,
+      "max": 421.3238857690012
+    },
+    "decode_usage_cached_tokens_reported_requests": 200,
+    "decode_usage_cached_tokens_sum": 49984
+  },
+  "counters_after_measurement": {
+    "prefill": {
+      "nixl_xfer_time_seconds_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_bytes_transferred_count": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_bytes_transferred_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_descriptors_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_failed_transfers_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_failed_notifications_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_kv_expired_reqs_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_notifications_after_expiry_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "external_prefix_cache_queries_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 10101122.0
+      },
+      "external_prefix_cache_hits_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "num_preemptions_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "prompt_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 10251074.0
+      },
+      "prompt_tokens_by_source_total/local_compute": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_compute\"}": 10101122.0
+      },
+      "prompt_tokens_by_source_total/local_cache_hit": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_cache_hit\"}": 149952.0
+      },
+      "prompt_tokens_by_source_total/external_kv_transfer": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"external_kv_transfer\"}": 0.0
+      },
+      "generation_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 206.0
+      },
+      "request_success_total": {
+        "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 206.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      }
+    },
+    "decode": {
+      "nixl_xfer_time_seconds_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 76.53258600000005
+      },
+      "nixl_bytes_transferred_count": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 824.0
+      },
+      "nixl_bytes_transferred_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 77823623424.0
+      },
+      "nixl_num_descriptors_sum": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 172844.0
+      },
+      "nixl_num_failed_transfers_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_failed_notifications_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_kv_expired_reqs_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "nixl_num_notifications_after_expiry_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "external_prefix_cache_queries_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 10101328.0
+      },
+      "external_prefix_cache_hits_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 10101122.0
+      },
+      "num_preemptions_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      },
+      "prompt_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 10251280.0
+      },
+      "prompt_tokens_by_source_total/local_compute": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_compute\"}": 206.0
+      },
+      "prompt_tokens_by_source_total/local_cache_hit": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"local_cache_hit\"}": 149952.0
+      },
+      "prompt_tokens_by_source_total/external_kv_transfer": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\",\"source\":\"external_kv_transfer\"}": 10101122.0
+      },
+      "generation_tokens_total": {
+        "{\"engine\":\"0\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 1000060.0
+      },
+      "request_success_total": {
+        "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 4.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 202.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0,
+        "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"DeepSeek-V4.1-Flash-1017\"}": 0.0
+      }
+    }
+  },
+  "measurement_counter_delta": {
+    "prefill": {
+      "nixl_num_failed_notifications_total": 0.0,
+      "nixl_xfer_time_seconds_sum": 0.0,
+      "nixl_bytes_transferred_sum": 0.0,
+      "num_preemptions_total": 0.0,
+      "external_prefix_cache_queries_total": 9949816.0,
+      "request_success_total": 200.0,
+      "nixl_num_descriptors_sum": 0.0,
+      "prompt_tokens_by_source_total/local_cache_hit": 49984.0,
+      "prompt_tokens_total": 9999800.0,
+      "generation_tokens_total": 200.0,
+      "prompt_tokens_by_source_total/external_kv_transfer": 0.0,
+      "prompt_tokens_by_source_total/local_compute": 9949816.0,
+      "nixl_num_notifications_after_expiry_total": 0.0,
+      "nixl_num_failed_transfers_total": 0.0,
+      "nixl_bytes_transferred_count": 0.0,
+      "external_prefix_cache_hits_total": 0.0,
+      "nixl_num_kv_expired_reqs_total": 0.0
+    },
+    "decode": {
+      "nixl_num_failed_notifications_total": 0.0,
+      "nixl_xfer_time_seconds_sum": 76.39735400000005,
+      "nixl_bytes_transferred_sum": 76605212928.0,
+      "num_preemptions_total": 0.0,
+      "external_prefix_cache_queries_total": 9950016.0,
+      "request_success_total": 200.0,
+      "nixl_num_descriptors_sum": 171836.0,
+      "prompt_tokens_by_source_total/local_cache_hit": 49984.0,
+      "prompt_tokens_total": 10000000.0,
+      "generation_tokens_total": 1000000.0,
+      "prompt_tokens_by_source_total/external_kv_transfer": 9949816.0,
+      "prompt_tokens_by_source_total/local_compute": 200.0,
+      "nixl_num_notifications_after_expiry_total": 0.0,
+      "nixl_num_failed_transfers_total": 0.0,
+      "nixl_bytes_transferred_count": 800.0,
+      "external_prefix_cache_hits_total": 9949816.0,
+      "nixl_num_kv_expired_reqs_total": 0.0
+    }
+  }
+}

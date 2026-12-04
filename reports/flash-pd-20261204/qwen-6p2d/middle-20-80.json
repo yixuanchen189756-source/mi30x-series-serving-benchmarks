@@ -1,0 +1,16 @@
+{
+  "generated_tokens": 600000,
+  "start_after_dispatch_s": 114.69782519340515,
+  "end_after_dispatch_s": 316.73157477378845,
+  "output_tokens_per_s": 2969.800843899487,
+  "time_weighted_role_metrics": {
+    "prefill": {
+      "num_requests_running": 1.6584459319299516,
+      "num_requests_waiting": 0.049732894012780623
+    },
+    "decode": {
+      "num_requests_running": 61.28268808752603,
+      "num_requests_waiting": 0.22398336902728644
+    }
+  }
+}

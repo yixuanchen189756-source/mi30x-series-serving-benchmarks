@@ -1,0 +1,414 @@
+{
+  "status": "passed",
+  "cases": [
+    {
+      "phase": "smoke-cold-0",
+      "status": "passed",
+      "input_tokens": 4096,
+      "producers": [
+        "prefill0"
+      ],
+      "sources": {
+        "prefill0": {
+          "local_compute": 4095.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill1": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill2": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 4095.0
+        }
+      },
+      "decode_transfer": {
+        "handles": 2.0,
+        "bytes": 256782720.0,
+        "external_fraction": 0.999755859375
+      },
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "cold_no_local_hits": true,
+        "cold_prefill_computed": true,
+        "cold_decode_external_kv": true,
+        "cold_decode_nixl_completed": true,
+        "cold_decode_nixl_received_bytes": true
+      }
+    },
+    {
+      "phase": "smoke-cold-1",
+      "status": "passed",
+      "input_tokens": 4096,
+      "producers": [
+        "prefill1"
+      ],
+      "sources": {
+        "prefill0": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill1": {
+          "local_compute": 4095.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill2": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 4095.0
+        }
+      },
+      "decode_transfer": {
+        "handles": 2.0,
+        "bytes": 256782720.0,
+        "external_fraction": 0.999755859375
+      },
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "cold_no_local_hits": true,
+        "cold_prefill_computed": true,
+        "cold_decode_external_kv": true,
+        "cold_decode_nixl_completed": true,
+        "cold_decode_nixl_received_bytes": true
+      }
+    },
+    {
+      "phase": "smoke-cold-2",
+      "status": "passed",
+      "input_tokens": 4096,
+      "producers": [
+        "prefill2"
+      ],
+      "sources": {
+        "prefill0": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill1": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill2": {
+          "local_compute": 4095.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 4095.0
+        }
+      },
+      "decode_transfer": {
+        "handles": 2.0,
+        "bytes": 256782720.0,
+        "external_fraction": 0.999755859375
+      },
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "cold_no_local_hits": true,
+        "cold_prefill_computed": true,
+        "cold_decode_external_kv": true,
+        "cold_decode_nixl_completed": true,
+        "cold_decode_nixl_received_bytes": true
+      }
+    },
+    {
+      "phase": "long-cold",
+      "status": "passed",
+      "input_tokens": 50000,
+      "producers": [
+        "prefill0"
+      ],
+      "sources": {
+        "prefill0": {
+          "local_compute": 49999.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill1": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill2": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 49999.0
+        }
+      },
+      "decode_transfer": {
+        "handles": 2.0,
+        "bytes": 1569345920.0,
+        "external_fraction": 0.99998
+      },
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "cold_no_local_hits": true,
+        "cold_prefill_computed": true,
+        "cold_decode_external_kv": true,
+        "cold_decode_nixl_completed": true,
+        "cold_decode_nixl_received_bytes": true
+      }
+    },
+    {
+      "phase": "cycle-cold-0",
+      "status": "passed",
+      "input_tokens": 4096,
+      "producers": [
+        "prefill1"
+      ],
+      "sources": {
+        "prefill0": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill1": {
+          "local_compute": 4095.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill2": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 4095.0
+        }
+      },
+      "decode_transfer": {
+        "handles": 2.0,
+        "bytes": 256782720.0,
+        "external_fraction": 0.999755859375
+      },
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "cold_no_local_hits": true,
+        "cold_prefill_computed": true,
+        "cold_decode_external_kv": true,
+        "cold_decode_nixl_completed": true,
+        "cold_decode_nixl_received_bytes": true
+      }
+    },
+    {
+      "phase": "cycle-cold-1",
+      "status": "passed",
+      "input_tokens": 4096,
+      "producers": [
+        "prefill2"
+      ],
+      "sources": {
+        "prefill0": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill1": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill2": {
+          "local_compute": 4095.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 4095.0
+        }
+      },
+      "decode_transfer": {
+        "handles": 2.0,
+        "bytes": 256782720.0,
+        "external_fraction": 0.999755859375
+      },
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "cold_no_local_hits": true,
+        "cold_prefill_computed": true,
+        "cold_decode_external_kv": true,
+        "cold_decode_nixl_completed": true,
+        "cold_decode_nixl_received_bytes": true
+      }
+    },
+    {
+      "phase": "long-warm",
+      "status": "passed",
+      "input_tokens": 50000,
+      "producers": [
+        "prefill0"
+      ],
+      "sources": {
+        "prefill0": {
+          "local_compute": 399.0,
+          "local_cache_hit": 49600.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill1": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "prefill2": {
+          "local_compute": 0.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 49600.0,
+          "external_kv_transfer": 399.0
+        }
+      },
+      "decode_transfer": {
+        "handles": 2.0,
+        "bytes": 166261120.0,
+        "external_fraction": 0.00798
+      },
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "warm_p_reuses_at_least_90pct_shared_prefix": true
+      }
+    }
+  ]
+}

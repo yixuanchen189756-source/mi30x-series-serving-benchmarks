@@ -1,0 +1,18 @@
+{
+  "start_after_dispatch_s": 155.81399416923523,
+  "end_after_dispatch_s": 509.35627150535583,
+  "generated_tokens": 600000,
+  "output_tokens_per_s": 1697.1096201588543,
+  "mean_sampled": {
+    "prefill": {
+      "num_requests_running": 3.413012729844413,
+      "num_requests_waiting": 40.39179632248939,
+      "kv_cache_usage_perc": 0.03126747238679406
+    },
+    "decode": {
+      "num_requests_running": 18.592644978783593,
+      "num_requests_waiting": 0.039603960396039604,
+      "kv_cache_usage_perc": 0.18630454665860327
+    }
+  }
+}

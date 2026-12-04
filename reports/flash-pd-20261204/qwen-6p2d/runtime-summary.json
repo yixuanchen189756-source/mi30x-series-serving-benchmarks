@@ -1,0 +1,289 @@
+{
+  "measurement_start": 1796312970.1627479,
+  "measurement_end": 1796313403.9166796,
+  "prefill0": {
+    "num_requests_running": {
+      "mean_sampled": 0.8951612903225806,
+      "max_sampled": 6.0
+    },
+    "num_requests_waiting": {
+      "mean_sampled": 1.4804147465437787,
+      "max_sampled": 20.0
+    },
+    "kv_cache_usage_perc": {
+      "mean_sampled": 0.01656994454424745,
+      "max_sampled": 0.09491525423728808
+    },
+    "hip_indices": [
+      2,
+      3
+    ],
+    "missing_scrapes": 0,
+    "sampled_success": {
+      "delta": 67.0,
+      "span_s": 433.5671138763428,
+      "requests_per_s": 0.1545320155880388
+    },
+    "samples": 868,
+    "frontend_reports": 62,
+    "tokens_in_frontend_reports": 3350000,
+    "mean_tokens_per_frontend_report": 54032.25806451613,
+    "isolated_frontend_reports": 58,
+    "observed_tokens_per_frontend_report": [
+      [
+        50000,
+        54
+      ],
+      [
+        100000,
+        3
+      ],
+      [
+        150000,
+        1
+      ]
+    ],
+    "gfx_busy_pct": {
+      "mean_card_samples": 48.67972350230415,
+      "max_card_sample": 100
+    },
+    "memory_busy_pct": {
+      "mean_card_samples": 6.025345622119816,
+      "max_card_sample": 15
+    },
+    "socket_power_w": {
+      "mean_card_samples": 448.7972350230415,
+      "max_card_sample": 737
+    }
+  },
+  "prefill1": {
+    "num_requests_running": {
+      "mean_sampled": 0.8617511520737328,
+      "max_sampled": 6.0
+    },
+    "num_requests_waiting": {
+      "mean_sampled": 1.4988479262672811,
+      "max_sampled": 20.0
+    },
+    "kv_cache_usage_perc": {
+      "mean_sampled": 0.015908771381707418,
+      "max_sampled": 0.09491525423728808
+    },
+    "hip_indices": [
+      1,
+      0
+    ],
+    "missing_scrapes": 0,
+    "sampled_success": {
+      "delta": 66.0,
+      "span_s": 433.5671138763428,
+      "requests_per_s": 0.15222556759418748
+    },
+    "samples": 868,
+    "frontend_reports": 60,
+    "tokens_in_frontend_reports": 3300000,
+    "mean_tokens_per_frontend_report": 55000.0,
+    "isolated_frontend_reports": 58,
+    "observed_tokens_per_frontend_report": [
+      [
+        50000,
+        53
+      ],
+      [
+        100000,
+        4
+      ],
+      [
+        150000,
+        1
+      ]
+    ],
+    "gfx_busy_pct": {
+      "mean_card_samples": 46.22811059907834,
+      "max_card_sample": 100
+    },
+    "memory_busy_pct": {
+      "mean_card_samples": 5.525345622119816,
+      "max_card_sample": 15
+    },
+    "socket_power_w": {
+      "mean_card_samples": 441.89400921658984,
+      "max_card_sample": 753
+    }
+  },
+  "prefill2": {
+    "num_requests_running": {
+      "mean_sampled": 0.8790322580645161,
+      "max_sampled": 6.0
+    },
+    "num_requests_waiting": {
+      "mean_sampled": 1.5783410138248848,
+      "max_sampled": 21.0
+    },
+    "kv_cache_usage_perc": {
+      "mean_sampled": 0.01639537608373038,
+      "max_sampled": 0.09491525423728808
+    },
+    "hip_indices": [
+      6,
+      7
+    ],
+    "missing_scrapes": 0,
+    "sampled_success": {
+      "delta": 67.0,
+      "span_s": 433.5671138763428,
+      "requests_per_s": 0.1545320155880388
+    },
+    "samples": 868,
+    "frontend_reports": 62,
+    "tokens_in_frontend_reports": 3350000,
+    "mean_tokens_per_frontend_report": 54032.25806451613,
+    "isolated_frontend_reports": 60,
+    "observed_tokens_per_frontend_report": [
+      [
+        50000,
+        56
+      ],
+      [
+        100000,
+        3
+      ],
+      [
+        150000,
+        1
+      ]
+    ],
+    "gfx_busy_pct": {
+      "mean_card_samples": 46.73732718894009,
+      "max_card_sample": 100
+    },
+    "memory_busy_pct": {
+      "mean_card_samples": 6.050691244239632,
+      "max_card_sample": 15
+    },
+    "socket_power_w": {
+      "mean_card_samples": 462.7304147465438,
+      "max_card_sample": 753
+    }
+  },
+  "decode": {
+    "num_requests_running": {
+      "mean_sampled": 46.30875576036866,
+      "max_sampled": 64.0
+    },
+    "num_requests_waiting": {
+      "mean_sampled": 0.16474654377880185,
+      "max_sampled": 2.0
+    },
+    "kv_cache_usage_perc": {
+      "mean_sampled": 0.7260337826887027,
+      "max_sampled": 1.0
+    },
+    "hip_indices": [
+      5,
+      4
+    ],
+    "missing_scrapes": 0,
+    "sampled_success": {
+      "delta": 199.0,
+      "span_s": 433.5671138763428,
+      "requests_per_s": 0.4589831507764138
+    },
+    "spec_decode_between_scrapes": {
+      "valid": true,
+      "first_scrape_unix_s": 1796312970.2075262,
+      "last_scrape_unix_s": 1796313403.77464,
+      "scrapes": 868,
+      "drafts": 308709.0,
+      "draft_tokens": 926127.0,
+      "accepted_tokens": 691557.0,
+      "observed_drafting": true,
+      "accepted_fraction_of_draft_tokens": 0.7467194024145717,
+      "mean_acceptance_length_including_bonus": 3.240158207243715,
+      "accepted_tokens_by_position_zero_based": {
+        "0": 266025.0,
+        "1": 245586.0,
+        "2": 179946.0
+      }
+    },
+    "samples": 868,
+    "frontend_reports": 8867,
+    "tokens_in_frontend_reports": 1000188,
+    "mean_tokens_per_frontend_report": 112.79891733393481,
+    "isolated_frontend_reports": 22,
+    "observed_tokens_per_frontend_report": [
+      [
+        212,
+        4
+      ],
+      [
+        213,
+        2
+      ],
+      [
+        217,
+        2
+      ],
+      [
+        207,
+        2
+      ],
+      [
+        214,
+        2
+      ],
+      [
+        208,
+        2
+      ],
+      [
+        216,
+        2
+      ],
+      [
+        215,
+        2
+      ],
+      [
+        206,
+        1
+      ],
+      [
+        209,
+        1
+      ],
+      [
+        210,
+        1
+      ],
+      [
+        221,
+        1
+      ]
+    ],
+    "gfx_busy_pct": {
+      "mean_card_samples": 95.84562211981567,
+      "max_card_sample": 100
+    },
+    "memory_busy_pct": {
+      "mean_card_samples": 20.723502304147466,
+      "max_card_sample": 24
+    },
+    "socket_power_w": {
+      "mean_card_samples": 572.1451612903226,
+      "max_card_sample": 646
+    }
+  },
+  "prefill_pool": {
+    "num_requests_running": {
+      "mean_sampled": 2.6359447004608296,
+      "max_sampled": 18.0,
+      "complete_scrapes": 868
+    },
+    "num_requests_waiting": {
+      "mean_sampled": 4.557603686635945,
+      "max_sampled": 61.0,
+      "complete_scrapes": 868
+    }
+  }
+}

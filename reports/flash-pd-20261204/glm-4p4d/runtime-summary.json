@@ -1,0 +1,81 @@
+{
+  "measurement_start": 1796313652.915289,
+  "measurement_end": 1796314582.6947002,
+  "prefill": {
+    "num_requests_running": {
+      "mean_sampled": 1.1941904249596558,
+      "max_sampled": 5.0
+    },
+    "num_requests_waiting": {
+      "mean_sampled": 5.879505110274341,
+      "max_sampled": 60.0
+    },
+    "kv_cache_usage_perc": {
+      "mean_sampled": 0.0076927678560495495,
+      "max_sampled": 0.032622879512831715
+    },
+    "samples": 1859,
+    "frontend_reports": 192,
+    "tokens_in_frontend_reports": 9950464,
+    "mean_tokens_per_frontend_report": 51825.333333333336,
+    "isolated_frontend_reports": 184,
+    "observed_tokens_per_frontend_report": [
+      [
+        50000,
+        176
+      ],
+      [
+        100000,
+        7
+      ],
+      [
+        464,
+        1
+      ]
+    ],
+    "gfx_busy_pct": {
+      "mean_card_samples": 62.76724137931034,
+      "max_card_sample": 100
+    },
+    "memory_busy_pct": {
+      "mean_card_samples": 9.92780172413793,
+      "max_card_sample": 18
+    },
+    "socket_power_w": {
+      "mean_card_samples": 485.49946120689657,
+      "max_card_sample": 700
+    }
+  },
+  "decode": {
+    "num_requests_running": {
+      "mean_sampled": 49.743410435718125,
+      "max_sampled": 64.0
+    },
+    "num_requests_waiting": {
+      "mean_sampled": 0.01828940290478752,
+      "max_sampled": 2.0
+    },
+    "kv_cache_usage_perc": {
+      "mean_sampled": 0.3464225146150583,
+      "max_sampled": 0.4477164280845263
+    },
+    "samples": 1859,
+    "frontend_reports": 21373,
+    "tokens_in_frontend_reports": 1000178,
+    "mean_tokens_per_frontend_report": 46.79633182052122,
+    "isolated_frontend_reports": 0,
+    "observed_tokens_per_frontend_report": [],
+    "gfx_busy_pct": {
+      "mean_card_samples": 90.55064655172414,
+      "max_card_sample": 94
+    },
+    "memory_busy_pct": {
+      "mean_card_samples": 15.49407327586207,
+      "max_card_sample": 18
+    },
+    "socket_power_w": {
+      "mean_card_samples": 431.43803879310343,
+      "max_card_sample": 464
+    }
+  }
+}

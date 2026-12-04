@@ -1,0 +1,38 @@
+{
+  "manifest_sha256": "5af80706c3bc3e23ae0fb6b7b64390ef8e5021aefc6d1b676ec1266493e9a8d1",
+  "deepseek_reference": {
+    "measurement_requests": 200,
+    "matches_all_200_deepseek_input_hashes": true,
+    "peak_clients": 64,
+    "output_ids": 1000000,
+    "stream_finish_done_exact_usage_all_verified": true
+  },
+  "glm": {
+    "measurement_requests": 200,
+    "matches_all_200_deepseek_input_hashes": true,
+    "peak_clients": 64,
+    "output_ids": 1000000,
+    "stream_finish_done_exact_usage_all_verified": true
+  },
+  "topology": "pd",
+  "completed_per_engine": {
+    "prefill": 200.0,
+    "decode": 200.0
+  },
+  "generated_per_engine": {
+    "prefill": 200.0,
+    "decode": 1000000.0
+  },
+  "external_prompt_tokens_per_engine": {
+    "prefill": 0.0,
+    "decode": 9950264.0
+  },
+  "nixl_bytes_per_engine": {
+    "prefill": 0.0,
+    "decode": 543101794304.0
+  },
+  "wall_s": 696.1936597699532,
+  "output_tokens_per_s": 1436.3819405227491,
+  "ttft_p50_ms": 130911.286276998,
+  "tpot_p50_ms": 10.376470183317329
+}

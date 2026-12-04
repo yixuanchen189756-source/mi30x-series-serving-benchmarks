@@ -1,0 +1,31 @@
+{
+  "control": {
+    "measurement_requests": 200,
+    "matches_all_200_deepseek_input_hashes": true,
+    "peak_clients": 64,
+    "output_ids": 1000000,
+    "stream_finish_done_exact_usage_all_verified": true
+  },
+  "tuned": {
+    "measurement_requests": 200,
+    "matches_all_200_deepseek_input_hashes": true,
+    "peak_clients": 64,
+    "output_ids": 1000000,
+    "stream_finish_done_exact_usage_all_verified": true
+  },
+  "manifest_sha256": "5af80706c3bc3e23ae0fb6b7b64390ef8e5021aefc6d1b676ec1266493e9a8d1",
+  "transport_checks": {
+    "declared_external_kv": true,
+    "received_kv_handles": true,
+    "received_kv_bytes": true,
+    "no_nixl_failures": true
+  },
+  "completed_per_engine": {
+    "prefill0": 67.0,
+    "prefill1": 66.0,
+    "prefill2": 67.0,
+    "decode": 200.0
+  },
+  "tuning_table_sha256": "3fe27dda01df5eec0a3135272a6595c906ca60a62a9d9a05d1d1ff7647b117e2",
+  "matches_all_control_prompt_sources_and_nixl_bytes": true
+}
