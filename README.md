@@ -1,4 +1,6 @@
-# 8×MI300X 大模型推理服务基准
+# AMD Instinct MI30X 系列大模型推理服务基准
+
+本仓库按 GPU 型号记录推理优化和实测结果。下列 DeepSeek、Qwen 和 GLM 基准均使用单机 8×MI300X。
 
 ## Qwen 与 GLM 的 vLLM 预填充、解码分离实测
 
