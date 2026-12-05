@@ -29,6 +29,12 @@
 
 GLM 的 P 端 INT4 组仍是整批最快配置。密集 GEMM 调优令 P 提前 13.48 秒交付完 200 条，D 的排空阶段多用约 25 秒。Qwen 扩展表与上一版整批吞吐基本持平，P99 输出间隔从 32.98 增至 40.55 ms。[完整结果、延迟分布与测量方法](reports/flash-pd-20261204/README.md) · [Qwen 启动器](scripts/flash-pd/qwen/launch.sh) · [GLM 启动器](scripts/flash-pd/glm/launch.sh)
 
+## GLM-5.3-Flash 的 KCoder 长程会话
+
+**32 用户，8×MI300X、4P4D。** P 使用 RCCL 和每卡 84 GiB GPU KV，P、D 两端各配置 64 GiB lazy CPU KV。D 的解码溢出触发阈值为 28 条运行请求。半数用户达到 200 Ki 时，首 token P50 为 **2.01 秒**，单用户解码 P50 为 **45.28 tok/s**。报告截止于首条成功越过 256 Ki 的请求，实际输入 **262,434 token**。[32 用户实测报告](reports/glm-5.3-flash-kcoder-c32-20261205.md)
+
+64 用户实测覆盖纯 PD、P 承接溢出解码和双端 lazy CPU KV 三组配置。[64 用户实测报告](reports/glm-5.3-flash-kcoder-c64-20261205.md) · [C64 启动与调度配置](scripts/flash-pd/glm/kcoder-c64/README.md)
+
 ## DeepSeek vLLM 4P4D 的早期组合优化
 
 两组均使用单机 8 张 AMD Instinct MI300X（gfx942），预填充和解码各自 TP4，主模型和五 token 的 DSpark 草稿模型都使用 W8A8 Triton 路由专家。组合组把预填充每步总预算从 16,384 提至 24,576，保留单请求 8,192 阈值，同时启用 SWA bounded replay、调整预填充索引打分内核、调优主模型 MoE 并使用 INT4 QuickReduce。
