@@ -13,22 +13,33 @@ common=(run -d --pull never --network host --name "$prefix-$role" --log-driver l
         --log-opt max-size=100m --log-opt max-file=3)
 case "$role" in
     proxy)
+        proxy_args=()
+        if [[ -n ${DS41_PD_OVERFLOW_POLICY_DIR:-} ]]; then
+            policy_dir=$(realpath -e -- "$DS41_PD_OVERFLOW_POLICY_DIR")
+            [[ -r $policy_dir/config.json ]] || { echo "Missing overflow policy: $policy_dir/config.json" >&2; exit 2; }
+            common+=(-v "$policy_dir:/bench/overflow-policy:ro")
+            proxy_args+=(--decode-overflow --overflow-config-file /bench/overflow-policy/config.json)
+        fi
         exec docker "${common[@]}" --entrypoint python3 \
             -v "$here/disagg_proxy_multiturn_sse_lf.py:/bench/proxy.py:ro" \
             "$base_image" -u /bench/proxy.py --host 127.0.0.1 --port "$router_port" \
             --prefiller-host 127.0.0.1 --prefiller-port "$prefill_port" \
-            --decoder-host 127.0.0.1 --decoder-port "$decode_port"
+            --decoder-host 127.0.0.1 --decoder-port "$decode_port" "${proxy_args[@]}"
         ;;
     prefill) devices=${PREFILL_DEVICES:-0,1,2,3}; port=$prefill_port
             kv_role=kv_producer; side=${NIXL_PREFILL_PORT:-32151}; tokens=16384 ;;
     decode) devices=${DECODE_DEVICES:-4,5,6,7}; port=$decode_port
             kv_role=kv_consumer; side=${NIXL_DECODE_PORT:-32161}; tokens=8192 ;;
-    *) echo "Usage: $0 {prefill|decode|proxy}" >&2; exit 2 ;;
+    *) echo "Usage: $0 {prefill|decode|proxy}" >&2
+       echo "Set DS41_ENGRAM_SHARED_DIR to enable shared host Engram on P and D." >&2
+       exit 2 ;;
 esac
 case "$profile" in baseline|threshold8192|combined) ;; *) echo "Unknown PD_PROFILE: $profile" >&2; exit 2 ;; esac
 : "${MODEL_DIR:?Set MODEL_DIR to the local DeepSeek-V4.1-Flash-1017 checkpoint directory}"
 [[ -f "$MODEL_DIR/config.json" ]] || { echo "Missing model config in $MODEL_DIR" >&2; exit 2; }
 model_dir=$(realpath -- "$MODEL_DIR")
+max_model_len=${DS41_MAX_MODEL_LEN:-67584}
+[[ $max_model_len =~ ^[1-9][0-9]*$ ]] || { echo "DS41_MAX_MODEL_LEN requires a positive token count." >&2; exit 2; }
 image=$fp8_image
 swa=--no-swa-bounded-replay
 extra_env=()
@@ -65,6 +76,43 @@ aiter_cache=$cache_root/aiter-${image_id:7:12}
 mkdir -p -- "$role_cache" "$aiter_cache"
 role_cache=$(realpath -- "$role_cache")
 aiter_cache=$(realpath -- "$aiter_cache")
+engram_config='{"cpu_offload":true}'
+if [[ -n ${DS41_ENGRAM_SHARED_DIR:-} ]]; then
+    shared_dir=$(realpath -e -- "$DS41_ENGRAM_SHARED_DIR")
+    builder=$here/engram_shared_cache.py
+    runtime=$here/shared_engram.py
+    installer=$here/install_shared_engram.py
+    python3 -B - "$builder" "$shared_dir" "$model_dir" <<'PY'
+from pathlib import Path
+import runpy
+import sys
+
+load_cache = runpy.run_path(sys.argv[1])["load_cache"]
+load_cache(Path(sys.argv[2]), Path(sys.argv[3]))
+PY
+    patch_material=$(sha256sum -- "$builder" "$runtime" "$installer")
+    patch_digest=$(printf '%s\0' "$image_id" "$patch_material" | sha256sum | cut -d ' ' -f 1)
+    patch_dir=$(realpath -m -- "$cache_root/shared-engram-$patch_digest")
+    patched_engram=$patch_dir/engram.py
+    mkdir -p -- "$patch_dir"
+    if [[ ! -s $patched_engram ]]; then
+        staging=$(mktemp "$patch_dir/.engram.py.XXXXXX")
+        trap 'rm -f -- "$staging"' EXIT
+        docker run --rm --pull never --network none --entrypoint python3 \
+            -v "$installer:/bench/install_shared_engram.py:ro" \
+            "$image_id" /bench/install_shared_engram.py > "$staging"
+        mv -T -- "$staging" "$patched_engram"
+        trap - EXIT
+    fi
+    amd=/usr/local/lib/python3.12/dist-packages/vllm/models/deepseek_v41/amd
+    extra_env+=(-v "$shared_dir:/bench/shared-engram:rw"
+        -v "$patched_engram:$amd/engram.py:ro"
+        -v "$runtime:$amd/shared_engram.py:ro"
+        -v "$builder:$amd/engram_shared_cache.py:ro"
+        -e VLLM_DSV41_ENGRAM_SHARED_DIR=/bench/shared-engram)
+    engram_config='{"cpu_offload":true,"dp_shared_memory":false}'
+    image=$image_id
+fi
 kv_config=$(printf '{"kv_connector":"NixlConnector","kv_role":"%s","kv_load_failure_policy":"fail","kv_buffer_device":"cuda","kv_connector_extra_config":{"backends":["UCX"],"ucx_backend_params":{"ucx_error_handling_mode":"none"}}}' "$kv_role")
 exec docker "${common[@]}" --ipc host --pid host --device /dev/kfd --device /dev/dri --group-add video \
     --security-opt seccomp=unconfined --ulimit memlock=-1 --entrypoint vllm \
@@ -83,11 +131,11 @@ exec docker "${common[@]}" --ipc host --pid host --device /dev/kfd --device /dev
     -e "VLLM_NIXL_SIDE_CHANNEL_PORT=$side" "${extra_env[@]}" "$image" \
     serve /model --served-model-name DeepSeek-V4.1-Flash-1017 ds41 --host 127.0.0.1 --port "$port" \
     --tensor-parallel-size 4 --device-ids "$devices" --distributed-executor-backend mp \
-    --max-model-len 67584 --max-num-seqs 64 --max-num-batched-tokens "$tokens" \
+    --max-model-len "$max_model_len" --max-num-seqs 64 --max-num-batched-tokens "$tokens" \
     --gpu-memory-utilization "${GPU_MEMORY_UTILIZATION:-0.90}" --language-model-only --enable-prefix-caching \
     --tokenizer-mode deepseek_v41 --reasoning-parser deepseek_v41 --moe-backend aiter \
     --enable-auto-tool-choice --tool-call-parser deepseek_v41 --default-chat-template-kwargs '{"thinking":false}' \
-    --engram-config '{"cpu_offload":true}' --compilation-config '{"cudagraph_mode":"FULL_DECODE_ONLY"}' \
+    --engram-config "$engram_config" --compilation-config '{"cudagraph_mode":"FULL_DECODE_ONLY"}' \
     "$swa" --no-async-scheduling --enable-prompt-tokens-details \
     --speculative-config '{"method":"dspark","num_speculative_tokens":5,"draft_sample_method":"probabilistic","rejection_sample_method":"block","enable_adaptive_verification":false}' \
     --kv-transfer-config "$kv_config" "${extra_args[@]}"

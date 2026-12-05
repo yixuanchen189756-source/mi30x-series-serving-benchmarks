@@ -32,6 +32,41 @@ D keeps an 8,192-token budget in every profile. Both workers retain 64 sequence 
 
 `CACHE_ROOT` controls the host JIT cache directory. The worker images are configurable via `FP8_IMAGE` and `QUICKREDUCE_IMAGE`. `BENCH_NAME` controls the container-name prefix. `PREFILL_DEVICES` and `DECODE_DEVICES` accept four visible device ordinals each. Endpoint and side-channel ports are configurable via `PREFILL_PORT`, `DECODE_PORT`, `ROUTER_PORT`, `NIXL_PREFILL_PORT` and `NIXL_DECODE_PORT`. If ports change, pass the corresponding `--*-port` arguments to the clients. `PREFILL_BATCH_TOKENS` overrides the combined P budget and `TUNED_CONFIG_DIR` overrides its read-only tune directory. Override `GPU_MEMORY_UTILIZATION` to change the measured default of 0.90.
 
+## Share the Engram tables between P and D
+
+Both roles can map the same CPU backing files for the layer 1 and layer 14 embeddings. The 1017 checkpoint uses about 188.83 GiB for the two FP8 tables and their E8M0 scales. Each TP worker pins its own row ranges and reads them through the ROCm GPU view. The four backing files hold one physical copy across both roles.
+
+With `MODEL_DIR` set as above, reserve at least 189 GiB of free tmpfs space and build the cache before starting either worker. The following settings reproduce the serving configuration for the 64-user KCoder run.
+
+```bash
+export BENCH_NAME=ds41-kcoder
+export PD_PROFILE=combined DS41_MAX_MODEL_LEN=262144 GPU_MEMORY_UTILIZATION=0.95
+export DECODE_TUNED_CONFIG_DIR="$PWD/decode-tuned"
+export DS41_ENGRAM_SHARED_DIR=/dev/shm/ds41-1017-shared-engram
+export DS41_PD_OVERFLOW_POLICY_DIR="$PWD/results/kcoder-policy"
+mkdir -p "$DS41_PD_OVERFLOW_POLICY_DIR"
+cat > "$DS41_PD_OVERFLOW_POLICY_DIR/config.json" <<'JSON'
+{
+  "max_local": 16,
+  "d_running": 48,
+  "d_waiting": 0,
+  "d_kv_high": 0.90,
+  "d_kv_low": 0.85,
+  "p_kv_limit": 0.65,
+  "p_kv_reserve": 0.03
+}
+JSON
+python3 engram_shared_cache.py --model-dir "$MODEL_DIR" --inspect
+python3 engram_shared_cache.py --model-dir "$MODEL_DIR" --out-dir "$DS41_ENGRAM_SHARED_DIR"
+bash launch.sh prefill
+bash launch.sh decode
+bash launch.sh proxy
+```
+
+Use the same cache directory for both workers. The launcher verifies the checkpoint and vLLM source before applying the ROCm hook. Compare the layer and file inode in the shared mapping logs across P and D, then run the transfer and recall checks below.
+
+For the 32-user run, atomically replace `config.json` within the same mounted directory with `max_local` set to 8, `d_running` set to 24 and `p_kv_reserve` set to 0.05. Check the new policy revision at the proxy's `/health` endpoint before starting fresh KCoder sessions. The proxy can assign local decode to P when D is under pressure and P has sufficient headroom. See the [long-context report](../../reports/vllm-mi300x-deepseek-kcoder-shared-engram-20261205.md) for the workload, observed routing and stop conditions.
+
 ## Validate the services and reproduce the workload
 
 Run each command separately with both workers idle at the start. The checks attribute metrics deltas to the requests they issue. The clients use Python's standard library and connect to localhost directly.
@@ -72,4 +107,4 @@ To repeat the single-GPU decode screening in the FP8 image, mount `../flash-pd/t
 
 ## Source and license
 
-The included SSE proxy is a modified copy of the vLLM v0.34.0 disaggregated serving example. It reads UTF-8 SSE lines on LF/CRLF boundaries, so valid Unicode NEL, line separator and paragraph separator characters inside JSON strings survive network fragmentation. The change applies to both streaming and non-streaming forwarding. Upstream SHA-256 is `d6c1459bd706e9d68c7bd36e53e3b5b11345413db31c8b4d2d5c27532d469c34`; the measured version was `0e7be6401d25e7fc7f057efe1b755d88a138484d83290610839e5a7cb4caa4a0`. The packaged copy adds the modification notice and has SHA-256 `f0fdb5c17fefcc1c8701324fe723459e152eb41ff068286df2bcf4087d3c05f2`. The vLLM copyright and Apache-2.0 license accompany the example. The installers verify the original vLLM or AITER source fingerprints before applying local changes. [Official vLLM proxy](https://github.com/vllm-project/vllm/blob/v0.34.0/examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py) · [License](LICENSE-vLLM)
+The included SSE proxy is a modified copy of the vLLM v0.34.0 disaggregated serving example. It reads UTF-8 SSE lines on LF/CRLF boundaries, so valid Unicode NEL, line separator and paragraph separator characters inside JSON strings survive network fragmentation. The change applies to both streaming and non-streaming forwarding. The upstream SHA-256 is `d6c1459bd706e9d68c7bd36e53e3b5b11345413db31c8b4d2d5c27532d469c34`. The proxy with overflow routing in this package has SHA-256 `866b3b9d09f160570e078496fd2b290c5821d35105dd167c845e6de4fdbc1087`. The vLLM copyright and Apache-2.0 license accompany the example. The installers verify the original vLLM or AITER source fingerprints before applying local changes. [Official vLLM proxy](https://github.com/vllm-project/vllm/blob/v0.34.0/examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py) · [License](LICENSE-vLLM)

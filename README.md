@@ -17,6 +17,17 @@
 
 两轮本地缓存命中量和 NIXL 传输量相同。主模型和草稿的参数分别按 MI300X 上的实际专家形状筛选。[完整结果、正确性检查与复现](reports/vllm-mi300x-decode-moe.md)
 
+## DeepSeek 共享 Engram 的 KCoder 长程实测
+
+8×MI300X 上的 4P4D 使用一份 **188.83 GiB** 的主机 Engram。P、D 的 GPU KV 容量分别为 **748.5 万**、**1,492.7 万 token**，50,000-token 冷、暖检索均通过答案与 NIXL 交接验收。
+
+| KCoder 轮次 | 首个达标输入 | 整轮输出 | 60 秒峰值 | 用户 P50 首 token | 用户 P50 解码 |
+|---|---:|---:|---:|---:|---:|
+| 64 用户 · P16/D48 | 131,969 token | 1,940.24 tok/s | 2,295.90 tok/s | 1.02 秒 | 36.88 tok/s |
+| 32 用户 · P8/D24 | 256,415 token | 1,517.69 tok/s | 1,787.20 tok/s | 1.57 秒 | 57.74 tok/s |
+
+用户体验按停测前 60 秒完成请求的用户等权统计。[完整报告](reports/vllm-mi300x-deepseek-kcoder-shared-engram-20261205.md) · [构建共享表并启动](scripts/vllm-gfx942/README.md#share-the-engram-tables-between-p-and-d)
+
 ## Qwen 与 GLM 的 vLLM 预填充、解码分离实测
 
 每组在单机八卡上重放相同的 200 条请求，每条 50,000 个输入 token、5,000 个输出 token，客户端并发 64。下表按最后一个请求完成时的整批墙钟时间计算输出吞吐。
