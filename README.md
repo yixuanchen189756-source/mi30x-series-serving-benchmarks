@@ -17,16 +17,19 @@
 
 两轮本地缓存命中量和 NIXL 传输量相同。主模型和草稿的参数分别按 MI300X 上的实际专家形状筛选。[完整结果、正确性检查与复现](reports/vllm-mi300x-decode-moe.md)
 
-## DeepSeek 共享 Engram 的 KCoder 长程实测
+## MI300X 三模型的 KCoder 长程实测
 
-8×MI300X 上的 4P4D 使用一份 **188.83 GiB** 的主机 Engram。P、D 的 GPU KV 容量分别为 **748.5 万**、**1,492.7 万 token**，50,000-token 冷、暖检索均通过答案与 NIXL 交接验收。
+DeepSeek、GLM-5.3-Flash 和 Qwen 均使用 8×MI300X、4P4D、双端 `0.95` 显存利用率及 262,144-token 引擎上下文。64 用户轮使用 D48/P16，首条成功达到 131,072 输入 token 时停测。32 用户轮使用 D24/P8，首条成功达到 256,000 输入 token 时停测。六轮的 P、D 均无 KV 抢占。[六轮综合表](reports/vllm-mi300x-kcoder-4p4d-summary-20261205.md) · [64 用户策略](scripts/flash-pd/kcoder-policy/c64/config.json) · [32 用户策略](scripts/flash-pd/kcoder-policy/c32/config.json)
 
-| KCoder 轮次 | 首个达标输入 | 整轮输出 | 60 秒峰值 | 用户 P50 首 token | 用户 P50 解码 |
-|---|---:|---:|---:|---:|---:|
-| 64 用户 · P16/D48 | 131,969 token | 1,940.24 tok/s | 2,295.90 tok/s | 1.02 秒 | 36.88 tok/s |
-| 32 用户 · P8/D24 | 256,415 token | 1,517.69 tok/s | 1,787.20 tok/s | 1.57 秒 | 57.74 tok/s |
+| 模型 | 64 用户整轮输出 | 32 用户整轮输出 | 32 用户单用户解码 P50 |
+|---|---:|---:|---:|
+| DeepSeek-V4.1-Flash-1017 | 1,940.24 tok/s | 1,517.69 tok/s | 57.74 tok/s |
+| GLM-5.3-Flash | 1,837.29 tok/s | 1,310.87 tok/s | 50.18 tok/s |
+| Qwen3.8-Flash-Next-FP8 | 1,872.52 tok/s | 1,677.34 tok/s | 73.59 tok/s |
 
-用户体验按停测前 60 秒完成请求的用户等权统计。[完整报告](reports/vllm-mi300x-deepseek-kcoder-shared-engram-20261205.md) · [构建共享表并启动](scripts/vllm-gfx942/README.md#share-the-engram-tables-between-p-and-d)
+用户体验按停测前 60 秒完成请求的用户等权统计。各报告记录启动参数、P/D 容量、正确性验收、上下文达标请求及当时的解码负载。[DeepSeek 共享 Engram](reports/vllm-mi300x-deepseek-kcoder-shared-engram-20261205.md) · [GLM 原生 GPU KV](reports/glm-5.3-flash-kcoder-4p4d-aligned-20261205.md) · [Qwen 共享 PLE](reports/qwen3.8-flash-next-fp8-kcoder-4p4d-20261205.md) · [机器可读汇总与验收](reports/kcoder-4p4d-20261205/)
+
+另有 Qwen 2P6D、6P2D 和早期 4P4D 筛选，以及 GLM 2P6D 的 TP2 算子计时。[拓扑筛选记录](reports/kcoder-layout-screening-20261205/README.md)
 
 ## Qwen 与 GLM 的 vLLM 预填充、解码分离实测
 
@@ -40,7 +43,7 @@
 
 GLM 的 P 端 INT4 组仍是整批最快配置。密集 GEMM 调优令 P 提前 13.48 秒交付完 200 条，D 的排空阶段多用约 25 秒。Qwen 扩展表与上一版整批吞吐基本持平，P99 输出间隔从 32.98 增至 40.55 ms。[完整结果、延迟分布与测量方法](reports/flash-pd-20261204/README.md) · [Qwen 启动器](scripts/flash-pd/qwen/launch.sh) · [GLM 启动器](scripts/flash-pd/glm/launch.sh)
 
-## GLM-5.3-Flash 的 KCoder 长程会话
+## GLM-5.3-Flash 的早期 KCoder 长程会话
 
 **32 用户，8×MI300X、4P4D。** P 使用 RCCL 和每卡 84 GiB GPU KV，P、D 两端各配置 64 GiB lazy CPU KV。D 的解码溢出触发阈值为 28 条运行请求。半数用户达到 200 Ki 时，首 token P50 为 **2.01 秒**，单用户解码 P50 为 **45.28 tok/s**。报告截止于首条成功越过 256 Ki 的请求，实际输入 **262,434 token**。[32 用户实测报告](reports/glm-5.3-flash-kcoder-c32-20261205.md)
 

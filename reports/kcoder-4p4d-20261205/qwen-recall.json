@@ -1,0 +1,1081 @@
+{
+  "status": "passed",
+  "start_unix_s": 1796466563.0572438,
+  "ports": {
+    "router": 32453,
+    "prefill": 32451,
+    "decode": 32452
+  },
+  "model": "Qwen3.8-Flash-Next-FP8",
+  "metrics_provenance": {
+    "prompt_sources": "v1/metrics/{stats.py,loggers.py}: local_compute + local_cache_hit + external_kv_transfer = prompt_tokens_total.",
+    "transfer": "distributed/kv_transfer/kv_connector/v1/nixl/stats.py: D histogram count/sum for completed_transfer handles/bytes; four failure/expiry counters.",
+    "attribution": "exclusive P/D endpoints, before/after counter delta per label, one successful request on each role; backend counters alone do not trace ROCm IPC.",
+    "pinned_api_version": "0.33.0rc1.dev806+ga2bcb5657"
+  },
+  "thinking_parameter": {
+    "enable_thinking": false
+  },
+  "transport": "Qwen chat template rendered into exact input IDs, streamed via /v1/completions",
+  "layouts": [
+    {
+      "phase": "smoke",
+      "input_tokens": 4096,
+      "exact_common_tokens": 4075,
+      "planted_record_offsets": [
+        655,
+        2539
+      ],
+      "common_sha256_le_uint32": "64561951541d63bc5b715d9c89cc31e0e874241c2b17fe888a83e557aa944d88"
+    },
+    {
+      "phase": "long",
+      "cache_salt": "972f49b2c8d58f15cda0ebb9ecf06cd46abd5439ab8c55afcddaa36e94b20f9b",
+      "input_tokens": 50000,
+      "exact_common_tokens": 49979,
+      "planted_record_offsets": [
+        8000,
+        31000
+      ],
+      "common_sha256_le_uint32": "0bac41d95451ecc8b63384537b32490832fc0c453d5ab4d9c117eb3f0ff8a308"
+    }
+  ],
+  "cases": [
+    {
+      "phase": "smoke-cold",
+      "expected_answer": "504017",
+      "input_tokens": 4096,
+      "input_sha256_le_uint32": "4d21742eff44fc1d8a418c64eb4315b4a797efc1c08915ba8409e56492ca7782",
+      "status": "passed",
+      "start_unix_s": 1796466563.117842,
+      "counters_before": {
+        "prefill": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 0.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        },
+        "decode": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 0.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        }
+      },
+      "http_status": 200,
+      "headers_s": 0.5513877260964364,
+      "response_id": "cmpl-e1e02807-426d-43f9-92be-236f0f3a5b03",
+      "prompt_echo_matches": true,
+      "first_token_after_headers_s": 1.4044966700021178,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 4096,
+        "total_tokens": 4103,
+        "completion_tokens": 7,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "done": true,
+      "returned_token_ids": 7,
+      "output_ids_sha256": "06c7b151b1b34204f9f6cd6162011f75edc5a9af02dbf4a82b184d2a029ca1e6",
+      "answer": "504017",
+      "wall_s": 1.9829436840955168,
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "counters_after": {
+        "prefill": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4095.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4095.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 4095.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 0.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 1.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 1.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        },
+        "decode": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.13405
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 392618752.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 1256.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4096.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4095.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4096.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 1.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 4095.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 7.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 1.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        }
+      },
+      "counter_delta": {
+        "prefill": {
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "num_preemptions_total": 0.0,
+          "nixl_xfer_time_seconds_sum": 0.0,
+          "external_prefix_cache_queries_total": 4095.0,
+          "prompt_tokens_by_source_total/local_compute": 4095.0,
+          "prompt_tokens_total": 4095.0,
+          "generation_tokens_total": 1.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "nixl_bytes_transferred_sum": 0.0,
+          "external_prefix_cache_hits_total": 0.0,
+          "nixl_num_descriptors_sum": 0.0,
+          "request_success_total": 1.0,
+          "nixl_bytes_transferred_count": 0.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 0.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 0.0
+        },
+        "decode": {
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "num_preemptions_total": 0.0,
+          "nixl_xfer_time_seconds_sum": 0.13405,
+          "external_prefix_cache_queries_total": 4096.0,
+          "prompt_tokens_by_source_total/local_compute": 1.0,
+          "prompt_tokens_total": 4096.0,
+          "generation_tokens_total": 7.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "nixl_bytes_transferred_sum": 392618752.0,
+          "external_prefix_cache_hits_total": 4095.0,
+          "nixl_num_descriptors_sum": 1256.0,
+          "request_success_total": 1.0,
+          "nixl_bytes_transferred_count": 4.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 4095.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 0.0
+        }
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "cold_no_local_hits": true,
+        "cold_prefill_computed": true,
+        "cold_decode_external_kv": true,
+        "cold_decode_nixl_completed": true,
+        "cold_decode_nixl_received_bytes": true
+      },
+      "sources": {
+        "prefill": {
+          "local_compute": 4095.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 4095.0
+        }
+      },
+      "producers": [
+        "prefill"
+      ],
+      "decoder": "decode",
+      "decode_transfer": {
+        "handles": 4.0,
+        "bytes": 392618752.0,
+        "external_fraction": 0.999755859375
+      },
+      "end_unix_s": 1796466565.145826
+    },
+    {
+      "phase": "long-cold",
+      "expected_answer": "387839",
+      "input_tokens": 50000,
+      "input_sha256_le_uint32": "3bda360512bb14fd6fc0deb533cba22d88ee225ae783937d6dbc2551add783a0",
+      "status": "passed",
+      "start_unix_s": 1796466565.1487503,
+      "counters_before": {
+        "prefill": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4095.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4095.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 4095.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 0.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 1.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 1.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        },
+        "decode": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.13405
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 392618752.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 1256.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4096.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4095.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 4096.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 1.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 4095.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 7.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 1.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        }
+      },
+      "http_status": 200,
+      "headers_s": 4.706186802010052,
+      "response_id": "cmpl-f8fc5a7b-f28c-4874-ab5a-ca9a49d29013",
+      "prompt_echo_matches": true,
+      "first_token_after_headers_s": 0.1405131679493934,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 50000,
+        "total_tokens": 50007,
+        "completion_tokens": 7,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "done": true,
+      "returned_token_ids": 7,
+      "output_ids_sha256": "65210fdf7e107592cb8fbe2ce661a4c22c29795a454c1b29ed1d4f1e4fb6d051",
+      "answer": "387839",
+      "wall_s": 4.848086688085459,
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "counters_after": {
+        "prefill": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54094.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54094.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 54094.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 0.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 2.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 2.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        },
+        "decode": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.293349
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 8.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 3365103104.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 8440.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54096.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54094.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54096.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 2.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 54094.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 14.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 2.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        }
+      },
+      "counter_delta": {
+        "prefill": {
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "num_preemptions_total": 0.0,
+          "nixl_xfer_time_seconds_sum": 0.0,
+          "external_prefix_cache_queries_total": 49999.0,
+          "prompt_tokens_by_source_total/local_compute": 49999.0,
+          "prompt_tokens_total": 49999.0,
+          "generation_tokens_total": 1.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "nixl_bytes_transferred_sum": 0.0,
+          "external_prefix_cache_hits_total": 0.0,
+          "nixl_num_descriptors_sum": 0.0,
+          "request_success_total": 1.0,
+          "nixl_bytes_transferred_count": 0.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 0.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 0.0
+        },
+        "decode": {
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "num_preemptions_total": 0.0,
+          "nixl_xfer_time_seconds_sum": 0.15929900000000002,
+          "external_prefix_cache_queries_total": 50000.0,
+          "prompt_tokens_by_source_total/local_compute": 1.0,
+          "prompt_tokens_total": 50000.0,
+          "generation_tokens_total": 7.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "nixl_bytes_transferred_sum": 2972484352.0,
+          "external_prefix_cache_hits_total": 49999.0,
+          "nixl_num_descriptors_sum": 7184.0,
+          "request_success_total": 1.0,
+          "nixl_bytes_transferred_count": 4.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 49999.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 0.0
+        }
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "cold_no_local_hits": true,
+        "cold_prefill_computed": true,
+        "cold_decode_external_kv": true,
+        "cold_decode_nixl_completed": true,
+        "cold_decode_nixl_received_bytes": true
+      },
+      "sources": {
+        "prefill": {
+          "local_compute": 49999.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 0.0,
+          "external_kv_transfer": 49999.0
+        }
+      },
+      "producers": [
+        "prefill"
+      ],
+      "decoder": "decode",
+      "decode_transfer": {
+        "handles": 4.0,
+        "bytes": 2972484352.0,
+        "external_fraction": 0.99998
+      },
+      "end_unix_s": 1796466570.0495589
+    },
+    {
+      "phase": "long-warm",
+      "expected_answer": "807709",
+      "input_tokens": 50000,
+      "input_sha256_le_uint32": "e902ad0eea4472b3741fb3000ddc242dba6de70940644787163dbc1206a22721",
+      "status": "passed",
+      "start_unix_s": 1796466570.0542793,
+      "counters_before": {
+        "prefill": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54094.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54094.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 54094.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 0.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 2.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 2.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        },
+        "decode": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.293349
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 8.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 3365103104.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 8440.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54096.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54094.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54096.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 2.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 54094.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 14.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 2.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        }
+      },
+      "http_status": 200,
+      "headers_s": 0.1758648039540276,
+      "response_id": "cmpl-3103ed9f-7eb8-48f8-a781-0598e7da7963",
+      "prompt_echo_matches": true,
+      "first_token_after_headers_s": 0.09582591499201953,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 50000,
+        "total_tokens": 50007,
+        "completion_tokens": 7,
+        "prompt_tokens_details": {
+          "cached_tokens": 49600
+        }
+      },
+      "done": true,
+      "returned_token_ids": 7,
+      "output_ids_sha256": "40a3ec767786b6d08e329c777652eb5ee0a3231389d3db9bb0c8112a4575f8ab",
+      "answer": "807709",
+      "wall_s": 0.272936073015444,
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finish_stop": true,
+        "answer_exact": true,
+        "exact_prompt_echo": true,
+        "prompt_usage": true,
+        "final_usage": true,
+        "output_usage": true,
+        "total_usage": true
+      },
+      "counters_after": {
+        "prefill": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54493.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 104093.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 54493.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 49600.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 0.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 3.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 3.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        },
+        "decode": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.30953400000000003
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 12.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 3531417856.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 9176.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54496.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 54493.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 104096.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_compute\"}": 3.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"local_cache_hit\"}": 49600.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\",\"source\":\"external_kv_transfer\"}": 54493.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 21.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 3.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"Qwen3.8-Flash-Next-FP8\"}": 0.0
+          }
+        }
+      },
+      "counter_delta": {
+        "prefill": {
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "num_preemptions_total": 0.0,
+          "nixl_xfer_time_seconds_sum": 0.0,
+          "external_prefix_cache_queries_total": 399.0,
+          "prompt_tokens_by_source_total/local_compute": 399.0,
+          "prompt_tokens_total": 49999.0,
+          "generation_tokens_total": 1.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "nixl_bytes_transferred_sum": 0.0,
+          "external_prefix_cache_hits_total": 0.0,
+          "nixl_num_descriptors_sum": 0.0,
+          "request_success_total": 1.0,
+          "nixl_bytes_transferred_count": 0.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 0.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 49600.0
+        },
+        "decode": {
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "num_preemptions_total": 0.0,
+          "nixl_xfer_time_seconds_sum": 0.016185000000000005,
+          "external_prefix_cache_queries_total": 400.0,
+          "prompt_tokens_by_source_total/local_compute": 1.0,
+          "prompt_tokens_total": 50000.0,
+          "generation_tokens_total": 7.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "nixl_bytes_transferred_sum": 166314752.0,
+          "external_prefix_cache_hits_total": 399.0,
+          "nixl_num_descriptors_sum": 736.0,
+          "request_success_total": 1.0,
+          "nixl_bytes_transferred_count": 4.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 399.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 49600.0
+        }
+      },
+      "transfer_cache_checks": {
+        "exclusive_one_success_each": true,
+        "prefill_sources_accounted": true,
+        "decode_all_prompt_tokens_accounted": true,
+        "decode_nixl_error_counters_present": true,
+        "no_connector_errors": true,
+        "no_preemptions": true,
+        "warm_p_reuses_at_least_90pct_shared_prefix": true
+      },
+      "sources": {
+        "prefill": {
+          "local_compute": 399.0,
+          "local_cache_hit": 49600.0,
+          "external_kv_transfer": 0.0
+        },
+        "decode": {
+          "local_compute": 1.0,
+          "local_cache_hit": 49600.0,
+          "external_kv_transfer": 399.0
+        }
+      },
+      "producers": [
+        "prefill"
+      ],
+      "decoder": "decode",
+      "decode_transfer": {
+        "handles": 4.0,
+        "bytes": 166314752.0,
+        "external_fraction": 0.00798
+      },
+      "end_unix_s": 1796466570.380832
+    }
+  ],
+  "versions": {
+    "prefill": "0.33.0rc1.dev806+ga2bcb5657",
+    "decode": "0.33.0rc1.dev806+ga2bcb5657"
+  },
+  "end_unix_s": 1796466570.3832924
+}

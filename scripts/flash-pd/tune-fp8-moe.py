@@ -31,6 +31,11 @@ QWEN_TP4 = Profile(
     "2ee29fba19c3c63220dcf5f2c33f9df8605e8ed3cf8acce55d565cd6c054d198",
     "82a84c1cacfb413e822c070f2bb95299b9f23cd3ffc80bcac6b7e18d4d63fbcc",
     "sha256:9c723ee8076c2e9a523f0f2eba334798261e3b7c0f34d4b02009d77918891b49",
+    (
+        ("experts/triton_moe.py", "32f161b0581cbcb80a7f966b0d7a84f29c531c5a825426da322016246732b070"),
+        ("oracle/fp8.py", "6d3bb4371aa224e69ee8668d680cb16bfe28e89bb39fb2e47c69c4a3796bdd76"),
+        ("../quantization/fp8.py", "7fc5b708cb73b2eb8ee73436bf50aa8e507f985d249f776e6effce3f79c37d48"),
+    ),
 )
 
 DEEPSEEK_TARGET = Profile(
@@ -48,14 +53,8 @@ PROFILES = {
     "deepseek-tp4-target": DEEPSEEK_TARGET,
     "deepseek-tp4-dspark": replace(DEEPSEEK_TARGET, experts=128, topk=3),
     "qwen": QWEN_TP4,
-    "qwen-tp2": replace(
-        QWEN_TP4, shard_intermediate=320, block=64, tp=2,
-        runner_sources=(
-            ("experts/triton_moe.py", "32f161b0581cbcb80a7f966b0d7a84f29c531c5a825426da322016246732b070"),
-            ("oracle/fp8.py", "6d3bb4371aa224e69ee8668d680cb16bfe28e89bb39fb2e47c69c4a3796bdd76"),
-            ("../quantization/fp8.py", "7fc5b708cb73b2eb8ee73436bf50aa8e507f985d249f776e6effce3f79c37d48"),
-        ),
-    ),
+    "qwen-tp4": QWEN_TP4,
+    "qwen-tp2": replace(QWEN_TP4, shard_intermediate=320, block=64, tp=2),
     "glm": Profile(288,512,4096,8,128,"0.3.1.dev190+g3df4ae153.rocm723",
                   "21860340e4b409b01666e2ba0f0edae66b0f97b859756b174b573bab895cfaf7",
                   "c37394a9ed3f588bce75719c67a814a5da69afe62415d68399e1cfb6f7e96232",
@@ -71,15 +70,21 @@ PROFILES = {
         ),
     ),
 }
+PROFILES["glm-v034-tp2"] = replace(PROFILES["glm-v034"], shard_intermediate=1024, tp=2)
 
 DSV41_DECODE_ROWS = (42, 48, 64, 96, 144, 186, 192, 240, 288, 336, 384)
+QWEN_TP4_PREFILL_ROWS = (8000, 16000, 24000)
 
 DECODE_ROWS = {
     "deepseek-tp4-target": DSV41_DECODE_ROWS,
     "deepseek-tp4-dspark": DSV41_DECODE_ROWS,
     "glm-v034": (16, 24, 32, 40, 48, 56, 64, 96, 112, 128),
+    # GLM MTP5 uses up to six target/first-draft rows per request.
+    "glm-v034-tp2": (1, 8, 16, 20, 24, 28, 32, 48, 64, 96, 108, 120, 132, 144, 168, 192),
     # C64 MTP3: up to 256 target/first-draft rows and 64 later-draft rows.
     "qwen-tp2": (16, 24, 32, 40, 48, 56, 64, 96, 128, 160, 192, 216, 224, 232, 240, 248, 256),
+    "qwen-tp4": (1, 4, 8, 12, 16, 17, 24, 32, 40, 48, 56, 64, 65, 80, 96, 112,
+                 128, 144, 160, 176, 192, 208, 224, 240, 248, 256),
 }
 
 
@@ -332,7 +337,12 @@ if __name__ == "__main__":
     if args.decode and args.model not in DECODE_ROWS:
         ap.error("Select a profile with a decode tuning grid")
     if args.rows is None:
-        args.rows = DECODE_ROWS[args.model] if args.decode else [8192]
+        if args.decode:
+            args.rows = DECODE_ROWS[args.model]
+        elif args.model == "qwen-tp4":
+            args.rows = QWEN_TP4_PREFILL_ROWS
+        else:
+            args.rows = [8192]
     min_rows = 1 if args.decode else 66
     if min(args.rows)<min_rows or args.repeats<1 or args.min_speedup<=1 or len(set(args.rows))!=len(args.rows):
         ap.error(f"Use distinct M >= {min_rows}, repeats >= 1, min-speedup > 1")

@@ -195,6 +195,26 @@ class DecodeOverflowTests(unittest.IsolatedAsyncioTestCase):
             self.overflow.release(0, "", True, True)
         self.assertEqual(self.overflow.status()["max_local_per_prefill"], 8)
 
+    async def test_three_producers_admit_up_to_eight_each_and_prioritize_prefill(self):
+        self.overflow.config = proxy.OverflowConfig(d_running=40)
+        prefills = [SimpleNamespace(id=engine_id) for engine_id in range(3)]
+        for _ in range(2):
+            self.load(d_running=40)
+        for prefill in prefills:
+            self.overflow.prefill_load[prefill.id] = proxy.EngineLoad(0, 0, 0.1, time.monotonic())
+
+        self.overflow.prefill_inflight[0] = 1
+        for _ in range(16):
+            self.assertIsNotNone(self.overflow.reserve(prefills, [self.d], ""))
+        self.assertEqual(self.overflow.local_inflight, Counter({1: 8, 2: 8}))
+        self.assertIsNone(self.overflow.reserve(prefills, [self.d], ""))
+
+        self.overflow.prefill_inflight[0] = 0
+        for _ in range(8):
+            self.assertIsNotNone(self.overflow.reserve(prefills, [self.d], ""))
+        self.assertEqual(self.overflow.local_inflight, Counter({0: 8, 1: 8, 2: 8}))
+        self.assertIsNone(self.overflow.reserve(prefills, [self.d], ""))
+
     async def test_live_policy_updates_without_revoking_running_requests(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "config.json"

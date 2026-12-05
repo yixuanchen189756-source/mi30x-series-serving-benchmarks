@@ -4,6 +4,7 @@ here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 print_only=false
 decode_overflow=false
 kcoder_c64=false
+kcoder_native=false
 cpu_kv_offload=false
 mtp=0
 while (( $# )); do
@@ -11,6 +12,7 @@ while (( $# )); do
         --dry-run) print_only=true; shift ;;
         --decode-overflow) decode_overflow=true; shift ;;
         --kcoder-c64) kcoder_c64=true; shift ;;
+        --kcoder-native) kcoder_native=true; shift ;;
         --cpu-kv-offload) cpu_kv_offload=true; shift ;;
         --mtp)
             if [[ ! ${2:-} =~ ^[1-9][0-9]*$ ]]; then
@@ -25,7 +27,7 @@ done
 role=${1:-}
 profile=${2:-baseline}
 if (( $# < 1 || $# > 2 )) || [[ ! $role =~ ^(prefill|decode|proxy)$ || ! $profile =~ ^(baseline|chunked|combined)$ ]]; then
-    echo "Usage: $0 [--dry-run] [--mtp TOKENS] [--kcoder-c64] [--cpu-kv-offload] [--decode-overflow] {prefill|decode|proxy} [baseline|chunked|combined]" >&2
+    echo "Usage: $0 [--dry-run] [--mtp TOKENS] [--kcoder-c64 | --kcoder-native] [--cpu-kv-offload] [--decode-overflow] {prefill|decode|proxy} [baseline|chunked|combined]" >&2
     exit 2
 fi
 if $decode_overflow && [[ $role != proxy ]]; then
@@ -36,9 +38,13 @@ if $cpu_kv_offload && { ! $kcoder_c64 || [[ $role == proxy ]]; }; then
     echo "--cpu-kv-offload requires --kcoder-c64 on a prefill or decode role." >&2
     exit 2
 fi
-if $kcoder_c64; then
+if $kcoder_c64 && $kcoder_native; then
+    echo "Select one KCoder serving profile." >&2
+    exit 2
+fi
+if $kcoder_c64 || $kcoder_native; then
     if [[ $mtp != 0 && $mtp != 5 ]] || { (( $# == 2 )) && [[ $profile != combined ]]; }; then
-        echo "--kcoder-c64 uses MTP5 and the combined prefill profile." >&2
+        echo "The KCoder serving profiles use MTP5 and combined prefill." >&2
         exit 2
     fi
     mtp=5
@@ -58,6 +64,7 @@ proxy_port=${GLM_PROXY_PORT:-32250}
 name=glm53-flash-vllm-pd-$role-v034-ucx-none
 if [[ $mtp != 0 ]]; then name+=-mtp$mtp; fi
 if $kcoder_c64; then name+=-kcoder-c64; fi
+if $kcoder_native; then name+=-kcoder-native; fi
 if $cpu_kv_offload; then name+=-cpu64-lazy; fi
 if $decode_overflow; then name+=-overflow; fi
 docker_args=(run -d --pull never --network host --log-driver local --log-opt max-size=100m --log-opt max-file=3)
@@ -71,14 +78,17 @@ if [[ $role == proxy ]]; then
     if $decode_overflow; then
         proxy_args+=(--decode-overflow)
         policy_dir=${GLM_PD_OVERFLOW_POLICY_DIR:-}
-        if $kcoder_c64; then policy_dir=${policy_dir:-"$here/kcoder-c64/policy"}; fi
-        if [[ -n $policy_dir ]]; then
-            policy_dir=$(realpath -e -- "$policy_dir")
-            [[ -r $policy_dir/config.json ]] || { echo "Missing overflow policy: $policy_dir/config.json" >&2; exit 1; }
-            proxy_mounts+=(-v "$policy_dir:/bench/overflow-policy:ro")
-            proxy_args+=(--overflow-config-file /bench/overflow-policy/config.json)
-            name+=-live
+        if $kcoder_c64; then
+            policy_dir=${policy_dir:-"$here/kcoder-c64/policy"}
+        else
+            policy_dir=${policy_dir:-"$here/production-policy"}
+            name+=-production
         fi
+        policy_dir=$(realpath -e -- "$policy_dir")
+        [[ -r $policy_dir/config.json ]] || { echo "Missing overflow policy: $policy_dir/config.json" >&2; exit 1; }
+        proxy_mounts+=(-v "$policy_dir:/bench/overflow-policy:ro")
+        proxy_args+=(--overflow-config-file /bench/overflow-policy/config.json)
+        name+=-live
     fi
     command=(docker "${docker_args[@]}" --name "$name" --entrypoint python3
         "${proxy_mounts[@]}" "$image" -u /bench/proxy.py
@@ -92,7 +102,17 @@ else
     max_model_len=67584
     max_num_seqs=64
     gpu_memory_utilization=0.90
-    if $kcoder_c64; then
+    if $kcoder_native; then
+        media=(--limit-mm-per-prompt '{"video":0}')
+        max_model_len=262144
+        max_num_seqs=${GLM_PD_KCODER_MAX_NUM_SEQS:-96}
+        gpu_memory_utilization=0.95
+        if [[ ! $max_num_seqs =~ ^[1-9][0-9]*$ ]]; then
+            echo "GLM_PD_KCODER_MAX_NUM_SEQS must be a positive integer." >&2
+            exit 2
+        fi
+        if [[ $max_num_seqs != 96 ]]; then name+=-seq$max_num_seqs; fi
+    elif $kcoder_c64; then
         media=(--limit-mm-per-prompt '{"video":0}')
         max_model_len=294912
         max_num_seqs=96
@@ -121,7 +141,10 @@ else
         extra_env+=(-e FLYDSL_FP8_MQA_LOGITS_VARIANT=mfma_r4_w4)
         quick=${GLM_PD_P_QUICKREDUCE_INT4:-0}
         dense=${GLM_PD_P_DENSE:-0}
-        if $kcoder_c64; then
+        if $kcoder_native; then
+            quick=0
+            dense=0
+        elif $kcoder_c64; then
             quick=1
             dense=0
             extra_args+=(--kv-cache-memory-bytes 98784247808)
@@ -155,7 +178,7 @@ else
         devices=4,5,6,7; port=$d_port; side=${GLM_D_NIXL_PORT:-32361}
         kv_role=kv_consumer; tokens=8192
         tune_dir=${GLM_PD_D_MOE_CONFIG_DIR:-}
-        if $kcoder_c64; then
+        if $kcoder_c64 || $kcoder_native; then
             tune_dir=${tune_dir:-"$here/../tables/glm-decode-mtp5"}
             collective=()
             name+=-d-custom

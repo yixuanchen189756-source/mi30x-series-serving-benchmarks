@@ -1,0 +1,9 @@
+{
+  "max_local": 8,
+  "d_running": 56,
+  "d_waiting": 0,
+  "d_kv_high": 0.9,
+  "d_kv_low": 0.85,
+  "p_kv_limit": 0.65,
+  "p_kv_reserve": 0.05
+}

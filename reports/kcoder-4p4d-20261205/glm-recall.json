@@ -1,0 +1,334 @@
+{
+  "status": "passed",
+  "model": "GLM-5.3-Flash",
+  "mode": "recall50k",
+  "ports": {
+    "chat": 32250,
+    "prefill": 32251,
+    "decode": 32252
+  },
+  "cases": [
+    {
+      "status": "passed",
+      "expected": "727064",
+      "prompt_tokens": 50000,
+      "input_sha256_le_uint32": "36b108044541d834f119b38f7984476aa634c327ae04a93cdbc7fa32b2558854",
+      "before": {
+        "prefill": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 4624.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 4624.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"local_compute\"}": 4624.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"external_kv_transfer\"}": 0.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 2.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"GLM-5.3-Flash\"}": 2.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          }
+        },
+        "decode": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.11456999999999998
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 8.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 663425024.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 1760.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 4626.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 4624.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 4626.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"local_compute\"}": 2.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"external_kv_transfer\"}": 4624.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 12.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"GLM-5.3-Flash\"}": 2.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          }
+        }
+      },
+      "request_start_unix_s": 1796462435.9661884,
+      "http_status": 200,
+      "request_end_unix_s": 1796462440.4520268,
+      "done": true,
+      "answer": "727064",
+      "reasoning_chars": 0,
+      "finish_reason": "stop",
+      "usage": {
+        "prompt_tokens": 50000,
+        "total_tokens": 50006,
+        "completion_tokens": 6,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "created_cache_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        }
+      },
+      "response_id": "chatcmpl-1d30a55a-f354-4cb4-8ec7-a89e16f6f5b1",
+      "final_usage_only": true,
+      "after": {
+        "prefill": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 54623.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 54623.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"local_compute\"}": 54623.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"external_kv_transfer\"}": 0.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 3.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"GLM-5.3-Flash\"}": 3.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          }
+        },
+        "decode": {
+          "nixl_xfer_time_seconds_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.24610499999999996
+          },
+          "nixl_bytes_transferred_count": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 12.0
+          },
+          "nixl_bytes_transferred_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 3391500288.0
+          },
+          "nixl_num_descriptors_sum": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 6576.0
+          },
+          "nixl_num_failed_transfers_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_failed_notifications_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_kv_expired_reqs_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "nixl_num_notifications_after_expiry_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "external_prefix_cache_queries_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 54626.0
+          },
+          "external_prefix_cache_hits_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 54623.0
+          },
+          "num_preemptions_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          },
+          "prompt_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 54626.0
+          },
+          "prompt_tokens_by_source_total/local_compute": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"local_compute\"}": 3.0
+          },
+          "prompt_tokens_by_source_total/local_cache_hit": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"local_cache_hit\"}": 0.0
+          },
+          "prompt_tokens_by_source_total/external_kv_transfer": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\",\"source\":\"external_kv_transfer\"}": 54623.0
+          },
+          "generation_tokens_total": {
+            "{\"engine\":\"0\",\"model_name\":\"GLM-5.3-Flash\"}": 18.0
+          },
+          "request_success_total": {
+            "{\"engine\":\"0\",\"finished_reason\":\"stop\",\"model_name\":\"GLM-5.3-Flash\"}": 3.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"length\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"abort\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"error\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0,
+            "{\"engine\":\"0\",\"finished_reason\":\"repetition\",\"model_name\":\"GLM-5.3-Flash\"}": 0.0
+          }
+        }
+      },
+      "counter_delta": {
+        "prefill": {
+          "nixl_bytes_transferred_count": 0.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "prompt_tokens_by_source_total/local_compute": 49999.0,
+          "external_prefix_cache_queries_total": 49999.0,
+          "num_preemptions_total": 0.0,
+          "external_prefix_cache_hits_total": 0.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 0.0,
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 0.0,
+          "nixl_xfer_time_seconds_sum": 0.0,
+          "nixl_num_descriptors_sum": 0.0,
+          "nixl_bytes_transferred_sum": 0.0,
+          "request_success_total": 1.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "prompt_tokens_total": 49999.0,
+          "generation_tokens_total": 1.0
+        },
+        "decode": {
+          "nixl_bytes_transferred_count": 4.0,
+          "nixl_num_failed_transfers_total": 0.0,
+          "prompt_tokens_by_source_total/local_compute": 1.0,
+          "external_prefix_cache_queries_total": 50000.0,
+          "num_preemptions_total": 0.0,
+          "external_prefix_cache_hits_total": 49999.0,
+          "prompt_tokens_by_source_total/local_cache_hit": 0.0,
+          "nixl_num_failed_notifications_total": 0.0,
+          "nixl_num_notifications_after_expiry_total": 0.0,
+          "prompt_tokens_by_source_total/external_kv_transfer": 49999.0,
+          "nixl_xfer_time_seconds_sum": 0.13153499999999999,
+          "nixl_num_descriptors_sum": 4816.0,
+          "nixl_bytes_transferred_sum": 2728075264.0,
+          "request_success_total": 1.0,
+          "nixl_num_kv_expired_reqs_total": 0.0,
+          "prompt_tokens_total": 50000.0,
+          "generation_tokens_total": 6.0
+        }
+      },
+      "transfer_checks": {
+        "one_success_each": true,
+        "cold_prefill_and_decode": true,
+        "prefill_computed": true,
+        "decode_prompt_accounted": true,
+        "decode_nixl_completed": true,
+        "decode_nixl_bytes": true,
+        "decode_external_tokens": true,
+        "no_observed_connector_errors": true,
+        "prefill_computed_n_minus_1": true,
+        "decode_external_n_minus_1": true,
+        "decode_recomputed_one": true
+      },
+      "response_checks": {
+        "http_200": true,
+        "done": true,
+        "finished": true,
+        "exact_visible_answer": true,
+        "exact_prompt_usage": true,
+        "output_usage": true,
+        "final_usage_only": true,
+        "total_usage": true
+      }
+    }
+  ]
+}

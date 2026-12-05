@@ -137,6 +137,12 @@ def generate(args, model, ids, salt, expected, row):
             "total_usage":usage.get("total_tokens")==len(ids)+count}
 
 
+def completed_decoder(diff):
+    selected = [name for name, worker in diff.items()
+                if name.startswith("decode") and worker["request_success_total"] == 1]
+    return selected[0] if len(selected) == 1 else None
+
+
 def metric_checks(diff, n, shared, warm):
     total = "prompt_tokens_total"
     hit, compute, external = [SOURCE[k] for k in ("local_cache_hit","local_compute","external_kv_transfer")]
@@ -151,24 +157,32 @@ def metric_checks(diff, n, shared, warm):
             "no_preemptions": worker.get("num_preemptions_total", 0) == 0,
         }
     producers = [worker for name, worker in diff.items() if name.startswith("prefill")]
-    d = diff["decode"]
+    decoders = {name: worker for name, worker in diff.items() if name.startswith("decode")}
+    selected = completed_decoder(diff)
+    d = decoders.get(selected, {})
     p = {
         key: sum(worker[key] for worker in producers)
         for key in (total, "request_success_total", *SOURCE.values())
     }
     checks = {
-        "exclusive_one_success_each":p["request_success_total"]==d["request_success_total"]==1,
+        "exclusive_one_success_each":p["request_success_total"] == sum(
+            worker["request_success_total"] for worker in decoders.values()) == 1 and selected is not None,
         "prefill_sources_accounted":0 < p[total] <= n and sum(p[v] for v in SOURCE.values())==p[total],
-        "decode_all_prompt_tokens_accounted":sum(d[v] for v in SOURCE.values())==d[total]==n,
+        "decode_all_prompt_tokens_accounted":sum(d.get(v, 0) for v in SOURCE.values())==d.get(total)==n,
         "decode_nixl_error_counters_present":all(k in d for k in ERRORS),
-        "no_connector_errors":all(r.get(k,0)==0 for r in (*producers,d) for k in ERRORS),
-        "no_preemptions":all(r.get("num_preemptions_total",0)==0 for r in (*producers,d)),
+        "no_connector_errors":all(r.get(k,0)==0 for r in diff.values() for k in ERRORS),
+        "no_preemptions":all(r.get("num_preemptions_total",0)==0 for r in diff.values()),
     }
+    if len(decoders) > 1:
+        checks["inactive_decoders_idle"] = all(
+            worker[total] == 0 and worker.get("nixl_bytes_transferred_sum", 0) == 0
+            for name, worker in decoders.items() if name != selected
+        )
     if warm:
         checks["warm_p_reuses_at_least_90pct_shared_prefix"] = p[hit] >= .9 * shared
     else:
-        checks.update(cold_no_local_hits=p[hit]==d[hit]==0, cold_prefill_computed=p[compute]>0,
-                      cold_decode_external_kv=d[external]>0,
+        checks.update(cold_no_local_hits=p[hit]==d.get(hit)==0, cold_prefill_computed=p[compute]>0,
+                      cold_decode_external_kv=d.get(external,0)>0,
                       cold_decode_nixl_completed=d.get("nixl_bytes_transferred_count",0)>0,
                       cold_decode_nixl_received_bytes=d.get("nixl_bytes_transferred_sum",0)>0)
     return checks
@@ -177,10 +191,13 @@ def metric_checks(diff, n, shared, warm):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--output",required=True,type=Path)
-    ap.add_argument("--prefill-port",type=int,default=32451)
+    ap.add_argument("--layout", choices=("p2d6",), help="One TP2 producer and three TP2 consumers")
+    ap.add_argument("--prefill-port",type=int)
     ap.add_argument("--prefill-ports", nargs="+", type=int, help="Producer ports in a round-robin PD pool")
-    ap.add_argument("--decode-port",type=int,default=32452)
-    ap.add_argument("--router-port",type=int,default=32453)
+    ap.add_argument("--decode-port",type=int)
+    ap.add_argument("--decode-ports", nargs=3, type=int, metavar=("D0", "D1", "D2"),
+                    help="Consumer ports for the p2d6 round-robin pool")
+    ap.add_argument("--router-port",type=int)
     ap.add_argument("--colocated-port",type=int,help="Verify one ordinary engine without a KV handoff")
     ap.add_argument("--model",default="Qwen3.8-Flash-Next-FP8")
     ap.add_argument("--smoke-tokens",type=int,default=4096)
@@ -194,11 +211,23 @@ def main():
     args = ap.parse_args()
     if min(args.smoke_tokens,args.input_tokens)<1024 or min(args.max_tokens,args.timeout)<=0 or args.settle_seconds<0:
         ap.error("Each prompt must contain at least 1024 tokens. Timeouts and output caps must be positive.")
+    if args.layout == "p2d6" and (args.colocated_port is not None or args.decode_port is not None
+                                 or (args.prefill_ports and len(args.prefill_ports) != 1)):
+        ap.error("The p2d6 layout uses one producer, three consumers and a PD proxy")
+    if args.decode_ports is not None and args.layout != "p2d6":
+        ap.error("--decode-ports requires --layout p2d6")
     if args.colocated_port is None:
-        prefill_ports = args.prefill_ports or [args.prefill_port]
+        p2d6 = args.layout == "p2d6"
+        prefill_port = args.prefill_port if args.prefill_port is not None else (32851 if p2d6 else 32451)
+        prefill_ports = args.prefill_ports or [prefill_port]
         roles = ({"prefill": prefill_ports[0]} if len(prefill_ports) == 1 else
                  {f"prefill{i}": port for i, port in enumerate(prefill_ports)})
-        roles["decode"] = args.decode_port
+        if p2d6:
+            roles.update({f"decode{i}": port for i, port in enumerate(args.decode_ports or [32852, 32853, 32854])})
+        else:
+            roles["decode"] = args.decode_port if args.decode_port is not None else 32452
+        if args.router_port is None:
+            args.router_port = 32855 if p2d6 else 32453
         tokenizer_port = prefill_ports[0]
     else:
         if args.prefill_ports:
@@ -209,6 +238,7 @@ def main():
     ports = [args.colocated_port] if args.colocated_port is not None else [args.router_port, *roles.values()]
     if len(set(ports)) != len(ports) or any(not 1 <= port <= 65535 for port in ports):
         ap.error("Use distinct valid TCP ports for the selected deployment")
+    decoder_roles = {name for name in roles if name.startswith("decode")}
     args.output.parent.mkdir(parents=True,exist_ok=True)
     report = {"status":"running","start_unix_s":time.time(),"ports":dict(router=args.router_port,**roles),"model":args.model,
               "metrics_provenance":METRICS,"thinking_parameter":{"enable_thinking":False},
@@ -235,14 +265,18 @@ def main():
         plan = []
         if not args.long_only:
             report["layouts"].append(dict(phase="smoke", **smoke_layout))
-            for i in range(len(prefill_ports)):
-                name = "smoke-cold" if len(prefill_ports) == 1 else f"smoke-cold-{i}"
+            smoke_cases = max(len(prefill_ports), len(decoder_roles))
+            for i in range(smoke_cases):
+                name = "smoke-cold" if smoke_cases == 1 else f"smoke-cold-{i}"
                 plan.append((name, smoke[0], smoke_answers[0], secrets.token_hex(32), 0))
         if not args.smoke_only:
             prompts, answers, layout = make_pair(tokenizer, args.input_tokens)
             salt = secrets.token_hex(32)
             report["layouts"].append(dict(phase="long", cache_salt=salt, **layout))
             plan.append(("long-cold", prompts[0], answers[0], salt, 0))
+            # A full decoder rotation checks independent KV ingress and returns warm to its original decoder.
+            for i in range(1, len(decoder_roles)):
+                plan.append((f"long-cold-{i}", prompts[0], answers[0], secrets.token_hex(32), 0))
             # Complete one round-robin cycle before checking the same P's prefix reuse.
             for i in range(len(prefill_ports) - 1):
                 plan.append((f"cycle-cold-{i}", smoke[0], smoke_answers[0], secrets.token_hex(32), 0))
@@ -270,14 +304,17 @@ def main():
                         break
                     time.sleep(0.5)
                 row["sources"] = {role:{k:diff[role][v] for k,v in SOURCE.items()} for role in roles}
-                if "decode" in roles:
-                    d = diff["decode"]
+                if decoder_roles:
                     row["producers"] = [
                         k for k,v in diff.items() if k.startswith("prefill") and v["request_success_total"] == 1
                     ]
-                    row["decode_transfer"] = {"handles":d.get("nixl_bytes_transferred_count"),
-                                              "bytes":d.get("nixl_bytes_transferred_sum"),
-                                              "external_fraction":d[SOURCE["external_kv_transfer"]]/length}
+                    decoder = completed_decoder(diff)
+                    if decoder is not None:
+                        d = diff[decoder]
+                        row["decoder"] = decoder
+                        row["decode_transfer"] = {"handles":d.get("nixl_bytes_transferred_count"),
+                                                  "bytes":d.get("nixl_bytes_transferred_sum"),
+                                                  "external_fraction":d[SOURCE["external_kv_transfer"]]/length}
             failed = [k for checks in (row["response_checks"],row["transfer_cache_checks"]) for k,v in checks.items() if not v]
             if failed:
                 raise ValueError(f"{phase}: {', '.join(failed)}")
@@ -286,8 +323,22 @@ def main():
         if args.prefill_ports and not args.long_only:
             seen = {p for row in report["cases"] if row["phase"].startswith("smoke-cold")
                     for p in row["producers"]}
-            if seen != set(roles) - {"decode"}:
+            if seen != set(roles) - decoder_roles:
                 raise ValueError(f"Not all producers handled a cold smoke request: {sorted(seen)}")
+        if args.layout == "p2d6":
+            phases = []
+            if not args.long_only:
+                phases.append("smoke-cold")
+            if not args.smoke_only:
+                phases.append("long-cold")
+            for phase in phases:
+                seen = {row["decoder"] for row in report["cases"] if row["phase"].startswith(phase)}
+                if seen != decoder_roles:
+                    raise ValueError(f"Not all decoders handled a {phase} request: {sorted(seen)}")
+            if not args.smoke_only:
+                cold, warm = (row for row in report["cases"] if row["phase"] in ("long-cold", "long-warm"))
+                if cold["decoder"] != warm["decoder"]:
+                    raise ValueError("The cold and warm recall requests reached different decoders")
         if len(prefill_ports) > 1 and not args.smoke_only:
             cold, warm = (row for row in report["cases"] if row["phase"] in ("long-cold", "long-warm"))
             if cold["producers"] != warm["producers"]:

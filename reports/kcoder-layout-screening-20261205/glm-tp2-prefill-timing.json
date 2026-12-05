@@ -1,0 +1,474 @@
+{
+  "profile": "glm-v034-tp2",
+  "pinned_image_id": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+  "vllm": "0.34.0",
+  "triton": "3.8.0",
+  "device": "AMD Instinct MI300X",
+  "model_shape": [
+    288,
+    1024,
+    4096,
+    8
+  ],
+  "block_shape": [
+    128,
+    128
+  ],
+  "seed": 42,
+  "kernel_scope": "align plus gate/up and down GEMMs, synthetic prequantized inputs; excludes activation, quantization, routing, communications",
+  "confirmation_min_speedup": 1.03,
+  "results": [
+    {
+      "M": 1024,
+      "independent_reference_dots": 34,
+      "configs": [
+        {
+          "id": 0,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 32,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 1.6398687362670898
+        },
+        {
+          "id": 1,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 1.642031987508138
+        },
+        {
+          "id": 2,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 1.4922062555948894
+        },
+        {
+          "id": 3,
+          "config": {
+            "BLOCK_SIZE_M": 128,
+            "BLOCK_SIZE_N": 64,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 8,
+            "num_stages": 2
+          },
+          "screen_ms": 1.781468391418457
+        },
+        {
+          "id": 4,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 1.5110349655151367
+        }
+      ],
+      "winner": 2,
+      "confirmation": [
+        {
+          "default_ms": 1.5386630694071453,
+          "challenger_ms": 1.403112252553304,
+          "speedup": 1.0966072504941593
+        },
+        {
+          "default_ms": 1.5309580167134602,
+          "challenger_ms": 1.386033058166504,
+          "speedup": 1.1045609682201003
+        },
+        {
+          "default_ms": 1.5139190355936687,
+          "challenger_ms": 1.3215096791585286,
+          "speedup": 1.1455981439028557
+        }
+      ],
+      "median_speedup": 1.1045609682201003
+    },
+    {
+      "M": 2048,
+      "independent_reference_dots": 34,
+      "configs": [
+        {
+          "id": 0,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 32,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 1.6311623255411785
+        },
+        {
+          "id": 1,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 1.6422322591145833
+        },
+        {
+          "id": 2,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 1.9172059694925945
+        },
+        {
+          "id": 3,
+          "config": {
+            "BLOCK_SIZE_M": 128,
+            "BLOCK_SIZE_N": 64,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 8,
+            "num_stages": 2
+          },
+          "screen_ms": 1.9753869374593098
+        },
+        {
+          "id": 4,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 1.934151331583659
+        }
+      ],
+      "winner": null,
+      "confirmation": [
+        {
+          "default_ms": 1.7693570454915364,
+          "challenger_ms": 1.7013476689656575,
+          "speedup": 1.0399738264943963
+        },
+        {
+          "default_ms": 1.7064086596171062,
+          "challenger_ms": 1.6845626831054688,
+          "speedup": 1.0129683369640865
+        },
+        {
+          "default_ms": 1.682853062947591,
+          "challenger_ms": 1.67998202641805,
+          "speedup": 1.0017089685987073
+        }
+      ],
+      "median_speedup": 1.0129683369640865
+    },
+    {
+      "M": 4096,
+      "independent_reference_dots": 34,
+      "configs": [
+        {
+          "id": 0,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 32,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 2.717864672342936
+        },
+        {
+          "id": 1,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 2.757925033569336
+        },
+        {
+          "id": 2,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 3.5823262532552085
+        },
+        {
+          "id": 3,
+          "config": {
+            "BLOCK_SIZE_M": 128,
+            "BLOCK_SIZE_N": 64,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 8,
+            "num_stages": 2
+          },
+          "screen_ms": 2.5784683227539062
+        },
+        {
+          "id": 4,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 3.5241451263427734
+        }
+      ],
+      "winner": 3,
+      "confirmation": [
+        {
+          "default_ms": 2.8714561462402344,
+          "challenger_ms": 2.65257994333903,
+          "speedup": 1.0825144604786865
+        },
+        {
+          "default_ms": 2.754706700642904,
+          "challenger_ms": 2.6644509633382163,
+          "speedup": 1.0338740470538097
+        },
+        {
+          "default_ms": 2.7801316579182944,
+          "challenger_ms": 2.6617536544799805,
+          "speedup": 1.0444736887048405
+        }
+      ],
+      "median_speedup": 1.0444736887048405
+    },
+    {
+      "M": 8192,
+      "independent_reference_dots": 34,
+      "configs": [
+        {
+          "id": 0,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 32,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 5.164574940999349
+        },
+        {
+          "id": 1,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 5.130496660868327
+        },
+        {
+          "id": 2,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 5.934520085652669
+        },
+        {
+          "id": 3,
+          "config": {
+            "BLOCK_SIZE_M": 128,
+            "BLOCK_SIZE_N": 64,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 8,
+            "num_stages": 2
+          },
+          "screen_ms": 4.68511962890625
+        },
+        {
+          "id": 4,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 6.6982574462890625
+        }
+      ],
+      "winner": 3,
+      "confirmation": [
+        {
+          "default_ms": 5.186674435933431,
+          "challenger_ms": 4.775562286376953,
+          "speedup": 1.0860866480014804
+        },
+        {
+          "default_ms": 5.12368647257487,
+          "challenger_ms": 4.691795984903972,
+          "speedup": 1.0920522735985372
+        },
+        {
+          "default_ms": 5.1278127034505205,
+          "challenger_ms": 4.8783572514851885,
+          "speedup": 1.0511351340432042
+        }
+      ],
+      "median_speedup": 1.0860866480014804
+    },
+    {
+      "M": 16384,
+      "independent_reference_dots": 34,
+      "configs": [
+        {
+          "id": 0,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 32,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 10.501181284586588
+        },
+        {
+          "id": 1,
+          "config": {
+            "BLOCK_SIZE_M": 64,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 9.870418548583984
+        },
+        {
+          "id": 2,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 4,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 10.966508229573568
+        },
+        {
+          "id": 3,
+          "config": {
+            "BLOCK_SIZE_M": 128,
+            "BLOCK_SIZE_N": 64,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 8,
+            "num_stages": 2
+          },
+          "screen_ms": 9.99667485555013
+        },
+        {
+          "id": 4,
+          "config": {
+            "BLOCK_SIZE_M": 32,
+            "BLOCK_SIZE_N": 128,
+            "BLOCK_SIZE_K": 128,
+            "GROUP_SIZE_M": 8,
+            "SPLIT_K": 1,
+            "num_warps": 4,
+            "num_stages": 2
+          },
+          "screen_ms": 11.914296468098959
+        }
+      ],
+      "winner": 1,
+      "confirmation": [
+        {
+          "default_ms": 10.548759460449219,
+          "challenger_ms": 9.952314376831055,
+          "speedup": 1.0599302896828386
+        },
+        {
+          "default_ms": 10.553526560465494,
+          "challenger_ms": 9.881381352742514,
+          "speedup": 1.0680213811944856
+        },
+        {
+          "default_ms": 10.491793950398764,
+          "challenger_ms": 9.520785013834635,
+          "speedup": 1.1019883271340711
+        }
+      ],
+      "median_speedup": 1.0680213811944856
+    }
+  ],
+  "config_file": "E=288,N=1024,device_name=AMD_Instinct_MI300X,dtype=fp8_w8a8,block_shape=[128,128].json",
+  "complete": true
+}

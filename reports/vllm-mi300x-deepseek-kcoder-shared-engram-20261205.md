@@ -58,6 +58,8 @@ D 全轮的采样运行数峰值分别为 60 和 31。两轮达标请求都复�
 
 ## 原始记录
 
+随报告提供两轮的机器可读汇总和检索验收记录。[64 用户汇总](kcoder-4p4d-20261205/deepseek-c64.json) · [32 用户汇总](kcoder-4p4d-20261205/deepseek-c32.json) · [冷暖检索验收](kcoder-4p4d-20261205/deepseek-recall.json)
+
 本机数据根目录为 `/data/nvme0/weights/scripts/2026/12/04/glm-opencode-mi300x/`。
 
 - KCoder 任务包清单的 SHA-256 分别为 `8c1798d6abc347658e1e81cb64333e6fba397f121d8f5d970fc85cb778ab295d`（64 用户，计划 1,258 轮）和 `20c4c591a3b8e8f9c8f8d248bab66cedd0566d368a878b2e4e270ac1e594a9df`（32 用户，计划 626 轮）。任务包和 `run-kcoder-research.py` 保存在该本机目录下。
