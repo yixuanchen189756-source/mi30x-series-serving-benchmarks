@@ -2,10 +2,16 @@
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 print_only=false
+decode_overflow=false
+kcoder_c64=false
+cpu_kv_offload=false
 mtp=0
 while (( $# )); do
     case $1 in
         --dry-run) print_only=true; shift ;;
+        --decode-overflow) decode_overflow=true; shift ;;
+        --kcoder-c64) kcoder_c64=true; shift ;;
+        --cpu-kv-offload) cpu_kv_offload=true; shift ;;
         --mtp)
             if [[ ! ${2:-} =~ ^[1-9][0-9]*$ ]]; then
                 echo "--mtp requires a positive token count" >&2
@@ -19,8 +25,24 @@ done
 role=${1:-}
 profile=${2:-baseline}
 if (( $# < 1 || $# > 2 )) || [[ ! $role =~ ^(prefill|decode|proxy)$ || ! $profile =~ ^(baseline|chunked|combined)$ ]]; then
-    echo "Usage: $0 [--dry-run] [--mtp TOKENS] {prefill|decode|proxy} [baseline|chunked|combined]" >&2
+    echo "Usage: $0 [--dry-run] [--mtp TOKENS] [--kcoder-c64] [--cpu-kv-offload] [--decode-overflow] {prefill|decode|proxy} [baseline|chunked|combined]" >&2
     exit 2
+fi
+if $decode_overflow && [[ $role != proxy ]]; then
+    echo "--decode-overflow applies to the proxy role." >&2
+    exit 2
+fi
+if $cpu_kv_offload && { ! $kcoder_c64 || [[ $role == proxy ]]; }; then
+    echo "--cpu-kv-offload requires --kcoder-c64 on a prefill or decode role." >&2
+    exit 2
+fi
+if $kcoder_c64; then
+    if [[ $mtp != 0 && $mtp != 5 ]] || { (( $# == 2 )) && [[ $profile != combined ]]; }; then
+        echo "--kcoder-c64 uses MTP5 and the combined prefill profile." >&2
+        exit 2
+    fi
+    mtp=5
+    profile=combined
 fi
 pinned=sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7
 image=${GLM_PD_IMAGE:-$pinned}
@@ -35,20 +57,47 @@ d_port=${GLM_D_PORT:-32252}
 proxy_port=${GLM_PROXY_PORT:-32250}
 name=glm53-flash-vllm-pd-$role-v034-ucx-none
 if [[ $mtp != 0 ]]; then name+=-mtp$mtp; fi
+if $kcoder_c64; then name+=-kcoder-c64; fi
+if $cpu_kv_offload; then name+=-cpu64-lazy; fi
+if $decode_overflow; then name+=-overflow; fi
 docker_args=(run -d --pull never --network host --log-driver local --log-opt max-size=100m --log-opt max-file=3)
 tune_signature=()
 qr_source=
 if [[ $role == proxy ]]; then
     proxy=${PD_PROXY_SCRIPT:-"$here/../../vllm-gfx942/disagg_proxy_multiturn_sse_lf.py"}
     [[ -r $proxy ]] || { echo "Missing SSE proxy: $proxy" >&2; exit 1; }
+    proxy_mounts=(-v "$(realpath -- "$proxy"):/bench/proxy.py:ro")
+    proxy_args=()
+    if $decode_overflow; then
+        proxy_args+=(--decode-overflow)
+        policy_dir=${GLM_PD_OVERFLOW_POLICY_DIR:-}
+        if $kcoder_c64; then policy_dir=${policy_dir:-"$here/kcoder-c64/policy"}; fi
+        if [[ -n $policy_dir ]]; then
+            policy_dir=$(realpath -e -- "$policy_dir")
+            [[ -r $policy_dir/config.json ]] || { echo "Missing overflow policy: $policy_dir/config.json" >&2; exit 1; }
+            proxy_mounts+=(-v "$policy_dir:/bench/overflow-policy:ro")
+            proxy_args+=(--overflow-config-file /bench/overflow-policy/config.json)
+            name+=-live
+        fi
+    fi
     command=(docker "${docker_args[@]}" --name "$name" --entrypoint python3
-        -v "$(realpath -- "$proxy"):/bench/proxy.py:ro" "$image" -u /bench/proxy.py
+        "${proxy_mounts[@]}" "$image" -u /bench/proxy.py
         --host 127.0.0.1 --port "$proxy_port" --prefiller-host 127.0.0.1 --prefiller-port "$p_port"
-        --decoder-host 127.0.0.1 --decoder-port "$d_port")
+        --decoder-host 127.0.0.1 --decoder-port "$d_port" "${proxy_args[@]}")
 else
     weights=$(realpath -m -- "${GLM_MODEL_DIR:-$PWD/GLM-5.3-Flash}")
     aiter_cache=$cache_root/aiter-4ddadc9b1b7b
     collective=(--disable-custom-all-reduce)
+    media=(--language-model-only)
+    max_model_len=67584
+    max_num_seqs=64
+    gpu_memory_utilization=0.90
+    if $kcoder_c64; then
+        media=(--limit-mm-per-prompt '{"video":0}')
+        max_model_len=294912
+        max_num_seqs=96
+        gpu_memory_utilization=0.975
+    fi
     extra_env=(-e VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS=0)
     extra_args=()
     table='E=288,N=512,device_name=AMD_Instinct_MI300X,dtype=fp8_w8a8,block_shape=[128,128].json'
@@ -72,6 +121,11 @@ else
         extra_env+=(-e FLYDSL_FP8_MQA_LOGITS_VARIANT=mfma_r4_w4)
         quick=${GLM_PD_P_QUICKREDUCE_INT4:-0}
         dense=${GLM_PD_P_DENSE:-0}
+        if $kcoder_c64; then
+            quick=1
+            dense=0
+            extra_args+=(--kv-cache-memory-bytes 98784247808)
+        fi
         if [[ ! $quick =~ ^[01]$ || ! $dense =~ ^[01]$ ]]; then
             echo "GLM_PD_P_QUICKREDUCE_INT4 and GLM_PD_P_DENSE accept 0 or 1" >&2
             exit 2
@@ -100,8 +154,14 @@ else
     else
         devices=4,5,6,7; port=$d_port; side=${GLM_D_NIXL_PORT:-32361}
         kv_role=kv_consumer; tokens=8192
-        if [[ -n ${GLM_PD_D_MOE_CONFIG_DIR:-} ]]; then
-            tune_dir=$(realpath -e -- "$GLM_PD_D_MOE_CONFIG_DIR")
+        tune_dir=${GLM_PD_D_MOE_CONFIG_DIR:-}
+        if $kcoder_c64; then
+            tune_dir=${tune_dir:-"$here/../tables/glm-decode-mtp5"}
+            collective=()
+            name+=-d-custom
+        fi
+        if [[ -n $tune_dir ]]; then
+            tune_dir=$(realpath -e -- "$tune_dir")
             [[ -s "$tune_dir/$table" ]] || { echo "Missing GLM TP4 decode tune: $tune_dir/$table" >&2; exit 1; }
             tune_signature+=("$(sha256sum -- "$tune_dir/$table")")
             name+=-dmoe
@@ -110,6 +170,10 @@ else
     fi
     # Keep one ROCr ordinal space across both NIXL ranks. vLLM pins workers via --device-ids.
     kv=$(printf '{"kv_connector":"NixlConnector","kv_role":"%s","kv_buffer_device":"cuda","kv_load_failure_policy":"fail","kv_connector_extra_config":{"backends":["UCX"],"ucx_backend_params":{"ucx_error_handling_mode":"none"}}}' "$kv_role")
+    if $cpu_kv_offload; then
+        cpu='{"kv_connector":"SimpleCPUOffloadConnector","kv_role":"kv_both","kv_connector_extra_config":{"cpu_bytes_to_use":68719476736,"kv_offload_backend":"cpu","lazy_offload":true}}'
+        kv=$(printf '{"kv_connector":"MultiConnector","kv_role":"%s","kv_buffer_device":"cuda","kv_load_failure_policy":"fail","kv_connector_extra_config":{"connectors":[%s,%s]}}' "$kv_role" "$kv" "$cpu")
+    fi
     role_cache=$cache_root/$name
     command=(docker "${docker_args[@]}" --name "$name" --entrypoint vllm
         --ipc host --pid host --device /dev/kfd --device /dev/dri --group-add video
@@ -129,9 +193,9 @@ else
         -e VLLM_NIXL_SIDE_CHANNEL_HOST=127.0.0.1 -e "VLLM_NIXL_SIDE_CHANNEL_PORT=$side"
         "${extra_env[@]}" "$image" serve /model --served-model-name "$model" --host 127.0.0.1 --port "$port"
         --device-ids "$devices" --tensor-parallel-size 4 --distributed-executor-backend mp
-        --language-model-only "${collective[@]}" --no-async-scheduling --enable-prefix-caching
-        --max-model-len 67584 --max-num-seqs 64 --max-num-batched-tokens "$tokens" "${extra_args[@]}"
-        --gpu-memory-utilization 0.90 --compilation-config '{"custom_ops":["+silu_and_mul","+silu_and_mul_with_clamp"]}'
+        "${media[@]}" "${collective[@]}" --no-async-scheduling --enable-prefix-caching
+        --max-model-len "$max_model_len" --max-num-seqs "$max_num_seqs" --max-num-batched-tokens "$tokens" "${extra_args[@]}"
+        --gpu-memory-utilization "$gpu_memory_utilization" --compilation-config '{"custom_ops":["+silu_and_mul","+silu_and_mul_with_clamp"]}'
         --tool-call-parser glm47 --reasoning-parser glm47 --enable-auto-tool-choice --enable-prompt-tokens-details
         --kv-transfer-config "$kv")
 fi

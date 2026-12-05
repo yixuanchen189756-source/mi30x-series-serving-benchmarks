@@ -1,0 +1,34 @@
+{
+  "model": "GLM-5.3-Flash",
+  "users": 64,
+  "concurrency": 64,
+  "planned_rounds": 874,
+  "manifest_sha256": "08c28e46e8012f1c94ebe0b463124e7a05c73f380b1b3e82594faafdd65ef317",
+  "context_limit": 294912,
+  "local_output_limit": 8192,
+  "wire_output_limit": 40960,
+  "request_timeout_s": 900,
+  "vision": true,
+  "meter_port": 31990,
+  "report_checkpoints_ki": [64, 120, 124],
+  "arms": {
+    "pure": {
+      "build": "2.0.63-b867e8520",
+      "binary_sha256": "67b4cec194bcb852ea98e3eb4dd12517cf55dd863b6a47b15a01634ec960bc5e",
+      "pd_route_affinity": false,
+      "cpu_kv_offload": false
+    },
+    "overflow": {
+      "build": "2.0.63-c6c879e77",
+      "binary_sha256": "6f4b8553e586ed00d18680b420d606972127a82934cde3fd085f803b4c006260",
+      "pd_route_affinity": true,
+      "cpu_kv_offload": false
+    },
+    "overflow-cpu": {
+      "build": "2.0.63-c6c879e77",
+      "binary_sha256": "6f4b8553e586ed00d18680b420d606972127a82934cde3fd085f803b4c006260",
+      "pd_route_affinity": true,
+      "cpu_kv_offload": true
+    }
+  }
+}
