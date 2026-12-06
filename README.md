@@ -15,6 +15,8 @@
 
 整轮输出相比 MI300X 原 4P4D 提高 **6.08%** 和 **27.41%**，达到 MI308X 四路 TP2 的 **87.98%** 和 **94.74%**。MI300X 本轮用 Triton FP8 MoE 和 KCoder 2.0.63 CLI，MI308X 对照用 AITER FP8 MoE、GPU Engram、INT4 QuickReduce 和 KCoder app-server。[完整数据与验收](reports/kcoder-qwen-mi300x-four-tp2-20261206/README.md) · [启动与验证](scripts/flash-pd/qwen/four-tp2/README.md)
 
+在同一对 MI300X GPU 上，启用 INT4 QuickReduce 后，50K/512 固定负载复测从 **84.39 提高至 89.62 输出 tok/s（+6.20%）**，P95 首 token 从 **88.85 降至 83.80 秒**。四路启动器提供对应的 `triton-int4` 配置，80 用户长程基线沿用原 Triton 配置。[INT4 参数和验收](scripts/flash-pd/qwen/four-tp2/README.md#int4-quickreduce)
+
 ## 完整版 GLM-5.3 的 MI300X TP8 实测
 
 **8×MI300X、vLLM 0.34.0、单实例 TP8 共置。** 在 128 条、8,192 输入／1,024 输出、并发 128 的负载下，预填充分片索引器加 Native HIP INT4 大消息归约达到 **1,095.52 输出 tok/s**，比同版本 16K 批预算对照提高 **14.53%**。128 路稳定解码窗口达到 **2,383.19 输出 tok/s**，每路平均 **18.62 tok/s**。

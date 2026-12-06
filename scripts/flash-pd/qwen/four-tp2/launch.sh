@@ -10,6 +10,24 @@ cache_root=$(realpath -m -- "${QWEN_TP2_CACHE_ROOT:-${XDG_CACHE_HOME:-$HOME/.cac
 state_root=$(realpath -m -- "${QWEN_TP2_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/qwen38-mi300x-tp2}")
 amd=/usr/local/lib/python3.12/dist-packages/vllm/models/qwen4_exp/amd
 prefix=qwen38-mi300x-tp2-shared-ple
+profile=${QWEN_TP2_PROFILE:-triton}
+quick_reduce=()
+verify_flags=()
+case "$profile" in
+    triton) ;;
+    triton-int4)
+        prefix+=-int4
+        quick_reduce=(
+            -e VLLM_ROCM_QUICK_REDUCE_QUANTIZATION=INT4
+            -e VLLM_ROCM_QUICK_REDUCE_CAST_BF16_TO_FP16=0
+            -e VLLM_ROCM_QUICK_REDUCE_MIN_SIZE_BYTES_MB=16
+            -e VLLM_ROCM_QUICK_REDUCE_MAX_SIZE_BYTES_MB=256
+            -e VLLM_ROCM_QUICK_REDUCE_QUANTIZATION_MIN_SIZE_KB=16384
+        )
+        verify_flags=(--require-int4)
+        ;;
+    *) printf 'QWEN_TP2_PROFILE must be triton or triton-int4.\n' >&2; exit 2 ;;
+esac
 ports=(33351 33352 33353 33354)
 physical=(0,1 2,3 4,5 6,7)
 material=$(sha256sum -- "$existing/install_shared_ple.py" "$existing/shared_ple.py" "$existing/ple_shared_cache.py")
@@ -24,7 +42,7 @@ case "${1:-}" in
 esac
 
 if [[ $1 == --verify ]]; then
-    exec python3 -B "$here/verify-shared-ple.py" "$shared_dir" "$prefix" "${ports[@]}"
+    exec python3 -B "$here/verify-shared-ple.py" "$shared_dir" "$prefix" "${ports[@]}" "${verify_flags[@]}"
 fi
 
 weights=$(realpath -m -- "${QWEN_MODEL_DIR:-$PWD/$model}")
@@ -117,6 +135,7 @@ build_command() {
         -e HSA_ENABLE_IPC_MODE_LEGACY=0 -e HSA_NO_SCRATCH_RECLAIM=1
         -e NCCL_CUMEM_ENABLE=0 -e NCCL_IB_DISABLE=1 -e NCCL_SOCKET_IFNAME=lo
         -e OMP_NUM_THREADS=4 -e MAX_JOBS=8 -e PYTORCH_ROCM_ARCH=gfx942 -e AITER_ROCM_ARCH=gfx942
+        "${quick_reduce[@]}"
         --entrypoint vllm "$image" serve /model --served-model-name "$model"
         --host 127.0.0.1 --port "${ports[i]}" --device-ids "${hip[i]}"
         --tensor-parallel-size 2 --distributed-executor-backend mp

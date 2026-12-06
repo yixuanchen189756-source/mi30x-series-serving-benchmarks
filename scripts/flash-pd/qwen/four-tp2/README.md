@@ -25,6 +25,24 @@ bash "$serving/gateway.sh" start
 
 可用 `QWEN_PLE_SHARED_DIR` 指定共享目录，用 `QWEN_TP2_CACHE_ROOT` 指定镜像补丁和副本缓存，用 `QWEN_TP2_STATE_DIR` 指定启动锁和 NGINX 运行目录，用 `QWEN_NGINX_BIN` 指定 NGINX 可执行文件。默认缓存和运行目录分别遵循 `XDG_CACHE_HOME` 和 `XDG_STATE_HOME`。
 
+## INT4 QuickReduce
+
+同一对 MI300X GPU 上使用 16 条固定请求、并发 16、每条 50,000 输入 token 和 512 输出 token，保留 Triton FP8 MoE、MTP3 和共享 PLE。两组各完成 16/16 条，均通过 8K 和 50K 冷暖检索。
+
+| 配置 | 整批输出 tok/s | 首 token P50 / P95 | 输出间隔 P50 |
+|---|---:|---:|---:|
+| Triton | 84.39 | 51.42 / 88.85 秒 | 79.58 ms |
+| Triton + INT4 QuickReduce | **89.62** | **47.79 / 83.80 秒** | **76.30 ms** |
+
+`triton-int4` 使用 16 MiB 量化起始阈值和 256 MiB 载荷上限，BF16 载荷走 FlyDSL。两种配置各有独立容器名与缓存目录，使用同一组端口和共享 PLE 文件。在空闲八卡上设置下列配置，再按上面的步骤启动与验收。`--verify` 会核对启动日志中的 INT4 派发。
+
+```bash
+export QWEN_TP2_PROFILE=triton-int4
+bash "$serving/launch.sh" --plan
+```
+
+80 用户长程结果和四路容量数据对应默认的 `triton` 配置。上表记录单 TP2 的定长请求对照。
+
 ## 验收
 
 `--verify` 等待四个 API 就绪，核对调度间隔以及四个容器和八个 TP rank 所见的设备号与 inode，再检查每个副本拥有两段完整的行区间。以下脚本验证 64 个会话在三轮中的路由一致性，随后验证四个副本各自的 50K 冷暖检索以及经过网关的同会话检索。

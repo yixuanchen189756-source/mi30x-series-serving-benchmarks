@@ -1,11 +1,11 @@
 """Check that four ready TP2 replicas map one physical FP8 PLE backing file."""
 
+import argparse
 import json
 import os
 import re
 from pathlib import Path
 import subprocess
-import sys
 import time
 from urllib.request import ProxyHandler, build_opener
 
@@ -60,26 +60,32 @@ def verify_ready(pending):
 
 
 def main():
-    cache, prefix, *ports = sys.argv[1:]
-    if len(ports) != 4:
-        raise SystemExit("Expected cache directory, container prefix and four local ports.")
-    cache = Path(cache)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cache", type=Path)
+    parser.add_argument("prefix")
+    parser.add_argument("ports", type=int, nargs=4)
+    parser.add_argument("--require-int4", action="store_true")
+    args = parser.parse_args()
+    cache = args.cache
     manifest = json.loads((cache / "manifest.json").read_text())
     info = (cache / "table.fp8").stat()
     identity = info.st_dev, info.st_ino
     rows, columns = manifest["rows"], manifest["columns"]
     if manifest["table"] != dict(device=info.st_dev, inode=info.st_ino, size_bytes=info.st_size):
         raise RuntimeError("The host table differs from its manifest.")
-    replicas = {f"{prefix}-{i}": int(port) for i, port in enumerate(ports)}
+    replicas = {f"{args.prefix}-{i}": port for i, port in enumerate(args.ports)}
     verify_ready(replicas.copy())
     receipts = []
     for name, port in replicas.items():
         actual = docker("exec", name, "stat", "-Lc", "%d:%i", "/bench/shared-ple/table.fp8").strip()
         if actual != f"{info.st_dev}:{info.st_ino}":
             raise RuntimeError(f"{name} mounted a different device/inode: {actual}")
-        log = docker("logs", name)
+        started = docker("inspect", "-f", "{{.State.StartedAt}}", name).strip()
+        log = docker("logs", "--since", started, name)
         if "Prefill cadence: applying prefill_schedule_interval=16 locally" not in log:
             raise RuntimeError(f"{name} did not report local prefill cadence 16.")
+        if args.require_int4 and "Using AITER FlyDSL INT4 QuickReduce for BF16 payloads" not in log:
+            raise RuntimeError(f"{name} did not select FlyDSL INT4 QuickReduce.")
         receipts.append(
             {"container": name, "port": port, "ranks": mappings(log, identity, rows, columns)}
         )
@@ -89,6 +95,8 @@ def main():
                   "sha256": manifest["table_sha256"]},
         "replicas": receipts,
     }
+    if args.require_int4:
+        receipt["quick_reduce"] = "flydsl-int4"
     print(json.dumps(receipt, indent=2))
 
 
