@@ -1,0 +1,2061 @@
+{
+  "status": "target_reached",
+  "model": "Qwen3.8-Flash-Next-FP8",
+  "layout": "four independent TP2 replicas, sticky session",
+  "configured_users": 64,
+  "known_replica_assignment": {
+    "session-01": 33352,
+    "session-02": 33351,
+    "session-03": 33354,
+    "session-04": 33353,
+    "session-05": 33351,
+    "session-06": 33352,
+    "session-07": 33351,
+    "session-08": 33354,
+    "session-09": 33351,
+    "session-10": 33353,
+    "session-11": 33352,
+    "session-12": 33353,
+    "session-13": 33351,
+    "session-14": 33354,
+    "session-15": 33353,
+    "session-16": 33352,
+    "session-17": 33354,
+    "session-18": 33352,
+    "session-19": 33354,
+    "session-20": 33351,
+    "session-21": 33352,
+    "session-22": 33354,
+    "session-23": 33354,
+    "session-24": 33351,
+    "session-25": 33352,
+    "session-26": 33354,
+    "session-27": 33353,
+    "session-28": 33353,
+    "session-29": 33351,
+    "session-30": 33353,
+    "session-31": 33354,
+    "session-32": 33352,
+    "session-33": 33354,
+    "session-34": 33352,
+    "session-35": 33351,
+    "session-36": 33351,
+    "session-37": 33353,
+    "session-38": 33352,
+    "session-39": 33354,
+    "session-40": 33353,
+    "session-41": 33354,
+    "session-42": 33354,
+    "session-43": 33354,
+    "session-44": 33354,
+    "session-45": 33351,
+    "session-46": 33353,
+    "session-47": 33354,
+    "session-48": 33351,
+    "session-49": 33352,
+    "session-50": 33352,
+    "session-51": 33354,
+    "session-52": 33352,
+    "session-53": 33354,
+    "session-54": 33352,
+    "session-55": 33352,
+    "session-56": 33351,
+    "session-57": 33354,
+    "session-58": 33352,
+    "session-59": 33354,
+    "session-60": 33353,
+    "session-61": 33351,
+    "session-62": 33354,
+    "session-63": 33351,
+    "session-64": 33352
+  },
+  "measurement_start_unix_s": 1796540388.5442348,
+  "cutoff_unix_s": 1796540716.0467963,
+  "elapsed_s": 327.50256156921387,
+  "successful_requests": 1727,
+  "completion_tokens": 650557,
+  "complete_request_output_tok_s": 1986.4180508478628,
+  "complete_requests_by_replica": {
+    "33354": 493,
+    "33351": 441,
+    "33353": 336,
+    "33352": 457
+  },
+  "last_60s_user_experience": {
+    "terminal_receipts_in_window": 260,
+    "distinct_users": 44,
+    "mi308x_latest_per_user": {
+      "prompt_tokens": {
+        "p50": 73662.5,
+        "users": 44
+      },
+      "ttft_s": {
+        "p50": 1.683872601501207,
+        "users": 44
+      },
+      "decode_tok_s": {
+        "p50": 65.95515678454153,
+        "users": 44
+      },
+      "rows": [
+        {
+          "user": "session-03",
+          "request_id": "2a8061fb48a0415f9cbbc47854716c3d",
+          "replica": 33354,
+          "end_unix_s": 1796540715.2285206,
+          "prompt_tokens": 104222,
+          "completion_tokens": 198,
+          "ttft_s": 2.9760143120001885,
+          "decode_tok_s": 61.752699936828954
+        },
+        {
+          "user": "session-04",
+          "request_id": "1d09f3cd30194b50bf41f230cfc12e1d",
+          "replica": 33353,
+          "end_unix_s": 1796540711.3923821,
+          "prompt_tokens": 89590,
+          "completion_tokens": 336,
+          "ttft_s": 1.3388934940012405,
+          "decode_tok_s": 68.04288090631725
+        },
+        {
+          "user": "session-05",
+          "request_id": "5c539ad1bd494727b527200fae3fb0c3",
+          "replica": 33351,
+          "end_unix_s": 1796540708.5209281,
+          "prompt_tokens": 71400,
+          "completion_tokens": 176,
+          "ttft_s": 1.063039184002264,
+          "decode_tok_s": 102.56789984581694
+        },
+        {
+          "user": "session-06",
+          "request_id": "b8ce66c71d594e87a1a31980610ce593",
+          "replica": 33352,
+          "end_unix_s": 1796540707.5451937,
+          "prompt_tokens": 82066,
+          "completion_tokens": 256,
+          "ttft_s": 2.4815557900001295,
+          "decode_tok_s": 62.839966653125295
+        },
+        {
+          "user": "session-07",
+          "request_id": "08b43e921f5342c7aa9acb393b5c5bff",
+          "replica": 33351,
+          "end_unix_s": 1796540672.782982,
+          "prompt_tokens": 75443,
+          "completion_tokens": 127,
+          "ttft_s": 5.116684839005757,
+          "decode_tok_s": 81.30612303588664
+        },
+        {
+          "user": "session-08",
+          "request_id": "0699a0a6143f4a139f363ae71a4c8333",
+          "replica": 33354,
+          "end_unix_s": 1796540711.6153443,
+          "prompt_tokens": 93487,
+          "completion_tokens": 1648,
+          "ttft_s": 2.612391436996404,
+          "decode_tok_s": 61.73826992230481
+        },
+        {
+          "user": "session-09",
+          "request_id": "8d9eac36e85e4578920a15a16a3011aa",
+          "replica": 33351,
+          "end_unix_s": 1796540708.487448,
+          "prompt_tokens": 79250,
+          "completion_tokens": 216,
+          "ttft_s": 1.7399381249997532,
+          "decode_tok_s": 86.26526569204924
+        },
+        {
+          "user": "session-10",
+          "request_id": "f6bc69c07ab943819cc2b7538effac28",
+          "replica": 33353,
+          "end_unix_s": 1796540712.2795513,
+          "prompt_tokens": 79905,
+          "completion_tokens": 292,
+          "ttft_s": 2.115111330000218,
+          "decode_tok_s": 80.75726322166986
+        },
+        {
+          "user": "session-12",
+          "request_id": "db5679c80d464e45b96a48bbaf658ffe",
+          "replica": 33353,
+          "end_unix_s": 1796540712.0873487,
+          "prompt_tokens": 80191,
+          "completion_tokens": 10467,
+          "ttft_s": 1.7298423449974507,
+          "decode_tok_s": 67.781721710269
+        },
+        {
+          "user": "session-14",
+          "request_id": "dd5de29566b4469f9d39ed662382150d",
+          "replica": 33354,
+          "end_unix_s": 1796540714.1119895,
+          "prompt_tokens": 48090,
+          "completion_tokens": 803,
+          "ttft_s": 2.4442258670023875,
+          "decode_tok_s": 45.706212163767724
+        },
+        {
+          "user": "session-15",
+          "request_id": "ce6896fdad6c4fae86b0e0a9496f4931",
+          "replica": 33353,
+          "end_unix_s": 1796540704.9671926,
+          "prompt_tokens": 90254,
+          "completion_tokens": 288,
+          "ttft_s": 1.2767283959983615,
+          "decode_tok_s": 68.2100585287844
+        },
+        {
+          "user": "session-18",
+          "request_id": "5d48481ad20044509b311ef4bd89e079",
+          "replica": 33352,
+          "end_unix_s": 1796540712.691802,
+          "prompt_tokens": 85721,
+          "completion_tokens": 639,
+          "ttft_s": 1.6379028580049635,
+          "decode_tok_s": 69.14971369804924
+        },
+        {
+          "user": "session-19",
+          "request_id": "b8beb0c1bcbc480c865b312094e2064a",
+          "replica": 33354,
+          "end_unix_s": 1796540659.1012664,
+          "prompt_tokens": 85724,
+          "completion_tokens": 138,
+          "ttft_s": 0.5286432709981455,
+          "decode_tok_s": 43.219052796713676
+        },
+        {
+          "user": "session-20",
+          "request_id": "e2f970719725404cb556b08958f08a53",
+          "replica": 33351,
+          "end_unix_s": 1796540684.1310463,
+          "prompt_tokens": 91316,
+          "completion_tokens": 198,
+          "ttft_s": 3.619057417003205,
+          "decode_tok_s": 86.06711255589403
+        },
+        {
+          "user": "session-23",
+          "request_id": "072174474d7c4a14b16224bcd3c58c1a",
+          "replica": 33354,
+          "end_unix_s": 1796540715.0153198,
+          "prompt_tokens": 51708,
+          "completion_tokens": 118,
+          "ttft_s": 3.522850022003695,
+          "decode_tok_s": 62.226760201954676
+        },
+        {
+          "user": "session-24",
+          "request_id": "a478752eca274d63968feea3f0d1e639",
+          "replica": 33351,
+          "end_unix_s": 1796540703.7376714,
+          "prompt_tokens": 66449,
+          "completion_tokens": 244,
+          "ttft_s": 0.6735038469996653,
+          "decode_tok_s": 60.67043269928741
+        },
+        {
+          "user": "session-25",
+          "request_id": "6127922dffdb478f8a05bcdfa6ecf100",
+          "replica": 33352,
+          "end_unix_s": 1796540710.3747797,
+          "prompt_tokens": 61942,
+          "completion_tokens": 106,
+          "ttft_s": 1.327380902999721,
+          "decode_tok_s": 80.27932900465099
+        },
+        {
+          "user": "session-26",
+          "request_id": "d2b01baaa1054912ae48f21b41766620",
+          "replica": 33354,
+          "end_unix_s": 1796540671.5917954,
+          "prompt_tokens": 58466,
+          "completion_tokens": 4468,
+          "ttft_s": 0.9033547279977938,
+          "decode_tok_s": 41.226162838699906
+        },
+        {
+          "user": "session-27",
+          "request_id": "f3d34a79f9f44aa7bda1776bb431313b",
+          "replica": 33353,
+          "end_unix_s": 1796540712.3036687,
+          "prompt_tokens": 96218,
+          "completion_tokens": 196,
+          "ttft_s": 2.560827330999018,
+          "decode_tok_s": 96.65886005278588
+        },
+        {
+          "user": "session-28",
+          "request_id": "5bc3203116704eb89471f2c47becb17f",
+          "replica": 33353,
+          "end_unix_s": 1796540664.9534512,
+          "prompt_tokens": 65466,
+          "completion_tokens": 114,
+          "ttft_s": 0.8295331580011407,
+          "decode_tok_s": 96.79487067926236
+        },
+        {
+          "user": "session-29",
+          "request_id": "79b704caa49f4784aded5e8c7d355c39",
+          "replica": 33351,
+          "end_unix_s": 1796540711.870301,
+          "prompt_tokens": 74649,
+          "completion_tokens": 145,
+          "ttft_s": 0.9715295200003311,
+          "decode_tok_s": 77.36856029924354
+        },
+        {
+          "user": "session-30",
+          "request_id": "3af0524459d84622ada3c39531e4c4a6",
+          "replica": 33353,
+          "end_unix_s": 1796540704.9322224,
+          "prompt_tokens": 79612,
+          "completion_tokens": 427,
+          "ttft_s": 0.6127512070015655,
+          "decode_tok_s": 76.66700014417268
+        },
+        {
+          "user": "session-32",
+          "request_id": "f8d11dee736a4411af844418e56bb0a1",
+          "replica": 33352,
+          "end_unix_s": 1796540715.3941855,
+          "prompt_tokens": 57777,
+          "completion_tokens": 187,
+          "ttft_s": 1.8205483720012126,
+          "decode_tok_s": 58.0422781452089
+        },
+        {
+          "user": "session-33",
+          "request_id": "dcced3b84b3b4e9aa836ac168d87a3d4",
+          "replica": 33354,
+          "end_unix_s": 1796540713.1853971,
+          "prompt_tokens": 65480,
+          "completion_tokens": 239,
+          "ttft_s": 1.4315725990018109,
+          "decode_tok_s": 53.43771742699773
+        },
+        {
+          "user": "session-34",
+          "request_id": "2b1db68a77f14a498301fc0e2eb2321e",
+          "replica": 33352,
+          "end_unix_s": 1796540716.0467963,
+          "prompt_tokens": 131164,
+          "completion_tokens": 181,
+          "ttft_s": 1.484771292001824,
+          "decode_tok_s": 59.67102296928493
+        },
+        {
+          "user": "session-35",
+          "request_id": "e27d2c8ba5834c0d93a6477836b8b8ae",
+          "replica": 33351,
+          "end_unix_s": 1796540714.552569,
+          "prompt_tokens": 69779,
+          "completion_tokens": 242,
+          "ttft_s": 1.4711837470022147,
+          "decode_tok_s": 83.07551616749747
+        },
+        {
+          "user": "session-37",
+          "request_id": "d534f74340a74dbd95c78a0b8eea2983",
+          "replica": 33353,
+          "end_unix_s": 1796540715.13641,
+          "prompt_tokens": 85444,
+          "completion_tokens": 352,
+          "ttft_s": 2.818969203995948,
+          "decode_tok_s": 63.72580323693967
+        },
+        {
+          "user": "session-40",
+          "request_id": "a49eacd48b004f3a83d64b03c71e48ef",
+          "replica": 33353,
+          "end_unix_s": 1796540703.174027,
+          "prompt_tokens": 96165,
+          "completion_tokens": 793,
+          "ttft_s": 1.3697127720006392,
+          "decode_tok_s": 85.71217892009405
+        },
+        {
+          "user": "session-41",
+          "request_id": "f816c16a3a484937859440cda67dc6dd",
+          "replica": 33354,
+          "end_unix_s": 1796540709.005261,
+          "prompt_tokens": 58295,
+          "completion_tokens": 304,
+          "ttft_s": 1.5900552029997925,
+          "decode_tok_s": 65.42780228620309
+        },
+        {
+          "user": "session-42",
+          "request_id": "5f6e98c23849480f8e4ecaf883881d24",
+          "replica": 33354,
+          "end_unix_s": 1796540691.8057752,
+          "prompt_tokens": 54493,
+          "completion_tokens": 183,
+          "ttft_s": 3.1771730850014137,
+          "decode_tok_s": 55.19181810704419
+        },
+        {
+          "user": "session-45",
+          "request_id": "fffb710181954c6690c19c887ed5852c",
+          "replica": 33351,
+          "end_unix_s": 1796540708.3072808,
+          "prompt_tokens": 88457,
+          "completion_tokens": 455,
+          "ttft_s": 2.1149754360012594,
+          "decode_tok_s": 66.44579754749147
+        },
+        {
+          "user": "session-46",
+          "request_id": "03ec9aa32504471881d9ce6123641ecc",
+          "replica": 33353,
+          "end_unix_s": 1796540693.5612745,
+          "prompt_tokens": 81292,
+          "completion_tokens": 295,
+          "ttft_s": 1.316396121001162,
+          "decode_tok_s": 81.10682930088237
+        },
+        {
+          "user": "session-48",
+          "request_id": "bbec8db0396b45959fa75f3193f8e43f",
+          "replica": 33351,
+          "end_unix_s": 1796540714.3430495,
+          "prompt_tokens": 55323,
+          "completion_tokens": 175,
+          "ttft_s": 2.171770644999924,
+          "decode_tok_s": 94.82132287922637
+        },
+        {
+          "user": "session-49",
+          "request_id": "97b974c9d4264b9c91e7e83a7d8a56bc",
+          "replica": 33352,
+          "end_unix_s": 1796540686.4868143,
+          "prompt_tokens": 71739,
+          "completion_tokens": 199,
+          "ttft_s": 1.9099990089962375,
+          "decode_tok_s": 58.13110696559977
+        },
+        {
+          "user": "session-52",
+          "request_id": "70a627f143724dab88d3a8913ad28912",
+          "replica": 33352,
+          "end_unix_s": 1796540660.4975202,
+          "prompt_tokens": 68886,
+          "completion_tokens": 132,
+          "ttft_s": 1.8707947449947824,
+          "decode_tok_s": 50.313837825262375
+        },
+        {
+          "user": "session-53",
+          "request_id": "4a4892bc6342489ea777badf2496de26",
+          "replica": 33354,
+          "end_unix_s": 1796540715.8948631,
+          "prompt_tokens": 77650,
+          "completion_tokens": 227,
+          "ttft_s": 0.9386180809960933,
+          "decode_tok_s": 58.56873404605475
+        },
+        {
+          "user": "session-54",
+          "request_id": "72a4782562264a9fa10b9ffb3940a27e",
+          "replica": 33352,
+          "end_unix_s": 1796540695.7203956,
+          "prompt_tokens": 49616,
+          "completion_tokens": 3991,
+          "ttft_s": 1.5404094769983203,
+          "decode_tok_s": 62.03507076150702
+        },
+        {
+          "user": "session-56",
+          "request_id": "1a23156660fc42e2839172f5efa1d886",
+          "replica": 33351,
+          "end_unix_s": 1796540714.3084204,
+          "prompt_tokens": 76760,
+          "completion_tokens": 161,
+          "ttft_s": 1.366599781998957,
+          "decode_tok_s": 88.82700148848433
+        },
+        {
+          "user": "session-57",
+          "request_id": "f70edcfe89f7459b8a57f0bd43ccacaa",
+          "replica": 33354,
+          "end_unix_s": 1796540715.518472,
+          "prompt_tokens": 51573,
+          "completion_tokens": 100,
+          "ttft_s": 2.7156858559974353,
+          "decode_tok_s": 72.09978573625881
+        },
+        {
+          "user": "session-58",
+          "request_id": "d6ade351005245c28ce9f42b8919c1e2",
+          "replica": 33352,
+          "end_unix_s": 1796540688.5969467,
+          "prompt_tokens": 48563,
+          "completion_tokens": 125,
+          "ttft_s": 2.1532120060001034,
+          "decode_tok_s": 69.9447668512669
+        },
+        {
+          "user": "session-59",
+          "request_id": "3b5a8651182b4ecb8929bab4f8b1ecea",
+          "replica": 33354,
+          "end_unix_s": 1796540707.161746,
+          "prompt_tokens": 62017,
+          "completion_tokens": 450,
+          "ttft_s": 1.5688348330004374,
+          "decode_tok_s": 57.7096018322909
+        },
+        {
+          "user": "session-62",
+          "request_id": "052be3fc01fc485ebc1b26ce30081498",
+          "replica": 33354,
+          "end_unix_s": 1796540661.561923,
+          "prompt_tokens": 46477,
+          "completion_tokens": 108,
+          "ttft_s": 2.8502437149945763,
+          "decode_tok_s": 65.46451602159159
+        },
+        {
+          "user": "session-63",
+          "request_id": "cb22db771c7841d795ff0959667f21ee",
+          "replica": 33351,
+          "end_unix_s": 1796540703.4911108,
+          "prompt_tokens": 68183,
+          "completion_tokens": 214,
+          "ttft_s": 1.0660315819986863,
+          "decode_tok_s": 56.646670815654275
+        },
+        {
+          "user": "session-64",
+          "request_id": "1bba101b0fcf4dbb9108db86e47c0565",
+          "replica": 33352,
+          "end_unix_s": 1796540669.119114,
+          "prompt_tokens": 72676,
+          "completion_tokens": 109,
+          "ttft_s": 2.2511103659999208,
+          "decode_tok_s": 36.34246857659421
+        }
+      ]
+    },
+    "strict_sustained_latest_per_user": {
+      "successful_requests": 44,
+      "successful_users": 44,
+      "decode_exclusions": {},
+      "metrics": {
+        "ttft_s": {
+          "requests": 44,
+          "users": 44,
+          "p50_user_balanced": 1.683872601501207,
+          "per_user": {
+            "session-03": {
+              "samples": 1,
+              "p50": 2.9760143120001885
+            },
+            "session-04": {
+              "samples": 1,
+              "p50": 1.3388934940012405
+            },
+            "session-05": {
+              "samples": 1,
+              "p50": 1.063039184002264
+            },
+            "session-06": {
+              "samples": 1,
+              "p50": 2.4815557900001295
+            },
+            "session-07": {
+              "samples": 1,
+              "p50": 5.116684839005757
+            },
+            "session-08": {
+              "samples": 1,
+              "p50": 2.612391436996404
+            },
+            "session-09": {
+              "samples": 1,
+              "p50": 1.7399381249997532
+            },
+            "session-10": {
+              "samples": 1,
+              "p50": 2.115111330000218
+            },
+            "session-12": {
+              "samples": 1,
+              "p50": 1.7298423449974507
+            },
+            "session-14": {
+              "samples": 1,
+              "p50": 2.4442258670023875
+            },
+            "session-15": {
+              "samples": 1,
+              "p50": 1.2767283959983615
+            },
+            "session-18": {
+              "samples": 1,
+              "p50": 1.6379028580049635
+            },
+            "session-19": {
+              "samples": 1,
+              "p50": 0.5286432709981455
+            },
+            "session-20": {
+              "samples": 1,
+              "p50": 3.619057417003205
+            },
+            "session-23": {
+              "samples": 1,
+              "p50": 3.522850022003695
+            },
+            "session-24": {
+              "samples": 1,
+              "p50": 0.6735038469996653
+            },
+            "session-25": {
+              "samples": 1,
+              "p50": 1.327380902999721
+            },
+            "session-26": {
+              "samples": 1,
+              "p50": 0.9033547279977938
+            },
+            "session-27": {
+              "samples": 1,
+              "p50": 2.560827330999018
+            },
+            "session-28": {
+              "samples": 1,
+              "p50": 0.8295331580011407
+            },
+            "session-29": {
+              "samples": 1,
+              "p50": 0.9715295200003311
+            },
+            "session-30": {
+              "samples": 1,
+              "p50": 0.6127512070015655
+            },
+            "session-32": {
+              "samples": 1,
+              "p50": 1.8205483720012126
+            },
+            "session-33": {
+              "samples": 1,
+              "p50": 1.4315725990018109
+            },
+            "session-34": {
+              "samples": 1,
+              "p50": 1.484771292001824
+            },
+            "session-35": {
+              "samples": 1,
+              "p50": 1.4711837470022147
+            },
+            "session-37": {
+              "samples": 1,
+              "p50": 2.818969203995948
+            },
+            "session-40": {
+              "samples": 1,
+              "p50": 1.3697127720006392
+            },
+            "session-41": {
+              "samples": 1,
+              "p50": 1.5900552029997925
+            },
+            "session-42": {
+              "samples": 1,
+              "p50": 3.1771730850014137
+            },
+            "session-45": {
+              "samples": 1,
+              "p50": 2.1149754360012594
+            },
+            "session-46": {
+              "samples": 1,
+              "p50": 1.316396121001162
+            },
+            "session-48": {
+              "samples": 1,
+              "p50": 2.171770644999924
+            },
+            "session-49": {
+              "samples": 1,
+              "p50": 1.9099990089962375
+            },
+            "session-52": {
+              "samples": 1,
+              "p50": 1.8707947449947824
+            },
+            "session-53": {
+              "samples": 1,
+              "p50": 0.9386180809960933
+            },
+            "session-54": {
+              "samples": 1,
+              "p50": 1.5404094769983203
+            },
+            "session-56": {
+              "samples": 1,
+              "p50": 1.366599781998957
+            },
+            "session-57": {
+              "samples": 1,
+              "p50": 2.7156858559974353
+            },
+            "session-58": {
+              "samples": 1,
+              "p50": 2.1532120060001034
+            },
+            "session-59": {
+              "samples": 1,
+              "p50": 1.5688348330004374
+            },
+            "session-62": {
+              "samples": 1,
+              "p50": 2.8502437149945763
+            },
+            "session-63": {
+              "samples": 1,
+              "p50": 1.0660315819986863
+            },
+            "session-64": {
+              "samples": 1,
+              "p50": 2.2511103659999208
+            }
+          }
+        },
+        "decode_tok_s": {
+          "requests": 44,
+          "users": 44,
+          "p50_user_balanced": 65.95515678454153,
+          "per_user": {
+            "session-03": {
+              "samples": 1,
+              "p50": 61.752699936828954
+            },
+            "session-04": {
+              "samples": 1,
+              "p50": 68.04288090631725
+            },
+            "session-05": {
+              "samples": 1,
+              "p50": 102.56789984581694
+            },
+            "session-06": {
+              "samples": 1,
+              "p50": 62.839966653125295
+            },
+            "session-07": {
+              "samples": 1,
+              "p50": 81.30612303588664
+            },
+            "session-08": {
+              "samples": 1,
+              "p50": 61.73826992230481
+            },
+            "session-09": {
+              "samples": 1,
+              "p50": 86.26526569204924
+            },
+            "session-10": {
+              "samples": 1,
+              "p50": 80.75726322166986
+            },
+            "session-12": {
+              "samples": 1,
+              "p50": 67.781721710269
+            },
+            "session-14": {
+              "samples": 1,
+              "p50": 45.706212163767724
+            },
+            "session-15": {
+              "samples": 1,
+              "p50": 68.2100585287844
+            },
+            "session-18": {
+              "samples": 1,
+              "p50": 69.14971369804924
+            },
+            "session-19": {
+              "samples": 1,
+              "p50": 43.219052796713676
+            },
+            "session-20": {
+              "samples": 1,
+              "p50": 86.06711255589403
+            },
+            "session-23": {
+              "samples": 1,
+              "p50": 62.226760201954676
+            },
+            "session-24": {
+              "samples": 1,
+              "p50": 60.67043269928741
+            },
+            "session-25": {
+              "samples": 1,
+              "p50": 80.27932900465099
+            },
+            "session-26": {
+              "samples": 1,
+              "p50": 41.226162838699906
+            },
+            "session-27": {
+              "samples": 1,
+              "p50": 96.65886005278588
+            },
+            "session-28": {
+              "samples": 1,
+              "p50": 96.79487067926236
+            },
+            "session-29": {
+              "samples": 1,
+              "p50": 77.36856029924354
+            },
+            "session-30": {
+              "samples": 1,
+              "p50": 76.66700014417268
+            },
+            "session-32": {
+              "samples": 1,
+              "p50": 58.0422781452089
+            },
+            "session-33": {
+              "samples": 1,
+              "p50": 53.43771742699773
+            },
+            "session-34": {
+              "samples": 1,
+              "p50": 59.67102296928493
+            },
+            "session-35": {
+              "samples": 1,
+              "p50": 83.07551616749747
+            },
+            "session-37": {
+              "samples": 1,
+              "p50": 63.72580323693967
+            },
+            "session-40": {
+              "samples": 1,
+              "p50": 85.71217892009405
+            },
+            "session-41": {
+              "samples": 1,
+              "p50": 65.42780228620309
+            },
+            "session-42": {
+              "samples": 1,
+              "p50": 55.19181810704419
+            },
+            "session-45": {
+              "samples": 1,
+              "p50": 66.44579754749147
+            },
+            "session-46": {
+              "samples": 1,
+              "p50": 81.10682930088237
+            },
+            "session-48": {
+              "samples": 1,
+              "p50": 94.82132287922637
+            },
+            "session-49": {
+              "samples": 1,
+              "p50": 58.13110696559977
+            },
+            "session-52": {
+              "samples": 1,
+              "p50": 50.313837825262375
+            },
+            "session-53": {
+              "samples": 1,
+              "p50": 58.56873404605475
+            },
+            "session-54": {
+              "samples": 1,
+              "p50": 62.03507076150702
+            },
+            "session-56": {
+              "samples": 1,
+              "p50": 88.82700148848433
+            },
+            "session-57": {
+              "samples": 1,
+              "p50": 72.09978573625881
+            },
+            "session-58": {
+              "samples": 1,
+              "p50": 69.9447668512669
+            },
+            "session-59": {
+              "samples": 1,
+              "p50": 57.7096018322909
+            },
+            "session-62": {
+              "samples": 1,
+              "p50": 65.46451602159159
+            },
+            "session-63": {
+              "samples": 1,
+              "p50": 56.646670815654275
+            },
+            "session-64": {
+              "samples": 1,
+              "p50": 36.34246857659421
+            }
+          }
+        }
+      }
+    },
+    "strict_sustained_all_receipts": {
+      "successful_requests": 260,
+      "successful_users": 44,
+      "decode_exclusions": {
+        "under_semantic_stream_duration_minimum": 8,
+        "under_output_token_minimum": 12,
+        "missing_or_delayed_semantic_stream": 4
+      },
+      "metrics": {
+        "ttft_s": {
+          "requests": 260,
+          "users": 44,
+          "p50_user_balanced": 1.5534355044983386,
+          "per_user": {
+            "session-03": {
+              "samples": 15,
+              "p50": 2.121708867001871
+            },
+            "session-04": {
+              "samples": 9,
+              "p50": 1.2728026050026529
+            },
+            "session-05": {
+              "samples": 3,
+              "p50": 1.1904744249986834
+            },
+            "session-06": {
+              "samples": 7,
+              "p50": 1.9017734300068696
+            },
+            "session-07": {
+              "samples": 2,
+              "p50": 3.245540283503942
+            },
+            "session-08": {
+              "samples": 2,
+              "p50": 2.2583100744959665
+            },
+            "session-09": {
+              "samples": 3,
+              "p50": 1.704213384000468
+            },
+            "session-10": {
+              "samples": 5,
+              "p50": 2.115111330000218
+            },
+            "session-12": {
+              "samples": 1,
+              "p50": 1.7298423449974507
+            },
+            "session-14": {
+              "samples": 5,
+              "p50": 2.567609972997161
+            },
+            "session-15": {
+              "samples": 7,
+              "p50": 1.4039398149980116
+            },
+            "session-18": {
+              "samples": 3,
+              "p50": 2.136288585003058
+            },
+            "session-19": {
+              "samples": 1,
+              "p50": 0.5286432709981455
+            },
+            "session-20": {
+              "samples": 2,
+              "p50": 2.6941479075030657
+            },
+            "session-23": {
+              "samples": 2,
+              "p50": 3.1966895069999737
+            },
+            "session-24": {
+              "samples": 4,
+              "p50": 1.2840265164995799
+            },
+            "session-25": {
+              "samples": 3,
+              "p50": 1.327380902999721
+            },
+            "session-26": {
+              "samples": 1,
+              "p50": 0.9033547279977938
+            },
+            "session-27": {
+              "samples": 9,
+              "p50": 0.7031165290027275
+            },
+            "session-28": {
+              "samples": 3,
+              "p50": 0.652168715998414
+            },
+            "session-29": {
+              "samples": 13,
+              "p50": 1.389201014993887
+            },
+            "session-30": {
+              "samples": 5,
+              "p50": 1.0757670150051126
+            },
+            "session-32": {
+              "samples": 8,
+              "p50": 1.9901050320040667
+            },
+            "session-33": {
+              "samples": 7,
+              "p50": 1.4906864119984675
+            },
+            "session-34": {
+              "samples": 24,
+              "p50": 1.7234241205005674
+            },
+            "session-35": {
+              "samples": 10,
+              "p50": 1.467355877502996
+            },
+            "session-37": {
+              "samples": 11,
+              "p50": 1.3649794149969239
+            },
+            "session-40": {
+              "samples": 5,
+              "p50": 1.3697127720006392
+            },
+            "session-41": {
+              "samples": 9,
+              "p50": 2.2621103939964087
+            },
+            "session-42": {
+              "samples": 6,
+              "p50": 2.084235506499681
+            },
+            "session-45": {
+              "samples": 7,
+              "p50": 2.1149754360012594
+            },
+            "session-46": {
+              "samples": 7,
+              "p50": 1.4252149069943698
+            },
+            "session-48": {
+              "samples": 6,
+              "p50": 1.8266611415019725
+            },
+            "session-49": {
+              "samples": 3,
+              "p50": 1.5664615319983568
+            },
+            "session-52": {
+              "samples": 1,
+              "p50": 1.8707947449947824
+            },
+            "session-53": {
+              "samples": 8,
+              "p50": 1.3430501495022327
+            },
+            "session-54": {
+              "samples": 1,
+              "p50": 1.5404094769983203
+            },
+            "session-56": {
+              "samples": 14,
+              "p50": 1.204442486501648
+            },
+            "session-57": {
+              "samples": 9,
+              "p50": 1.4943405560043175
+            },
+            "session-58": {
+              "samples": 4,
+              "p50": 2.3660881649993826
+            },
+            "session-59": {
+              "samples": 4,
+              "p50": 1.2836487630011106
+            },
+            "session-62": {
+              "samples": 2,
+              "p50": 1.8398087114983355
+            },
+            "session-63": {
+              "samples": 7,
+              "p50": 1.5105071560028591
+            },
+            "session-64": {
+              "samples": 2,
+              "p50": 3.7327668644975347
+            }
+          }
+        },
+        "decode_tok_s": {
+          "requests": 236,
+          "users": 44,
+          "p50_user_balanced": 64.48661515258729,
+          "per_user": {
+            "session-03": {
+              "samples": 12,
+              "p50": 66.59161944405807
+            },
+            "session-04": {
+              "samples": 7,
+              "p50": 71.30769941437316
+            },
+            "session-05": {
+              "samples": 3,
+              "p50": 72.56261185149557
+            },
+            "session-06": {
+              "samples": 7,
+              "p50": 58.8410596648467
+            },
+            "session-07": {
+              "samples": 2,
+              "p50": 69.86599822374087
+            },
+            "session-08": {
+              "samples": 2,
+              "p50": 59.49223936526201
+            },
+            "session-09": {
+              "samples": 3,
+              "p50": 52.699632590391865
+            },
+            "session-10": {
+              "samples": 5,
+              "p50": 76.64444327097996
+            },
+            "session-12": {
+              "samples": 1,
+              "p50": 67.781721710269
+            },
+            "session-14": {
+              "samples": 4,
+              "p50": 50.51502655762075
+            },
+            "session-15": {
+              "samples": 7,
+              "p50": 73.73033176814005
+            },
+            "session-18": {
+              "samples": 3,
+              "p50": 50.500655125593866
+            },
+            "session-19": {
+              "samples": 1,
+              "p50": 43.219052796713676
+            },
+            "session-20": {
+              "samples": 2,
+              "p50": 70.9578048501014
+            },
+            "session-23": {
+              "samples": 2,
+              "p50": 58.129176834379585
+            },
+            "session-24": {
+              "samples": 4,
+              "p50": 65.0553243443926
+            },
+            "session-25": {
+              "samples": 3,
+              "p50": 69.27858498513753
+            },
+            "session-26": {
+              "samples": 1,
+              "p50": 41.226162838699906
+            },
+            "session-27": {
+              "samples": 7,
+              "p50": 76.43072425132884
+            },
+            "session-28": {
+              "samples": 3,
+              "p50": 80.90185165559002
+            },
+            "session-29": {
+              "samples": 12,
+              "p50": 66.0192902435571
+            },
+            "session-30": {
+              "samples": 4,
+              "p50": 80.84901676598497
+            },
+            "session-32": {
+              "samples": 6,
+              "p50": 63.91790596078197
+            },
+            "session-33": {
+              "samples": 6,
+              "p50": 56.3243983160786
+            },
+            "session-34": {
+              "samples": 20,
+              "p50": 63.400302425535926
+            },
+            "session-35": {
+              "samples": 9,
+              "p50": 63.44898305590136
+            },
+            "session-37": {
+              "samples": 10,
+              "p50": 81.21517999772624
+            },
+            "session-40": {
+              "samples": 5,
+              "p50": 78.18874686772251
+            },
+            "session-41": {
+              "samples": 7,
+              "p50": 57.91748703826327
+            },
+            "session-42": {
+              "samples": 5,
+              "p50": 55.19181810704419
+            },
+            "session-45": {
+              "samples": 7,
+              "p50": 66.44579754749147
+            },
+            "session-46": {
+              "samples": 7,
+              "p50": 78.48805095779844
+            },
+            "session-48": {
+              "samples": 6,
+              "p50": 68.02543874514916
+            },
+            "session-49": {
+              "samples": 3,
+              "p50": 58.13110696559977
+            },
+            "session-52": {
+              "samples": 1,
+              "p50": 50.313837825262375
+            },
+            "session-53": {
+              "samples": 8,
+              "p50": 59.572352925882925
+            },
+            "session-54": {
+              "samples": 1,
+              "p50": 62.03507076150702
+            },
+            "session-56": {
+              "samples": 13,
+              "p50": 65.97355039346058
+            },
+            "session-57": {
+              "samples": 9,
+              "p50": 56.91532544405553
+            },
+            "session-58": {
+              "samples": 4,
+              "p50": 66.23595367198033
+            },
+            "session-59": {
+              "samples": 4,
+              "p50": 50.955850296628
+            },
+            "session-62": {
+              "samples": 2,
+              "p50": 65.29309911992982
+            },
+            "session-63": {
+              "samples": 6,
+              "p50": 58.851415505868836
+            },
+            "session-64": {
+              "samples": 2,
+              "p50": 42.07592066491068
+            }
+          }
+        }
+      }
+    }
+  },
+  "all_successful_user_experience": {
+    "successful_requests": 1727,
+    "successful_users": 64,
+    "decode_exclusions": {
+      "under_output_token_minimum": 125,
+      "under_semantic_stream_duration_minimum": 35,
+      "missing_or_delayed_semantic_stream": 212
+    },
+    "metrics": {
+      "ttft_s": {
+        "requests": 1727,
+        "users": 64,
+        "p50_user_balanced": 2.7688934352499928,
+        "per_user": {
+          "session-01": {
+            "samples": 16,
+            "p50": 3.594470256502973
+          },
+          "session-02": {
+            "samples": 19,
+            "p50": 3.05380046999926
+          },
+          "session-03": {
+            "samples": 47,
+            "p50": 2.6340447350012255
+          },
+          "session-04": {
+            "samples": 48,
+            "p50": 1.4477444775002368
+          },
+          "session-05": {
+            "samples": 34,
+            "p50": 2.6218529345023853
+          },
+          "session-06": {
+            "samples": 28,
+            "p50": 2.9994181444999413
+          },
+          "session-07": {
+            "samples": 21,
+            "p50": 3.60201834399777
+          },
+          "session-08": {
+            "samples": 23,
+            "p50": 2.9071423370041884
+          },
+          "session-09": {
+            "samples": 40,
+            "p50": 2.3583050324959913
+          },
+          "session-10": {
+            "samples": 23,
+            "p50": 2.115111330000218
+          },
+          "session-11": {
+            "samples": 19,
+            "p50": 4.087678028001392
+          },
+          "session-12": {
+            "samples": 22,
+            "p50": 1.9817620624999108
+          },
+          "session-13": {
+            "samples": 18,
+            "p50": 3.5277050340009737
+          },
+          "session-14": {
+            "samples": 17,
+            "p50": 3.0154920350032626
+          },
+          "session-15": {
+            "samples": 24,
+            "p50": 2.519142262000969
+          },
+          "session-16": {
+            "samples": 30,
+            "p50": 2.6187485754999216
+          },
+          "session-17": {
+            "samples": 27,
+            "p50": 2.94785128699732
+          },
+          "session-18": {
+            "samples": 23,
+            "p50": 3.763614672003314
+          },
+          "session-19": {
+            "samples": 41,
+            "p50": 3.034255780999956
+          },
+          "session-20": {
+            "samples": 34,
+            "p50": 2.237347744499857
+          },
+          "session-21": {
+            "samples": 22,
+            "p50": 2.9030052710004384
+          },
+          "session-22": {
+            "samples": 13,
+            "p50": 3.6988365020006313
+          },
+          "session-23": {
+            "samples": 14,
+            "p50": 3.4903875995005365
+          },
+          "session-24": {
+            "samples": 27,
+            "p50": 2.5515656389979995
+          },
+          "session-25": {
+            "samples": 16,
+            "p50": 4.783832524499303
+          },
+          "session-26": {
+            "samples": 19,
+            "p50": 3.407323057996109
+          },
+          "session-27": {
+            "samples": 32,
+            "p50": 2.3285001660005946
+          },
+          "session-28": {
+            "samples": 29,
+            "p50": 1.8320096630050102
+          },
+          "session-29": {
+            "samples": 41,
+            "p50": 2.4599919640022563
+          },
+          "session-30": {
+            "samples": 25,
+            "p50": 2.34531870399951
+          },
+          "session-31": {
+            "samples": 11,
+            "p50": 5.495893990002514
+          },
+          "session-32": {
+            "samples": 22,
+            "p50": 2.745241125499888
+          },
+          "session-33": {
+            "samples": 24,
+            "p50": 2.889475352003501
+          },
+          "session-34": {
+            "samples": 88,
+            "p50": 1.9391474969997944
+          },
+          "session-35": {
+            "samples": 25,
+            "p50": 1.9159340420010267
+          },
+          "session-36": {
+            "samples": 33,
+            "p50": 2.0298608199955197
+          },
+          "session-37": {
+            "samples": 27,
+            "p50": 2.299268734001089
+          },
+          "session-38": {
+            "samples": 15,
+            "p50": 3.3657688399980543
+          },
+          "session-39": {
+            "samples": 26,
+            "p50": 3.2865363209966745
+          },
+          "session-40": {
+            "samples": 26,
+            "p50": 2.1841093320035725
+          },
+          "session-41": {
+            "samples": 20,
+            "p50": 2.941199607499584
+          },
+          "session-42": {
+            "samples": 23,
+            "p50": 2.195503547001863
+          },
+          "session-43": {
+            "samples": 15,
+            "p50": 3.838717523001833
+          },
+          "session-44": {
+            "samples": 29,
+            "p50": 3.3903145779986517
+          },
+          "session-45": {
+            "samples": 27,
+            "p50": 2.093803436997405
+          },
+          "session-46": {
+            "samples": 43,
+            "p50": 1.469977642998856
+          },
+          "session-47": {
+            "samples": 20,
+            "p50": 2.584529862499039
+          },
+          "session-48": {
+            "samples": 24,
+            "p50": 2.2841894690027402
+          },
+          "session-49": {
+            "samples": 43,
+            "p50": 2.380836593998538
+          },
+          "session-50": {
+            "samples": 12,
+            "p50": 4.308629975002987
+          },
+          "session-51": {
+            "samples": 22,
+            "p50": 3.6745722129962815
+          },
+          "session-52": {
+            "samples": 49,
+            "p50": 1.9236765690002358
+          },
+          "session-53": {
+            "samples": 34,
+            "p50": 2.496677463001106
+          },
+          "session-54": {
+            "samples": 21,
+            "p50": 3.0886097000038717
+          },
+          "session-55": {
+            "samples": 13,
+            "p50": 4.417386378001538
+          },
+          "session-56": {
+            "samples": 42,
+            "p50": 1.6240940275019966
+          },
+          "session-57": {
+            "samples": 20,
+            "p50": 2.827186171496578
+          },
+          "session-58": {
+            "samples": 24,
+            "p50": 2.6233054014992376
+          },
+          "session-59": {
+            "samples": 22,
+            "p50": 3.405109253999399
+          },
+          "session-60": {
+            "samples": 37,
+            "p50": 1.7246878639998613
+          },
+          "session-61": {
+            "samples": 29,
+            "p50": 2.8680638869991526
+          },
+          "session-62": {
+            "samples": 26,
+            "p50": 2.7925457450000977
+          },
+          "session-63": {
+            "samples": 27,
+            "p50": 2.611904918005166
+          },
+          "session-64": {
+            "samples": 16,
+            "p50": 4.305233334001969
+          }
+        }
+      },
+      "decode_tok_s": {
+        "requests": 1355,
+        "users": 64,
+        "p50_user_balanced": 53.63878359779996,
+        "per_user": {
+          "session-01": {
+            "samples": 11,
+            "p50": 36.0519463696665
+          },
+          "session-02": {
+            "samples": 12,
+            "p50": 46.463853902526346
+          },
+          "session-03": {
+            "samples": 33,
+            "p50": 65.0567728813475
+          },
+          "session-04": {
+            "samples": 35,
+            "p50": 74.18338011363582
+          },
+          "session-05": {
+            "samples": 30,
+            "p50": 61.9681190003363
+          },
+          "session-06": {
+            "samples": 23,
+            "p50": 47.490300364876624
+          },
+          "session-07": {
+            "samples": 19,
+            "p50": 57.72975358736378
+          },
+          "session-08": {
+            "samples": 22,
+            "p50": 43.42568975942845
+          },
+          "session-09": {
+            "samples": 33,
+            "p50": 68.78403330106867
+          },
+          "session-10": {
+            "samples": 19,
+            "p50": 69.24702586762328
+          },
+          "session-11": {
+            "samples": 15,
+            "p50": 42.314286559539326
+          },
+          "session-12": {
+            "samples": 20,
+            "p50": 61.18025382724464
+          },
+          "session-13": {
+            "samples": 16,
+            "p50": 54.81685267910272
+          },
+          "session-14": {
+            "samples": 10,
+            "p50": 39.027400398535804
+          },
+          "session-15": {
+            "samples": 19,
+            "p50": 70.84538252663968
+          },
+          "session-16": {
+            "samples": 27,
+            "p50": 57.51185165870095
+          },
+          "session-17": {
+            "samples": 19,
+            "p50": 48.68625331290595
+          },
+          "session-18": {
+            "samples": 16,
+            "p50": 40.29919271552056
+          },
+          "session-19": {
+            "samples": 28,
+            "p50": 58.591716196416215
+          },
+          "session-20": {
+            "samples": 30,
+            "p50": 58.10293489497406
+          },
+          "session-21": {
+            "samples": 14,
+            "p50": 45.621448198673534
+          },
+          "session-22": {
+            "samples": 7,
+            "p50": 35.17290752097819
+          },
+          "session-23": {
+            "samples": 10,
+            "p50": 37.20729585127883
+          },
+          "session-24": {
+            "samples": 21,
+            "p50": 57.635889895051754
+          },
+          "session-25": {
+            "samples": 13,
+            "p50": 40.64093416379313
+          },
+          "session-26": {
+            "samples": 13,
+            "p50": 47.78316532223423
+          },
+          "session-27": {
+            "samples": 27,
+            "p50": 70.05997476254467
+          },
+          "session-28": {
+            "samples": 20,
+            "p50": 66.37778731621523
+          },
+          "session-29": {
+            "samples": 32,
+            "p50": 59.59070089738046
+          },
+          "session-30": {
+            "samples": 21,
+            "p50": 65.11982160013638
+          },
+          "session-31": {
+            "samples": 8,
+            "p50": 34.54784114537473
+          },
+          "session-32": {
+            "samples": 12,
+            "p50": 54.38143071765295
+          },
+          "session-33": {
+            "samples": 16,
+            "p50": 53.613062972213285
+          },
+          "session-34": {
+            "samples": 73,
+            "p50": 61.37572253734854
+          },
+          "session-35": {
+            "samples": 20,
+            "p50": 60.40088091370458
+          },
+          "session-36": {
+            "samples": 29,
+            "p50": 58.660296520043225
+          },
+          "session-37": {
+            "samples": 21,
+            "p50": 65.35089638385799
+          },
+          "session-38": {
+            "samples": 10,
+            "p50": 45.291193395745935
+          },
+          "session-39": {
+            "samples": 23,
+            "p50": 45.815434075027575
+          },
+          "session-40": {
+            "samples": 24,
+            "p50": 68.61103726610185
+          },
+          "session-41": {
+            "samples": 15,
+            "p50": 41.64533760051166
+          },
+          "session-42": {
+            "samples": 17,
+            "p50": 52.31911459947035
+          },
+          "session-43": {
+            "samples": 15,
+            "p50": 38.435030159677495
+          },
+          "session-44": {
+            "samples": 20,
+            "p50": 49.91291050515764
+          },
+          "session-45": {
+            "samples": 23,
+            "p50": 59.06379470473492
+          },
+          "session-46": {
+            "samples": 36,
+            "p50": 78.19846254366679
+          },
+          "session-47": {
+            "samples": 16,
+            "p50": 44.11818916715653
+          },
+          "session-48": {
+            "samples": 18,
+            "p50": 53.66450422338663
+          },
+          "session-49": {
+            "samples": 37,
+            "p50": 57.41783178506449
+          },
+          "session-50": {
+            "samples": 7,
+            "p50": 37.336336913936606
+          },
+          "session-51": {
+            "samples": 20,
+            "p50": 38.70150087297265
+          },
+          "session-52": {
+            "samples": 40,
+            "p50": 57.78821534261165
+          },
+          "session-53": {
+            "samples": 25,
+            "p50": 51.16725872193168
+          },
+          "session-54": {
+            "samples": 16,
+            "p50": 42.85184987209654
+          },
+          "session-55": {
+            "samples": 8,
+            "p50": 39.917448911385065
+          },
+          "session-56": {
+            "samples": 37,
+            "p50": 62.90285313475051
+          },
+          "session-57": {
+            "samples": 14,
+            "p50": 45.79859076813136
+          },
+          "session-58": {
+            "samples": 19,
+            "p50": 43.95483561170195
+          },
+          "session-59": {
+            "samples": 17,
+            "p50": 44.92088908635174
+          },
+          "session-60": {
+            "samples": 29,
+            "p50": 66.29698154905135
+          },
+          "session-61": {
+            "samples": 23,
+            "p50": 54.65290895053142
+          },
+          "session-62": {
+            "samples": 20,
+            "p50": 48.441059550212394
+          },
+          "session-63": {
+            "samples": 22,
+            "p50": 56.542031254212645
+          },
+          "session-64": {
+            "samples": 10,
+            "p50": 42.38932850547178
+          }
+        }
+      }
+    }
+  },
+  "active_semantic_streams_at_cutoff": {
+    "requests": 55,
+    "users": 55,
+    "requests_by_replica": {
+      "33354": 18,
+      "33352": 16,
+      "33351": 13,
+      "33353": 8
+    }
+  },
+  "replicas": {
+    "33351": {
+      "running_requests": 15,
+      "waiting_requests": 0,
+      "gpu_kv_capacity_tokens": 5731743,
+      "active_kv_fraction": 0.21364985163204753,
+      "active_kv_token_equivalent": 1224586,
+      "prefix_hit_fraction": 0.9422903834636777,
+      "draft_acceptance_fraction": 0.7364024182518012,
+      "emitted_tokens_per_draft_step_with_bonus": 3.2092072547554036,
+      "counter_deltas": {
+        "generation_tokens_total": 210322.0,
+        "num_preemptions_total": 0.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/0": 55397.0,
+        "spec_decode_num_draft_tokens_total": 196671.0,
+        "prefix_cache_hits_total": 20443200.0,
+        "prefix_cache_queries_total": 21695223.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/2": 41780.0,
+        "spec_decode_num_accepted_tokens_total": 144829.0,
+        "spec_decode_num_drafts_total": 65557.0,
+        "prompt_tokens_total": 21567171.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/1": 47652.0
+      }
+    },
+    "33352": {
+      "running_requests": 17,
+      "waiting_requests": 0,
+      "gpu_kv_capacity_tokens": 5731743,
+      "active_kv_fraction": 0.21834817012858554,
+      "active_kv_token_equivalent": 1251516,
+      "prefix_hit_fraction": 0.9405251992473627,
+      "draft_acceptance_fraction": 0.7479201696833823,
+      "emitted_tokens_per_draft_step_with_bonus": 3.243760509050147,
+      "counter_deltas": {
+        "generation_tokens_total": 196689.0,
+        "num_preemptions_total": 0.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/0": 51794.0,
+        "spec_decode_num_draft_tokens_total": 181986.0,
+        "prefix_cache_hits_total": 21827200.0,
+        "prefix_cache_queries_total": 23207459.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/2": 39488.0,
+        "spec_decode_num_accepted_tokens_total": 136111.0,
+        "spec_decode_num_drafts_total": 60662.0,
+        "prompt_tokens_total": 23207459.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/1": 44829.0
+      }
+    },
+    "33353": {
+      "running_requests": 10,
+      "waiting_requests": 1,
+      "gpu_kv_capacity_tokens": 5731743,
+      "active_kv_fraction": 0.16073194856577644,
+      "active_kv_token_equivalent": 921274,
+      "prefix_hit_fraction": 0.9448790745264535,
+      "draft_acceptance_fraction": 0.7207016202376194,
+      "emitted_tokens_per_draft_step_with_bonus": 3.162104860712858,
+      "counter_deltas": {
+        "generation_tokens_total": 181901.0,
+        "num_preemptions_total": 0.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/0": 48035.0,
+        "spec_decode_num_draft_tokens_total": 172629.0,
+        "prefix_cache_hits_total": 18393600.0,
+        "prefix_cache_queries_total": 19466618.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/2": 35496.0,
+        "spec_decode_num_accepted_tokens_total": 124414.0,
+        "spec_decode_num_drafts_total": 57543.0,
+        "prompt_tokens_total": 19282683.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/1": 40883.0
+      }
+    },
+    "33354": {
+      "running_requests": 18,
+      "waiting_requests": 3,
+      "gpu_kv_capacity_tokens": 5731743,
+      "active_kv_fraction": 0.23565776458951537,
+      "active_kv_token_equivalent": 1350730,
+      "prefix_hit_fraction": 0.933918827703192,
+      "draft_acceptance_fraction": 0.7326527847256962,
+      "emitted_tokens_per_draft_step_with_bonus": 3.1979583541770884,
+      "counter_deltas": {
+        "generation_tokens_total": 204478.0,
+        "num_preemptions_total": 0.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/0": 53836.0,
+        "spec_decode_num_draft_tokens_total": 191904.0,
+        "prefix_cache_hits_total": 21400000.0,
+        "prefix_cache_queries_total": 22914197.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/2": 40396.0,
+        "spec_decode_num_accepted_tokens_total": 140599.0,
+        "spec_decode_num_drafts_total": 63968.0,
+        "prompt_tokens_total": 22914197.0,
+        "spec_decode_num_accepted_tokens_per_pos_total/1": 46367.0
+      }
+    }
+  },
+  "first_crossings": {
+    "65536": {
+      "threshold_tokens": 65536,
+      "user": "session-40",
+      "replica": 33353,
+      "request_id": "bf4b2e5014f54567b07b831cf66e0eb0",
+      "prompt_tokens": 70513,
+      "completion_tokens": 454,
+      "ttft_s": 2.1612006300056237,
+      "latency_s": 8.981743835000088,
+      "start_unix_s": 1796540473.7424912,
+      "end_unix_s": 1796540482.7241762,
+      "users_at_or_above": 1
+    },
+    "131072": {
+      "threshold_tokens": 131072,
+      "user": "session-34",
+      "replica": 33352,
+      "request_id": "2b1db68a77f14a498301fc0e2eb2321e",
+      "prompt_tokens": 131164,
+      "completion_tokens": 181,
+      "ttft_s": 1.484771292001824,
+      "latency_s": 4.501310829000431,
+      "start_unix_s": 1796540711.5455468,
+      "end_unix_s": 1796540716.0467963,
+      "users_at_or_above": 1
+    }
+  },
+  "engine_output_rates": {
+    "output_cumulative": {
+      "start_unix_s": 1796540388.5442348,
+      "end_unix_s": 1796540716.0467963,
+      "span_s": 327.50256156921387,
+      "output_tokens": 792196.3975345626,
+      "output_tok_s": 2418.901378171789,
+      "interpolated_boundaries": true,
+      "prompt_tokens": 86927275.620807,
+      "local_cached_prompt_tokens": 81738594.54917963,
+      "local_prefix_hit_fraction": 0.940310092148046,
+      "preemptions": 0.0
+    },
+    "latest_60s": {
+      "start_unix_s": 1796540656.0467963,
+      "end_unix_s": 1796540716.0467963,
+      "span_s": 60.0,
+      "output_tokens": 192894.71691689442,
+      "output_tok_s": 3214.911948614907,
+      "interpolated_boundaries": true
+    },
+    "peak_60s": {
+      "start_unix_s": 1796540555.6331906,
+      "end_unix_s": 1796540615.6331906,
+      "span_s": 60.0,
+      "output_tokens": 203398.3636832253,
+      "output_tok_s": 3389.972728053755,
+      "interpolated_boundaries": true
+    },
+    "sample_age_at_cutoff_s": 0.0
+  },
+  "configured_concurrency": 64,
+  "target_prompt_tokens": 131072,
+  "target_reached": true,
+  "measurement_start_utc": "2026-12-06T06:59:48.544235+00:00",
+  "cutoff_utc": "2026-12-06T07:05:16.046796+00:00",
+  "first_crossing": {
+    "threshold_tokens": 131072,
+    "user": "session-34",
+    "replica": 33352,
+    "request_id": "2b1db68a77f14a498301fc0e2eb2321e",
+    "prompt_tokens": 131164,
+    "completion_tokens": 181,
+    "ttft_s": 1.484771292001824,
+    "latency_s": 4.501310829000431,
+    "start_unix_s": 1796540711.5455468,
+    "end_unix_s": 1796540716.0467963,
+    "users_at_or_above": 1
+  },
+  "client": {
+    "manifest_sha256": "679a8ef81bc94558f1f275e5480cc5ffe1229bb3074fe40894d982b5f5cd9f71",
+    "kcoder_binary_sha256": "657ac388960ce3b370f88dcacbe0de8678b9da59f11f8161aeb885556aaddda6",
+    "kcoder_version_output": "kcoder 2.0.63",
+    "client_transport": "per-turn CLI using persistent native sessions",
+    "context_limit": 262144,
+    "output_limit": 32768,
+    "wire_output_limit": 32768,
+    "output_headroom_tokens": 4096,
+    "session_route_affinity": true
+  },
+  "evidence": {
+    "request_receipts": "qwen-c64-request-receipts.jsonl",
+    "engine_samples": "qwen-c64-engine-samples.jsonl",
+    "request_receipts_sha256": "5ef0e7fa2237a45460f7e7d60d1204fb9fa89cb07bd680a401c32909d46ded5c",
+    "engine_samples_sha256": "82cce224bd58b0f1a0732626abc73e3279143710d7f3957324d4d3f93aee52b4",
+    "original_request_receipts_sha256": "7210967a9e5c08d0be0d5f1900cc86fa4697cb75e05a27df424f1e62f40171f4",
+    "original_engine_samples_sha256": "03643b4980804640b7e5af7ed21a19bd98bfc63e40bfc87971c35c8a18dab509",
+    "original_active_decode_events_sha256": "a6c95f6628f6b374781ad1c3dced02d359ac3da3ffaaf00db771d57349adaee4",
+    "original_run_summary_sha256": "7117a707129bf01a796ea0c4349430a8aaebf59bb96e9108c02f7169f5d24f95",
+    "original_per_replica_metrics_sha256": {
+      "33351": {
+        "before": "7875378698b8e8275f65b794de83553d129686fc33f77bd07b0d6be3e62c71b5",
+        "stop": "27b684732161d48de2a0dbf65f3d973fa0287e18cbb0fe61b8b45e77a18089f8"
+      },
+      "33352": {
+        "before": "918ea40e23f779c0974f7e318153f2475820cea1884aea450da16c8b0dd58874",
+        "stop": "dc8061fa029d6f8485bd2c3f6b044a57e17d610ac8e144d7ac0c84094f28b6c5"
+      },
+      "33353": {
+        "before": "2d2d7d8b7445dc12acc0477a0ed63637a42a7ae1c90d906a8d1688a4b3bcbd5d",
+        "stop": "6957c1228ec11de3048f9715c58e6e4032396f0810d4649dc2e0b513aa96234a"
+      },
+      "33354": {
+        "before": "3841c1319d16f1c4f6e12d3455180e93c66f80b1620047ec7ab5966aeff4a1b9",
+        "stop": "75d8d76a19b456a1fd6cb6d5a9f86bbe422e84c12b83c0f45e3f5be448250753"
+      }
+    }
+  },
+  "receipt_archive": {
+    "total_rows": 1727,
+    "after_cutoff": 0
+  },
+  "mode": {
+    "output_window": "Successful SSE receipts through first crossing; wall time starts with client cohort.",
+    "engine_peak": "Sum replica generation counters and interpolate continuous 60-second windows.",
+    "strict_decode": "Semantic SSE starts within 100ms of first SSE, >=64 generated tokens and >=1s after semantic TTFT. Each eligible user is given equal weight.",
+    "reference_decode": "Final 60s, last successful completion per user, (completion_tokens-1)/(latency_s-ttft_s)."
+  }
+}

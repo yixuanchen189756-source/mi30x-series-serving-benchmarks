@@ -1,0 +1,102 @@
+{
+  "qwen-c64": {
+    "target_prompt_tokens": 131072,
+    "cutoff_prompt_tokens": 131164,
+    "cutoff_user": "session-34",
+    "cutoff_replica": 33352,
+    "elapsed_s": 327.50256156921387,
+    "successful_requests": 1727,
+    "output_tokens": 650557,
+    "complete_request_output_tok_s": 1986.4180508478628,
+    "engine_peak_60s_tok_s": 3389.972728053755,
+    "engine_final_60s_tok_s": 3214.911948614907,
+    "overall_engine_output_tok_s": 2418.901378171789,
+    "tail_latest_user_coverage": 44,
+    "tail_reference": {
+      "prompt_tokens": {
+        "p50": 73662.5,
+        "users": 44
+      },
+      "ttft_s": {
+        "p50": 1.683872601501207,
+        "users": 44
+      },
+      "decode_tok_s": {
+        "p50": 65.95515678454153,
+        "users": 44
+      }
+    },
+    "tail_strict": {
+      "ttft_s": {
+        "requests": 44,
+        "users": 44,
+        "p50_user_balanced": 1.683872601501207
+      },
+      "decode_tok_s": {
+        "requests": 44,
+        "users": 44,
+        "p50_user_balanced": 65.95515678454153
+      }
+    },
+    "active_semantic_streams_at_cutoff": {
+      "requests": 55,
+      "users": 55,
+      "requests_by_replica": {
+        "33354": 18,
+        "33352": 16,
+        "33351": 13,
+        "33353": 8
+      }
+    }
+  },
+  "qwen-c32": {
+    "target_prompt_tokens": 256000,
+    "cutoff_prompt_tokens": 257003,
+    "cutoff_user": "session-07",
+    "cutoff_replica": 33351,
+    "elapsed_s": 1097.3134644031525,
+    "successful_requests": 3597,
+    "output_tokens": 2345009,
+    "complete_request_output_tok_s": 2137.0456811768827,
+    "engine_peak_60s_tok_s": 2746.5449694295435,
+    "engine_final_60s_tok_s": 2278.6608388742357,
+    "overall_engine_output_tok_s": 2182.0909728209945,
+    "tail_latest_user_coverage": 32,
+    "tail_reference": {
+      "prompt_tokens": {
+        "p50": 200194.0,
+        "users": 32
+      },
+      "ttft_s": {
+        "p50": 1.2828793829976348,
+        "users": 32
+      },
+      "decode_tok_s": {
+        "p50": 95.48265421375692,
+        "users": 32
+      }
+    },
+    "tail_strict": {
+      "ttft_s": {
+        "requests": 32,
+        "users": 32,
+        "p50_user_balanced": 1.2828793829976348
+      },
+      "decode_tok_s": {
+        "requests": 28,
+        "users": 28,
+        "p50_user_balanced": 94.1391628274607
+      }
+    },
+    "active_semantic_streams_at_cutoff": {
+      "requests": 29,
+      "users": 29,
+      "requests_by_replica": {
+        "33354": 8,
+        "33353": 7,
+        "33351": 8,
+        "33352": 6
+      }
+    }
+  }
+}

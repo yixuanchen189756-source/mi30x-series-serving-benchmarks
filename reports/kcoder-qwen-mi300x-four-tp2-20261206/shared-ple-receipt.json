@@ -1,0 +1,108 @@
+{
+  "status": "passed",
+  "table": {
+    "device": 28,
+    "inode": 1587,
+    "bytes": 51200245760,
+    "sha256": "b070f9644adf93794d8a1030584ab705809387e64396a9327a68fa3a3a6666b3"
+  },
+  "replicas": [
+    {
+      "container": "qwen38-mi300x-tp2-shared-ple-0",
+      "port": 33351,
+      "ranks": [
+        {
+          "device": 28,
+          "inode": 1587,
+          "rows": [
+            0,
+            160000768
+          ],
+          "bytes": 25600122880
+        },
+        {
+          "device": 28,
+          "inode": 1587,
+          "rows": [
+            160000768,
+            320001536
+          ],
+          "bytes": 25600122880
+        }
+      ]
+    },
+    {
+      "container": "qwen38-mi300x-tp2-shared-ple-1",
+      "port": 33352,
+      "ranks": [
+        {
+          "device": 28,
+          "inode": 1587,
+          "rows": [
+            0,
+            160000768
+          ],
+          "bytes": 25600122880
+        },
+        {
+          "device": 28,
+          "inode": 1587,
+          "rows": [
+            160000768,
+            320001536
+          ],
+          "bytes": 25600122880
+        }
+      ]
+    },
+    {
+      "container": "qwen38-mi300x-tp2-shared-ple-2",
+      "port": 33353,
+      "ranks": [
+        {
+          "device": 28,
+          "inode": 1587,
+          "rows": [
+            0,
+            160000768
+          ],
+          "bytes": 25600122880
+        },
+        {
+          "device": 28,
+          "inode": 1587,
+          "rows": [
+            160000768,
+            320001536
+          ],
+          "bytes": 25600122880
+        }
+      ]
+    },
+    {
+      "container": "qwen38-mi300x-tp2-shared-ple-3",
+      "port": 33354,
+      "ranks": [
+        {
+          "device": 28,
+          "inode": 1587,
+          "rows": [
+            0,
+            160000768
+          ],
+          "bytes": 25600122880
+        },
+        {
+          "device": 28,
+          "inode": 1587,
+          "rows": [
+            160000768,
+            320001536
+          ],
+          "bytes": 25600122880
+        }
+      ]
+    }
+  ],
+  "source_sha256": "a6c2100782292ad5ab82b81585d07db55df8614aa00d2bf34be8e97aa1e79012"
+}

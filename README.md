@@ -4,6 +4,17 @@
 
 两机型的最高完整吞吐、同拓扑对照、延迟和验收见 [MI300X／MI308X 八卡压测报告](reports/mi30x-optimal-serving.md)。
 
+## MI300X 的 Qwen 四路 TP2 与共享 PLE
+
+8×MI300X 运行四个独立 TP2 副本。每个副本完成本会话的 Prefill 和 Decode，网关按会话做一致性哈希。四路共用一份 51.20 GB 的 CPU Engram（PLE）权重表，每路有 5,731,743 token 的独立 GPU KV 容量。四个副本直连与网关均通过 50K 冷暖检索，两轮正式测量均无 KV 抢占。
+
+| KCoder 用户 | 首个达标输入 | 成功请求 | 整轮输出 tok/s | 60 秒峰值 tok/s | 首 token P50 | 单用户持续解码 P50 |
+|---|---:|---:|---:|---:|---:|---:|
+| 64 | 131,164 token | 1,727 | **1,986.42** | 3,389.97 | 1.68 秒 | 65.96 tok/s |
+| 32 | 257,003 token | 3,597 | **2,137.05** | 2,746.54 | 1.28 秒 | 94.14 tok/s |
+
+整轮输出相比 MI300X 原 4P4D 提高 **6.08%** 和 **27.41%**，达到 MI308X 四路 TP2 的 **87.98%** 和 **94.74%**。MI300X 本轮用 Triton FP8 MoE 和 KCoder 2.0.63 CLI，MI308X 对照用 AITER FP8 MoE、GPU Engram、INT4 QuickReduce 和 KCoder app-server。[完整数据与验收](reports/kcoder-qwen-mi300x-four-tp2-20261206/README.md) · [启动与验证](scripts/flash-pd/qwen/four-tp2/README.md)
+
 ## 完整版 GLM-5.3 的 MI300X TP8 实测
 
 **8×MI300X、vLLM 0.34.0、单实例 TP8 共置。** 在 128 条、8,192 输入／1,024 输出、并发 128 的负载下，预填充分片索引器加 Native HIP INT4 大消息归约达到 **1,095.52 输出 tok/s**，比同版本 16K 批预算对照提高 **14.53%**。128 路稳定解码窗口达到 **2,383.19 输出 tok/s**，每路平均 **18.62 tok/s**。
@@ -46,6 +57,8 @@ DeepSeek、GLM-5.3-Flash 和 Qwen 均使用 8×MI300X、4P4D、双端 `0.95` 显
 ## MI308X 三模型的 KCoder 长程实测
 
 8×MI308X，KCoder 2.0.63。DeepSeek 使用双 TP4/EP4 共置，GLM Flash 使用 4P4D，Qwen 使用四路独立 TP2。64 用户轮首个成功请求达到 131,072 输入 token 时停测。32 用户轮的阈值为 256,000 token，六轮均达标。
+
+DeepSeek 的两个副本各自启用 CPU Engram offload，归档配置没有跨副本共享表挂载。Qwen 的四个副本各自在 GPU 上加载 PLE，`cpu_offload` 为 `false`。[两款模型的启动参数和挂载](reports/kcoder-mi308x-20261206/runtime-config.json)
 
 | 模型 | 64 用户整轮输出 | 32 用户整轮输出 | 32 用户单用户解码 P50 |
 |---|---:|---:|---:|

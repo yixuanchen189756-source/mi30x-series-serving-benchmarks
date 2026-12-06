@@ -1,0 +1,52 @@
+{
+  "expected_replicas": [
+    33353
+  ],
+  "gateway_port": 33350,
+  "input_tokens": 50000,
+  "model": "Qwen3.8-Flash-Next-FP8",
+  "passed": true,
+  "replicas": [
+    {
+      "cache_hit_verified": true,
+      "cold": {
+        "answer_exact": true,
+        "cache_hit_tokens": 0,
+        "done": true,
+        "finish_reason": "stop",
+        "output_tokens": 7,
+        "prompt_tokens": 50000,
+        "replica_port": 33353,
+        "semantic_pass": true,
+        "ttft_s": 5.158367592004652,
+        "wall_s": 5.165271460005897
+      },
+      "layout": {
+        "common_sha256_le_uint32": "3e84ccb504822df6da115a89299a85c256ce85785314101e94c2fb005eca312f",
+        "exact_common_tokens": 49979,
+        "input_tokens": 50000,
+        "planted_record_offsets": [
+          8000,
+          31000
+        ]
+      },
+      "passed": true,
+      "replica_port": 33353,
+      "same_replica": true,
+      "session_header": "qwen-recall-95475a86967cdd7fd583ee07",
+      "warm": {
+        "answer_exact": true,
+        "cache_hit_tokens": 49600,
+        "done": true,
+        "finish_reason": "stop",
+        "output_tokens": 7,
+        "prompt_tokens": 50000,
+        "replica_port": 33353,
+        "semantic_pass": true,
+        "ttft_s": 0.2152993530035019,
+        "wall_s": 0.22197305500594666
+      }
+    }
+  ],
+  "source_sha256": "0da2fd67e1d54f496a7522846fc188c0f8a57ad646cc0382bff6acd49019d4ec"
+}
