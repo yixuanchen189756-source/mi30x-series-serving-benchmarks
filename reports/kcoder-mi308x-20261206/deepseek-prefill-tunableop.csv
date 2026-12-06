@@ -1,0 +1,9 @@
+Validator,PT_VERSION,2.13.0
+Validator,HIP_VERSION,715
+Validator,HIPBLASLT_VERSION,100401-8d1ae90e
+Validator,GCN_ARCH_NAME,gfx942:sramecc+:xnack-
+Validator,ROCBLAS_VERSION,5.6.0.8d1ae90e
+GemmTunableOp_BFloat16_TN,tn_1792_24576_5120_ld_5120_5120_1792,Gemm_Hipblaslt_82225,2.17727
+GemmTunableOp_BFloat16_TN,tn_8192_24576_1280_ld_1280_1280_8192,Gemm_Rocblas_-621290146,2.73886
+GemmTunableOp_BFloat16_TN,tn_1152_24576_5120_ld_5120_5120_1152,Gemm_Hipblaslt_82187,1.4418
+GemmTunableOp_BFloat16_TN,tn_5120_24576_576_ld_576_576_5120,Gemm_Rocblas_-621290299,0.808489

@@ -1,6 +1,6 @@
 # AMD Instinct MI30X 系列大模型推理服务基准
 
-本仓库按 GPU 型号记录推理优化和实测结果。Qwen 和 GLM 的基准使用单机 8×MI300X，DeepSeek 同时提供 MI300X 和 MI308X 的结果。
+本仓库按 GPU 型号记录推理优化和实测结果，覆盖单机 8×MI300X 与 8×MI308X，包含固定请求基准和 KCoder 多轮实测。
 
 两机型的最高完整吞吐、同拓扑对照、延迟和验收见 [MI300X／MI308X 八卡压测报告](reports/mi30x-optimal-serving.md)。
 
@@ -42,6 +42,18 @@ DeepSeek、GLM-5.3-Flash 和 Qwen 均使用 8×MI300X、4P4D、双端 `0.95` 显
 用户体验按停测前 60 秒完成请求的用户等权统计。各报告记录启动参数、P/D 容量、正确性验收、上下文达标请求及当时的解码负载。[DeepSeek 共享 Engram](reports/vllm-mi300x-deepseek-kcoder-shared-engram-20261205.md) · [GLM 原生 GPU KV](reports/glm-5.3-flash-kcoder-4p4d-aligned-20261205.md) · [Qwen 共享 PLE](reports/qwen3.8-flash-next-fp8-kcoder-4p4d-20261205.md) · [机器可读汇总与验收](reports/kcoder-4p4d-20261205/)
 
 另有 Qwen 2P6D、6P2D 和早期 4P4D 筛选，以及 GLM 2P6D 的 TP2 算子计时。[拓扑筛选记录](reports/kcoder-layout-screening-20261205/README.md)
+
+## MI308X 三模型的 KCoder 长程实测
+
+8×MI308X，KCoder 2.0.63。DeepSeek 使用双 TP4/EP4 共置，GLM Flash 使用 4P4D，Qwen 使用四路独立 TP2。64 用户轮首个成功请求达到 131,072 输入 token 时停测。32 用户轮的阈值为 256,000 token，六轮均达标。
+
+| 模型 | 64 用户整轮输出 | 32 用户整轮输出 | 32 用户单用户解码 P50 |
+|---|---:|---:|---:|
+| DeepSeek-V4.1-Flash-1017 | 1,365.79 tok/s | 1,309.09 tok/s | 43.80 tok/s |
+| GLM-5.3-Flash | 1,488.93 tok/s | 1,212.41 tok/s | 46.42 tok/s |
+| Qwen3.8-Flash-Next-FP8 | 2,257.75 tok/s | 2,255.58 tok/s | 91.30 tok/s |
+
+[六轮完整表、三模型调优细节与逐请求回执](reports/kcoder-mi308x-20261206/README.md) · [压测结果图](reports/kcoder-mi308x-20261206/kcoder-results.png)
 
 ## Qwen 与 GLM 的 vLLM 预填充、解码分离实测
 

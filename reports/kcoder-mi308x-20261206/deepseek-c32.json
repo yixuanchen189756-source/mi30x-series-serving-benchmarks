@@ -1,0 +1,74 @@
+{
+  "model": "DeepSeek-V4.1-Flash-1017",
+  "configured_users": 32,
+  "configured_concurrency": 32,
+  "observed_users": 32,
+  "measurement_start_utc": "2026-12-06T02:47:35.434010+00:00",
+  "cutoff_utc": "2026-12-06T03:26:53.210011+00:00",
+  "cutoff_unix_s": 1796527613.2100115,
+  "elapsed_s": 2357.7760016918182,
+  "target_prompt_tokens": 256000,
+  "target_reached": true,
+  "first_crossing": {
+    "task": "session-13",
+    "request_id": "11a686b32740414d9abaa022468d2cc2",
+    "usage": {
+      "prompt_tokens": 256289,
+      "completion_tokens": 159,
+      "total_tokens": 256448,
+      "prompt_tokens_details": {
+        "cached_tokens": 256192,
+        "created_cache_tokens": 64
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 83
+      }
+    }
+  },
+  "successful_receipts": 2528,
+  "excluded_by_status": {},
+  "successful_by_route": {},
+  "total_output_tokens": 3086545,
+  "successful_output_tok_s": 1309.091702428583,
+  "peak_60s_engine_output": {
+    "output_tok_s": 1638.8633627840707,
+    "start_unix_s": 1796525936.0240607,
+    "end_unix_s": 1796525996.0240607
+  },
+  "last_60s_user_experience": {
+    "distinct_users": 23,
+    "prompt_tokens": {
+      "p50": 219390
+    },
+    "ttft_s": {
+      "p50": 1.894661851983983
+    },
+    "decode_tok_s": {
+      "p50": 43.798459146281346
+    }
+  },
+  "client": {
+    "manifest_sha256": "20c4c591a3b8e8f9c8f8d248bab66cedd0566d368a878b2e4e270ac1e594a9df",
+    "kcoder_binary_sha256": "b1084b527529b0ab4c7f53d1743938b052f6617224da4159e9afa8c469df2c53",
+    "kcoder_version_output": "kcoder 2.0.63",
+    "client_transport": "app-server",
+    "context_limit": 262144,
+    "output_limit": 32768,
+    "wire_output_limit": 32768,
+    "output_headroom_tokens": 4096
+  },
+  "mi300x_reference": {
+    "report_file": "../kcoder-4p4d-20261205/deepseek-c32.json",
+    "successful_output_tok_s": 1517.6875593128914,
+    "fraction_of_mi300x": 0.8625567854171864
+  },
+  "evidence": {
+    "request_receipts": "deepseek-c32-request-receipts.jsonl",
+    "engine_samples": "deepseek-c32-engine-samples.jsonl",
+    "original_request_receipts_sha256": "ca4c7d4e4e41becf66e4a769025cd75817845973b649a8634b97d754354e8807",
+    "original_engine_samples_sha256": "3ce7c7256d63a95fbeaa30beeea6b476c1c0ee0ab8c89ef3ef636b2b18637432",
+    "original_run_summary_sha256": "8c7c3ff420606c788dff4be5cb07ef933ac13897fddff4b49228510453883840",
+    "request_receipts_sha256": "2e485638c2441d398f03ccc1c267e43371501733e7cd9b06999946a10447807f",
+    "engine_samples_sha256": "ece137956d4d2ba5feca41c428ae7457eea68e2e40cba99583e7f5d03163dc14"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "model": "Qwen3.8-Flash-Next-FP8",
+  "configured_users": 32,
+  "configured_concurrency": 32,
+  "observed_users": 32,
+  "measurement_start_utc": "2026-12-06T05:08:39.016349+00:00",
+  "cutoff_utc": "2026-12-06T05:27:34.631664+00:00",
+  "cutoff_unix_s": 1796534854.6316638,
+  "elapsed_s": 1135.6153149604797,
+  "target_prompt_tokens": 256000,
+  "target_reached": true,
+  "first_crossing": {
+    "task": "session-01",
+    "request_id": "b8de78d06a8544aebb57bb3250dd02f5",
+    "usage": {
+      "prompt_tokens": 256741,
+      "completion_tokens": 158,
+      "total_tokens": 256899,
+      "prompt_tokens_details": {
+        "cached_tokens": 256000,
+        "created_cache_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      }
+    }
+  },
+  "successful_receipts": 3823,
+  "excluded_by_status": {},
+  "successful_by_route": {},
+  "total_output_tokens": 2561476,
+  "successful_output_tok_s": 2255.584233723672,
+  "peak_60s_engine_output": {
+    "output_tok_s": 2764.677601278092,
+    "start_unix_s": 1796533881.546494,
+    "end_unix_s": 1796533941.546494
+  },
+  "last_60s_user_experience": {
+    "distinct_users": 31,
+    "prompt_tokens": {
+      "p50": 226560
+    },
+    "ttft_s": {
+      "p50": 1.0161175479879603
+    },
+    "decode_tok_s": {
+      "p50": 91.30091597653528
+    }
+  },
+  "client": {
+    "manifest_sha256": "052618dd144f61e7a769ad4e30a97adb1e10be08176c6626cb82e8a327d6d21b",
+    "kcoder_binary_sha256": "b1084b527529b0ab4c7f53d1743938b052f6617224da4159e9afa8c469df2c53",
+    "kcoder_version_output": "kcoder 2.0.63",
+    "client_transport": "app-server",
+    "context_limit": 262144,
+    "output_limit": 32768,
+    "wire_output_limit": 32768,
+    "output_headroom_tokens": 4096,
+    "pd_route_affinity": true
+  },
+  "mi300x_reference": {
+    "report_file": "../kcoder-4p4d-20261205/qwen-c32.json",
+    "successful_output_tok_s": 1677.3368309227424,
+    "fraction_of_mi300x": 1.3447413734323248
+  },
+  "evidence": {
+    "request_receipts": "qwen-c32-request-receipts.jsonl",
+    "engine_samples": "qwen-c32-engine-samples.jsonl",
+    "original_request_receipts_sha256": "b3ed677c256e577c7bb524e32ac3b6d679c29fe0955285f4e6c6608d68646a5c",
+    "original_engine_samples_sha256": "7f06dbccc41322bd41b8f9eb5d3707374b6294db372b58edb365d2f34487c92c",
+    "original_run_summary_sha256": "cadbf566d1ba1e0aaad450d2db89a752098cb1f26df3dc4053c27c6053fce45c",
+    "request_receipts_sha256": "93b04741facb60b14e7d5eddc2148d015307265898388344623a8416051e0971",
+    "engine_samples_sha256": "b88b7e311cb401d99fcae371bfad13ab8b71342e37248e6a97aa38efff60dba9"
+  }
+}

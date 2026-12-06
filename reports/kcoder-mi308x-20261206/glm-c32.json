@@ -1,0 +1,78 @@
+{
+  "model": "GLM-5.3-Flash",
+  "configured_users": 32,
+  "configured_concurrency": 32,
+  "observed_users": 32,
+  "measurement_start_utc": "2026-12-06T03:59:37.722131+00:00",
+  "cutoff_utc": "2026-12-06T04:46:16.248558+00:00",
+  "cutoff_unix_s": 1796532376.2485576,
+  "elapsed_s": 2798.5264270305634,
+  "target_prompt_tokens": 256000,
+  "target_reached": true,
+  "first_crossing": {
+    "task": "session-21",
+    "request_id": "72f4c0f2df854e5690f55243e508f82c",
+    "usage": {
+      "prompt_tokens": 257903,
+      "completion_tokens": 4241,
+      "total_tokens": 262144,
+      "prompt_tokens_details": {
+        "cached_tokens": 251136,
+        "created_cache_tokens": 5760
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 2339
+      }
+    }
+  },
+  "successful_receipts": 2744,
+  "excluded_by_status": {},
+  "successful_by_route": {
+    "pd": 2343,
+    "prefill-local": 401
+  },
+  "total_output_tokens": 3392958,
+  "successful_output_tok_s": 1212.4087760000791,
+  "peak_60s_engine_output": {
+    "output_tok_s": 1529.856334711464,
+    "start_unix_s": 1796529946.355597,
+    "end_unix_s": 1796530006.355597
+  },
+  "last_60s_user_experience": {
+    "distinct_users": 27,
+    "prompt_tokens": {
+      "p50": 221634
+    },
+    "ttft_s": {
+      "p50": 2.240025039995089
+    },
+    "decode_tok_s": {
+      "p50": 46.41721838715711
+    }
+  },
+  "client": {
+    "manifest_sha256": "877da568d71970713a95fd1d4557382730d7b6f6acf725c8e421cee11a53c231",
+    "kcoder_binary_sha256": "b1084b527529b0ab4c7f53d1743938b052f6617224da4159e9afa8c469df2c53",
+    "kcoder_version_output": "kcoder 2.0.63",
+    "client_transport": "app-server",
+    "context_limit": 262144,
+    "output_limit": 32768,
+    "wire_output_limit": 32768,
+    "output_headroom_tokens": 4096,
+    "pd_route_affinity": true
+  },
+  "mi300x_reference": {
+    "report_file": "../kcoder-4p4d-20261205/glm-c32.json",
+    "successful_output_tok_s": 1310.8718874510039,
+    "fraction_of_mi300x": 0.9248873117247279
+  },
+  "evidence": {
+    "request_receipts": "glm-c32-request-receipts.jsonl",
+    "engine_samples": "glm-c32-engine-samples.jsonl",
+    "original_request_receipts_sha256": "2a90e91be08ce71f7718bdd75ad42e2e15a280d13fc005fe297f428066d089c9",
+    "original_engine_samples_sha256": "53dae3a81069069b400b227ba1532db38c522b107da671e0c853335abb23c22f",
+    "original_run_summary_sha256": "48fcdd81748fcb61355662f5926cf33c6d9b4d9e572aed4bba115d6f480e4aa0",
+    "request_receipts_sha256": "5b2d1db24f45efb1f6fcc148bd621f32129e773b7521a21374398dbfc4e2439d",
+    "engine_samples_sha256": "a8c24d7106b9efc6c60a57c9fb3a36d790e383d54a5587078eceb509251befee"
+  }
+}
