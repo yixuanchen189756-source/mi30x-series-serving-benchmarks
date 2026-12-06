@@ -1,0 +1,748 @@
+{
+  "schema_version": 1,
+  "model": "GLM-5.3",
+  "hardware": {
+    "gpu": "AMD Instinct MI300X",
+    "architecture": "gfx942",
+    "gpu_count": 8
+  },
+  "deployment": {
+    "tensor_parallel_size": 8,
+    "pipeline_parallel_size": 1,
+    "data_parallel_size": 1,
+    "decode_context_parallel_size": 1,
+    "expert_parallel_enabled": false,
+    "prefill_decode_disaggregated": false
+  },
+  "benchmark_workload": {
+    "client": "vllm bench serve",
+    "backend": "openai",
+    "dataset": "random",
+    "input_tokens_per_request": 8192,
+    "output_tokens_per_request": 1024,
+    "requests": 128,
+    "max_concurrency": 128,
+    "request_rate": "unlimited",
+    "prefix_caching": false,
+    "fixed_prefix_tokens": 0,
+    "seed": 0,
+    "warmup_requests": 1,
+    "ignore_eos": true
+  },
+  "amd_published_reference": {
+    "url": "https://rocm.blogs.amd.com/artificial-intelligence/glm53-mi300x-vllm/README.html#throughput-performance-dp8ep8-versus-tp8",
+    "vllm_version": "0.28.0",
+    "rocm_version": "7.2.3",
+    "gpu_count": 8,
+    "tensor_parallel_size": 8,
+    "requests": 128,
+    "max_concurrency": 128,
+    "input_tokens_per_request": 8192,
+    "output_tokens_per_request": 1024,
+    "output_tokens_per_s": 1531.9,
+    "tpot_p50_ms": 66.4,
+    "source_type": "published result"
+  },
+  "source_labels": "Paths relative to the experiment archive; raw receipts are identified by SHA-256.",
+  "measurement_notes": {
+    "benchmark_output_rate": "Completed output tokens divided by total benchmark elapsed seconds.",
+    "kernel_group_share": "Sum of GPU kernel durations in the group across all eight ranks, divided by the sum of all observed GPU kernel durations across those ranks.",
+    "kernel_symbols": "Selected kernel symbols from each rank's reported 30 longest cumulative kernels. They are subsets of the total and overlap the reported kernel groups.",
+    "profile_scope": "Profiles used separate workloads on the best combined configuration. Kernel shares use GPU event duration. End-to-end serving throughput is reported under runs.",
+    "qh8_comparison": "The QH8 run also lowers native HIP QuickReduce eligibility to 1 MiB while leaving INT4 at 16 MiB. The end-to-end result reflects both settings.",
+    "decode_context_bounds": "The fixed input length and output cap give the configured per-request context bounds. Capture receipts record cohort counts and aggregate output counters."
+  },
+  "runs": [
+    {
+      "id": "baseline-8k-budget",
+      "label": "vLLM 0.34 TP8, 8K scheduler budget",
+      "source_label": "baseline",
+      "source_files": {
+        "result.json": {
+          "sha256": "d349249cc3ca96f3c979fae204799cdad5c04331fa9bfd72ad5febfc2c7f8caf"
+        },
+        "launch.json": {
+          "sha256": "a0ddb62cf8eccdf25f5aae206680fddb88df685dc28871489f5f0393ec061d1d"
+        },
+        "version.json": {
+          "sha256": "f67e2cd65d2fb86a02950a6005b15b0b26e9bf499b56d34e116b7c73b422e76b"
+        }
+      },
+      "config": {
+        "vllm_version": "0.34.0",
+        "local_container_image_id": "sha256:73a952e9131fa1fbdaa8a1b17b6726bcc17d11d86c1deb16554f663cccf51597",
+        "max_num_batched_tokens": 8192,
+        "max_num_seqs": 128,
+        "max_model_len": 202752,
+        "gpu_memory_utilization": 0.9,
+        "kv_cache_dtype_cli": "fp8_e4m3",
+        "linear_backend_cli": "aiter",
+        "moe_backend_cli": "aiter",
+        "speculative": null,
+        "tp_sharded_prefill_indexer": false,
+        "native_qh8_pure_prefill": false,
+        "native_qh8_mixed_prefill": false
+      },
+      "metrics": {
+        "completed_requests": 128,
+        "failed_requests": 0,
+        "duration_s": 140.82574191800086,
+        "total_input_tokens": 1048576,
+        "total_output_tokens": 131072,
+        "output_tokens_per_s": 930.7389275202243,
+        "percent_of_amd_reference": 60.75715957439939,
+        "ttft_p50_ms": 44401.03904100397,
+        "ttft_p99_ms": 85713.3718646007,
+        "tpot_p50_ms": 91.90824076343759,
+        "tpot_p99_ms": 129.5654450827089
+      },
+      "correctness_checks": [
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 50000,
+          "passed": true,
+          "source_file": "recall50k.json"
+        }
+      ]
+    },
+    {
+      "id": "baseline-16k-budget",
+      "label": "vLLM 0.34 TP8, 16K scheduler budget",
+      "source_label": "batch16k",
+      "source_files": {
+        "result.json": {
+          "sha256": "9cf1e540f07e75dfe91d5500a7e4522a3c5965443ec36718c22c3039f4a83893"
+        },
+        "launch.json": {
+          "sha256": "96820ffa4fd841bde1314fa0ce459e552bb61c44fd490bfdca20e6dc5d6809f5"
+        },
+        "version.json": {
+          "sha256": "f67e2cd65d2fb86a02950a6005b15b0b26e9bf499b56d34e116b7c73b422e76b"
+        }
+      },
+      "config": {
+        "vllm_version": "0.34.0",
+        "local_container_image_id": "sha256:73a952e9131fa1fbdaa8a1b17b6726bcc17d11d86c1deb16554f663cccf51597",
+        "max_num_batched_tokens": 16384,
+        "max_num_seqs": 128,
+        "max_model_len": 202752,
+        "gpu_memory_utilization": 0.9,
+        "kv_cache_dtype_cli": "fp8_e4m3",
+        "linear_backend_cli": "aiter",
+        "moe_backend_cli": "aiter",
+        "speculative": null,
+        "tp_sharded_prefill_indexer": false,
+        "native_qh8_pure_prefill": false,
+        "native_qh8_mixed_prefill": false
+      },
+      "metrics": {
+        "completed_requests": 128,
+        "failed_requests": 0,
+        "duration_s": 137.02617802000168,
+        "total_input_tokens": 1048576,
+        "total_output_tokens": 131072,
+        "output_tokens_per_s": 956.5471495590241,
+        "percent_of_amd_reference": 62.44187933670762,
+        "ttft_p50_ms": 42597.81764700165,
+        "ttft_p99_ms": 82005.38482549899,
+        "tpot_p50_ms": 91.1321679027366,
+        "tpot_p99_ms": 128.53911416870997
+      },
+      "correctness_checks": [
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 50000,
+          "passed": true,
+          "source_file": "recall50k.json"
+        }
+      ]
+    },
+    {
+      "id": "mtp5-16k-budget",
+      "label": "16K scheduler budget with MTP5",
+      "source_label": "batch16k-mtp5",
+      "source_files": {
+        "result.json": {
+          "sha256": "1bf79dff0ce847328b6c960adbe6d1ca89c7395889d3acb237a8d995d0862565"
+        },
+        "launch.json": {
+          "sha256": "dd2456631a4ad885fead62c14f40f14898c1ecdc89c9430b488dd0fe073fd8d3"
+        },
+        "version.json": {
+          "sha256": "f67e2cd65d2fb86a02950a6005b15b0b26e9bf499b56d34e116b7c73b422e76b"
+        }
+      },
+      "config": {
+        "vllm_version": "0.34.0",
+        "local_container_image_id": "sha256:73a952e9131fa1fbdaa8a1b17b6726bcc17d11d86c1deb16554f663cccf51597",
+        "max_num_batched_tokens": 16384,
+        "max_num_seqs": 128,
+        "max_model_len": 202752,
+        "gpu_memory_utilization": 0.9,
+        "kv_cache_dtype_cli": "fp8_e4m3",
+        "linear_backend_cli": "aiter",
+        "moe_backend_cli": "aiter",
+        "speculative": {
+          "method": "mtp",
+          "num_speculative_tokens": 5
+        },
+        "tp_sharded_prefill_indexer": false,
+        "native_qh8_pure_prefill": false,
+        "native_qh8_mixed_prefill": false
+      },
+      "metrics": {
+        "completed_requests": 128,
+        "failed_requests": 0,
+        "duration_s": 228.75306164799986,
+        "total_input_tokens": 1048576,
+        "total_output_tokens": 131072,
+        "output_tokens_per_s": 572.9846807545277,
+        "percent_of_amd_reference": 37.40353030579853,
+        "ttft_p50_ms": 43922.073002002435,
+        "ttft_p99_ms": 86287.1262553308,
+        "tpot_p50_ms": 155.83048351466493,
+        "tpot_p99_ms": 215.56977869019482,
+        "speculative": {
+          "verify_steps": 96479,
+          "draft_tokens": 482395,
+          "accepted_draft_tokens": 34588,
+          "draft_token_acceptance_rate_percent": 7.170057732770863,
+          "mean_emitted_tokens_per_verify_step": 1.3585028866385431,
+          "per_position_acceptance_fractions": [
+            0.14367893531234777,
+            0.08493039936151908,
+            0.05689320992133003,
+            0.0407031582002301,
+            0.03229718384311612
+          ]
+        }
+      },
+      "correctness_checks": [
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 50000,
+          "passed": true,
+          "source_file": "recall50k.json"
+        }
+      ]
+    },
+    {
+      "id": "native-hip-int4",
+      "label": "Native HIP QuickReduce, INT4 at 16 MiB and above",
+      "source_label": "comm-native-hip/int4-min16mib.retry.1UEcmG5r",
+      "source_files": {
+        "result.json": {
+          "sha256": "86f488a73864784f308e98db475f168f0588812fbca5822ec38d2c570f4dc87f"
+        },
+        "launch.json": {
+          "sha256": "613b6a98f83d8b165ae2c76da11f6652ab1915132a31fd000c61958752cd2778"
+        },
+        "version.json": {
+          "sha256": "f67e2cd65d2fb86a02950a6005b15b0b26e9bf499b56d34e116b7c73b422e76b"
+        }
+      },
+      "config": {
+        "vllm_version": "0.34.0",
+        "local_container_image_id": "sha256:945891b7369c57cb5cf1952e48799336fc040b5d52ea826383d6876b6a7a85c0",
+        "max_num_batched_tokens": 16384,
+        "max_num_seqs": 128,
+        "max_model_len": 202752,
+        "gpu_memory_utilization": 0.9,
+        "kv_cache_dtype_cli": "fp8_e4m3",
+        "linear_backend_cli": "aiter",
+        "moe_backend_cli": "aiter",
+        "speculative": null,
+        "tp_sharded_prefill_indexer": false,
+        "native_qh8_pure_prefill": false,
+        "native_qh8_mixed_prefill": false,
+        "native_hip_quickreduce": {
+          "quantization": "INT4",
+          "minimum_eligible_mib": 16,
+          "minimum_int4_mib": 16,
+          "maximum_eligible_mib": 256,
+          "cast_bfloat16_to_float16": false
+        }
+      },
+      "metrics": {
+        "completed_requests": 128,
+        "failed_requests": 0,
+        "duration_s": 130.0850072280009,
+        "total_input_tokens": 1048576,
+        "total_output_tokens": 131072,
+        "output_tokens_per_s": 1007.5872907495726,
+        "percent_of_amd_reference": 65.77369872377913,
+        "ttft_p50_ms": 38707.827844998974,
+        "ttft_p99_ms": 74659.796658368,
+        "tpot_p50_ms": 88.14950670137101,
+        "tpot_p99_ms": 121.97581707555277
+      },
+      "correctness_checks": [
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 50000,
+          "passed": true,
+          "source_file": "recall50k.json"
+        }
+      ]
+    },
+    {
+      "id": "stock-rocm-v028",
+      "label": "Local stock vLLM 0.28 ROCm reference attempt",
+      "source_label": "rocm-v028-reference/run.3yFAmH2l",
+      "source_files": {
+        "result.json": {
+          "sha256": "cfa9fa443056af2a91004bde6fd16f086b931e8e39f241faeab70f63be47a9e3"
+        },
+        "launch.json": {
+          "sha256": "b9f3318bf49dadb8ea342052416cf063f567906366270825ebd41b910a617425"
+        },
+        "version.json": {
+          "sha256": "323e57d99e31d99b620823335fe43528db1032186536150236edbd8dc3f32afd"
+        }
+      },
+      "config": {
+        "vllm_version": "0.28.0",
+        "local_container_image_id": "sha256:f4095d012baaef22a441476d09a8d91d199e1a66eb0375f32bf1da4303e4d68a",
+        "max_num_batched_tokens": 16384,
+        "max_num_seqs": 128,
+        "max_model_len": 202752,
+        "gpu_memory_utilization": 0.9,
+        "kv_cache_dtype_cli": "fp8",
+        "linear_backend_cli": null,
+        "moe_backend_cli": null,
+        "speculative": null,
+        "tp_sharded_prefill_indexer": false,
+        "native_qh8_pure_prefill": false,
+        "native_qh8_mixed_prefill": false
+      },
+      "metrics": {
+        "completed_requests": 128,
+        "failed_requests": 0,
+        "duration_s": 148.4305170410007,
+        "total_input_tokens": 1048576,
+        "total_output_tokens": 131072,
+        "output_tokens_per_s": 883.0529099605185,
+        "percent_of_amd_reference": 57.64429205303991,
+        "ttft_p50_ms": 42775.24153699778,
+        "ttft_p99_ms": 83055.30488958335,
+        "tpot_p50_ms": 101.90056271651902,
+        "tpot_p99_ms": 139.48510313690855
+      },
+      "correctness_checks": [
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 50000,
+          "passed": true,
+          "source_file": "recall50k.json"
+        }
+      ]
+    },
+    {
+      "id": "best-combined",
+      "label": "TP-sharded prefill indexer, native HIP INT4, and tuned AITER MoE table",
+      "source_label": "tp8-shard-hip-int4.t7Ouj5YQ",
+      "source_files": {
+        "result.json": {
+          "sha256": "a60dd92ec5d6ca131d834caae92a10b393ac47adc104df202de0280467b84364"
+        },
+        "launch.json": {
+          "sha256": "28a9c3c80c200a69f462d6a062f9da2c211c06d0e462d61e3da752c44f6bbc99"
+        },
+        "version.json": {
+          "sha256": "f67e2cd65d2fb86a02950a6005b15b0b26e9bf499b56d34e116b7c73b422e76b"
+        }
+      },
+      "config": {
+        "vllm_version": "0.34.0",
+        "local_container_image_id": "sha256:58d9b9ee7c06da20c416788be70f924aa9da776e2f5ecf0ae008df9e5c2ee817",
+        "max_num_batched_tokens": 16384,
+        "max_num_seqs": 128,
+        "max_model_len": 202752,
+        "gpu_memory_utilization": 0.9,
+        "kv_cache_dtype_cli": "fp8_e4m3",
+        "linear_backend_cli": "aiter",
+        "moe_backend_cli": "aiter",
+        "speculative": null,
+        "tp_sharded_prefill_indexer": true,
+        "native_qh8_pure_prefill": false,
+        "native_qh8_mixed_prefill": false,
+        "native_hip_quickreduce": {
+          "quantization": "INT4",
+          "minimum_eligible_mib": 16,
+          "minimum_int4_mib": 16,
+          "maximum_eligible_mib": 256,
+          "cast_bfloat16_to_float16": false
+        },
+        "aiter_moe_table_sha256": "4b61ac7d1dc6e1200705f3a47785eaf04fadc4abb8b35cbcf1c3514eeb521607"
+      },
+      "metrics": {
+        "completed_requests": 128,
+        "failed_requests": 0,
+        "duration_s": 119.64341861300636,
+        "total_input_tokens": 1048576,
+        "total_output_tokens": 131072,
+        "output_tokens_per_s": 1095.5220230204225,
+        "percent_of_amd_reference": 71.51393844379022,
+        "ttft_p50_ms": 33278.283814499446,
+        "ttft_p99_ms": 64994.33404805124,
+        "tpot_p50_ms": 83.25813919697295,
+        "tpot_p99_ms": 112.2188314896482
+      },
+      "correctness_checks": [
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 50000,
+          "passed": true,
+          "source_file": "recall50k.json"
+        },
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 8192,
+          "passed": true,
+          "source_file": "recall8k.json"
+        },
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 8197,
+          "passed": true,
+          "source_file": "recall8k.json"
+        }
+      ]
+    },
+    {
+      "id": "qh8-combined",
+      "label": "Pure and mixed native QH8 plus 1 MiB QuickReduce eligibility threshold",
+      "source_label": "tp8-shard-hip-int4.5BQbqpXT",
+      "source_files": {
+        "result.json": {
+          "sha256": "907ecdbd1f57db72f1133c6eb7cb1436af98853cfa603f23e83688e76b6d57ae"
+        },
+        "launch.json": {
+          "sha256": "b2f414739cb63145267a8fb6114e513e9cf5abfee9e51aaf9f7419e5eedf4a07"
+        },
+        "version.json": {
+          "sha256": "f67e2cd65d2fb86a02950a6005b15b0b26e9bf499b56d34e116b7c73b422e76b"
+        }
+      },
+      "config": {
+        "vllm_version": "0.34.0",
+        "local_container_image_id": "sha256:a86b9152ade1e2bb250d348dc418f2cd7b70ace4216295537afe92f2af69367b",
+        "max_num_batched_tokens": 16384,
+        "max_num_seqs": 128,
+        "max_model_len": 202752,
+        "gpu_memory_utilization": 0.9,
+        "kv_cache_dtype_cli": "fp8_e4m3",
+        "linear_backend_cli": "aiter",
+        "moe_backend_cli": "aiter",
+        "speculative": null,
+        "tp_sharded_prefill_indexer": true,
+        "native_qh8_pure_prefill": true,
+        "native_qh8_mixed_prefill": true,
+        "native_hip_quickreduce": {
+          "quantization": "INT4",
+          "minimum_eligible_mib": 1,
+          "minimum_int4_mib": 16.0,
+          "maximum_eligible_mib": 256,
+          "cast_bfloat16_to_float16": false
+        },
+        "aiter_moe_table_sha256": "4b61ac7d1dc6e1200705f3a47785eaf04fadc4abb8b35cbcf1c3514eeb521607"
+      },
+      "metrics": {
+        "completed_requests": 128,
+        "failed_requests": 0,
+        "duration_s": 127.64923812299821,
+        "total_input_tokens": 1048576,
+        "total_output_tokens": 131072,
+        "output_tokens_per_s": 1026.8138057643848,
+        "percent_of_amd_reference": 67.0287751004886,
+        "ttft_p50_ms": 36433.248431498214,
+        "ttft_p99_ms": 70824.71445280993,
+        "tpot_p50_ms": 87.99967767301989,
+        "tpot_p99_ms": 119.79214082095035
+      },
+      "correctness_checks": [
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 50000,
+          "passed": true,
+          "source_file": "recall50k.json"
+        },
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 8192,
+          "passed": true,
+          "source_file": "recall8k.json"
+        },
+        {
+          "kind": "cold_exact_recall",
+          "input_tokens": 8197,
+          "passed": true,
+          "source_file": "recall8k.json"
+        },
+        {
+          "kind": "exact_recall_while_companion_decodes",
+          "input_tokens": 8197,
+          "companion_output_tokens": 128,
+          "dispatch": {
+            "query_rows": 8198,
+            "decode_rows": 1,
+            "prefill_requests": 1
+          },
+          "passed": true,
+          "source_file": "recall-mixed.json"
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "prefill-only",
+      "configuration_run_id": "best-combined",
+      "source_label": "tp8-shard-hip-int4-profile.kErZ8zpR",
+      "profile_summary_sha256": "6cbe98295a6ec0680bcd85c4a6b5cddb712721a88c0e8182b839a3f7e01f5653",
+      "workload": {
+        "requests": 16,
+        "input_tokens_per_request": 8192,
+        "output_tokens_per_request": 1
+      },
+      "tp_ranks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "gpu_kernel_events": 168800,
+      "gpu_kernel_duration_sum_ms": 63506.053927000015,
+      "reported_symbol_groups": {
+        "moe": {
+          "duration_sum_ms": 15426.06983200001,
+          "share_percent": 24.29070754377563
+        },
+        "attention": {
+          "duration_sum_ms": 14833.062145999995,
+          "share_percent": 23.356926196438764
+        },
+        "custom_collective": {
+          "duration_sum_ms": 12497.374862999997,
+          "share_percent": 19.679029147938692
+        },
+        "other": {
+          "duration_sum_ms": 9064.222220000012,
+          "share_percent": 14.273004949133359
+        },
+        "gemm": {
+          "duration_sum_ms": 8222.081135999997,
+          "share_percent": 12.946924942701132
+        },
+        "norm_quantization": {
+          "duration_sum_ms": 2116.9470150000016,
+          "share_percent": 3.333457023535779
+        },
+        "rccl": {
+          "duration_sum_ms": 924.7386849999997,
+          "share_percent": 1.4561425688060914
+        },
+        "sparse_indexer": {
+          "duration_sum_ms": 421.5580300000004,
+          "share_percent": 0.6638076276705522
+        }
+      },
+      "selected_symbols_from_rank_top_30": {
+        "persistent_fp8_qh16_mla": {
+          "duration_sum_ms": 14547.222435999996,
+          "share_percent": 22.906827832070903,
+          "ranks_present_in_source_top_30": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "quickreduce_int4": {
+          "duration_sum_ms": 12495.858289999998,
+          "share_percent": 19.676641071674748,
+          "ranks_present_in_source_top_30": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "float8_tensor_copy": {
+          "duration_sum_ms": 1639.086196,
+          "share_percent": 2.5809920387812535,
+          "ranks_present_in_source_top_30": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "sparse_index_to_global_indirection": {
+          "duration_sum_ms": 514.4283950000001,
+          "share_percent": 0.8100462289647752,
+          "ranks_present_in_source_top_30": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    },
+    {
+      "id": "steady-decode",
+      "configuration_run_id": "best-combined",
+      "source_label": "tp8-shard-hip-int4-decode-profile.vedXqn1f",
+      "profile_summary_sha256": "81aecddba03dc9c633499d586238396b166f9b27d75103a7d404b106c1a2b048",
+      "workload": {
+        "submitted_requests": 128,
+        "input_tokens_per_request": 8192,
+        "output_token_limit_per_request": 1024,
+        "running_requests_before": 128,
+        "running_requests_after": 128,
+        "waiting_requests_before": 0,
+        "waiting_requests_after": 0,
+        "counter_interval_nominal_s": 5,
+        "output_counter_delta": 11136,
+        "configured_prompt_plus_output_token_limit": 9216,
+        "generation_token_counter_before": 8851,
+        "generation_token_counter_after": 19987
+      },
+      "tp_ranks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "gpu_kernel_events": 1461600,
+      "gpu_kernel_duration_sum_ms": 39034.38041000006,
+      "reported_symbol_groups": {
+        "moe": {
+          "duration_sum_ms": 15309.890306000008,
+          "share_percent": 39.22155326968589
+        },
+        "other": {
+          "duration_sum_ms": 13696.58689800005,
+          "share_percent": 35.08852133462115
+        },
+        "attention": {
+          "duration_sum_ms": 4495.644565000002,
+          "share_percent": 11.517140832721608
+        },
+        "gemm": {
+          "duration_sum_ms": 3230.204657,
+          "share_percent": 8.275280978130926
+        },
+        "norm_quantization": {
+          "duration_sum_ms": 1344.7582029999985,
+          "share_percent": 3.4450609664486698
+        },
+        "sparse_indexer": {
+          "duration_sum_ms": 798.3147320000003,
+          "share_percent": 2.045157944393766
+        },
+        "custom_collective": {
+          "duration_sum_ms": 158.98104899999998,
+          "share_percent": 0.40728467399797963
+        }
+      },
+      "selected_symbols_from_rank_top_30": {
+        "aiter_two_stage_allreduce": {
+          "duration_sum_ms": 5802.790896000013,
+          "share_percent": 14.865846044051514,
+          "ranks_present_in_source_top_30": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "persistent_fp8_qh16_mla": {
+          "duration_sum_ms": 3843.1904690000006,
+          "share_percent": 9.845655108734425,
+          "ranks_present_in_source_top_30": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "sparse_decode_topk_kernels": {
+          "duration_sum_ms": 1127.5737760000004,
+          "share_percent": 2.8886683076725146,
+          "ranks_present_in_source_top_30": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "float8_tensor_copy": {
+          "duration_sum_ms": 651.0464860000019,
+          "share_percent": 1.6678796465108303,
+          "ranks_present_in_source_top_30": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        "sparse_index_to_global_indirection": {
+          "duration_sum_ms": 155.1898659999994,
+          "share_percent": 0.3975722539206538,
+          "ranks_present_in_source_top_30": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        }
+      }
+    }
+  ]
+}
