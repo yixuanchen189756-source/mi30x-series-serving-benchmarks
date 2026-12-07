@@ -1,0 +1,521 @@
+{
+  "as_of_date_utc": "2026-12-07",
+  "kcoder": [
+    {
+      "platform": "MI300X",
+      "gpu_count": 8,
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "users": 32,
+      "target_input_tokens": 256000,
+      "first_input": 256145,
+      "elapsed_s": 1606.157473564148,
+      "successful_requests": 3328,
+      "output_tokens": 2716434,
+      "output_tok_s": 1691.262559686685,
+      "tail_user_metrics": {
+        "samples": 29,
+        "input_p50": 210656,
+        "ttft_p50_s": 1.758749518005061,
+        "decode_p50_tok_s": 63.875525049864216
+      },
+      "source_summary_sha256": "de0b0ae6d084b4e20d6a9d8323d427bb3fba46985a76297f55691f5ff5d0661c"
+    },
+    {
+      "platform": "MI308X",
+      "gpu_count": 8,
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "users": 32,
+      "target_input_tokens": 256000,
+      "first_input": 256289,
+      "elapsed_s": 2357.7760016918182,
+      "successful_requests": 2528,
+      "output_tokens": 3086545,
+      "output_tok_s": 1309.091702428583,
+      "tail_user_metrics": {
+        "samples": 23,
+        "input_p50": 219390,
+        "ttft_p50_s": 1.894661851983983,
+        "decode_p50_tok_s": 43.798459146281346
+      },
+      "source_summary_sha256": "1d21f9f6217d9cdb51b78aeed011429201e77eaf00b03584ba0981a3eff01588",
+      "source_summary": "reports/kcoder-mi308x-20261206/deepseek-c32.json"
+    },
+    {
+      "platform": "MI300X",
+      "gpu_count": 8,
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "users": 64,
+      "target_input_tokens": 131072,
+      "first_input": 131627,
+      "elapsed_s": 477.32384634017944,
+      "successful_requests": 1576,
+      "output_tokens": 941053,
+      "output_tok_s": 1971.5189325138592,
+      "tail_user_metrics": {
+        "samples": 44,
+        "input_p50": 84479.5,
+        "ttft_p50_s": 0.9512724810047075,
+        "decode_p50_tok_s": 40.52854126380852
+      },
+      "source_summary_sha256": "8f80ee9975b5aceb6f7888ed550d71d44efd44c13bbfd8c29f3a7eab3f9be20b"
+    },
+    {
+      "platform": "MI308X",
+      "gpu_count": 8,
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "users": 64,
+      "target_input_tokens": 131072,
+      "first_input": 131752,
+      "elapsed_s": 565.6053168773651,
+      "successful_requests": 1363,
+      "output_tokens": 772498,
+      "output_tok_s": 1365.7898484138427,
+      "tail_user_metrics": {
+        "samples": 46,
+        "input_p50": 91631.5,
+        "ttft_p50_s": 1.9066053904825822,
+        "decode_p50_tok_s": 27.547819682785654
+      },
+      "source_summary_sha256": "5ebb97174a61bb91bbdabc8edf457e92191c222d3f11a5fa3bb9290e6f2527da",
+      "source_summary": "reports/kcoder-mi308x-20261206/deepseek-c64.json"
+    },
+    {
+      "platform": "MI300X",
+      "gpu_count": 8,
+      "model": "GLM-5.3-Flash",
+      "users": 32,
+      "target_input_tokens": 256000,
+      "first_input": 256816,
+      "elapsed_s": 2620.2049436569214,
+      "successful_requests": 2893,
+      "output_tokens": 3434753,
+      "output_tok_s": 1310.8718874510039,
+      "tail_user_metrics": {
+        "samples": 25,
+        "input_p50": 236655,
+        "ttft_p50_s": 1.9552797670476139,
+        "decode_p50_tok_s": 50.181586322175946
+      },
+      "source_summary_sha256": "97cae01b96e94274c63b31400b7dc1acf5d4853526cb12a24c40db1f7a0330f2",
+      "source_summary": "reports/kcoder-4p4d-20261205/glm-c32.json"
+    },
+    {
+      "platform": "MI308X",
+      "gpu_count": 8,
+      "model": "GLM-5.3-Flash",
+      "users": 32,
+      "target_input_tokens": 256000,
+      "first_input": 257903,
+      "elapsed_s": 2798.5264270305634,
+      "successful_requests": 2744,
+      "output_tokens": 3392958,
+      "output_tok_s": 1212.4087760000791,
+      "tail_user_metrics": {
+        "samples": 27,
+        "input_p50": 221634,
+        "ttft_p50_s": 2.240025039995089,
+        "decode_p50_tok_s": 46.41721838715711
+      },
+      "source_summary_sha256": "192dae8ce7196268212a721cac4b390d1ad24e3e3dd194352b77067f876d9f53",
+      "source_summary": "reports/kcoder-mi308x-20261206/glm-c32.json"
+    },
+    {
+      "platform": "MI300X",
+      "gpu_count": 8,
+      "model": "GLM-5.3-Flash",
+      "users": 64,
+      "target_input_tokens": 131072,
+      "first_input": 131404,
+      "elapsed_s": 1193.8479435443878,
+      "successful_requests": 2165,
+      "output_tokens": 2193446,
+      "output_tok_s": 1837.2909312788431,
+      "tail_user_metrics": {
+        "samples": 45,
+        "input_p50": 100679,
+        "ttft_p50_s": 1.5554921850562096,
+        "decode_p50_tok_s": 35.03569408730689
+      },
+      "source_summary_sha256": "e0d8440df4676804d3963b5e96b2a7fb35f8771193a3e76f812e9c93581e60b0",
+      "source_summary": "reports/kcoder-4p4d-20261205/glm-c64.json"
+    },
+    {
+      "platform": "MI308X",
+      "gpu_count": 8,
+      "model": "GLM-5.3-Flash",
+      "users": 64,
+      "target_input_tokens": 131072,
+      "first_input": 131141,
+      "elapsed_s": 1386.2844438552856,
+      "successful_requests": 2194,
+      "output_tokens": 2064078,
+      "output_tok_s": 1488.9281987899658,
+      "tail_user_metrics": {
+        "samples": 39,
+        "input_p50": 103564,
+        "ttft_p50_s": 1.7640040339902043,
+        "decode_p50_tok_s": 30.270705130293557
+      },
+      "source_summary_sha256": "e97ccace385edb3008ab7ed32db28bbf70d0989ecf8cb98fcc0e3df4394fee93",
+      "source_summary": "reports/kcoder-mi308x-20261206/glm-c64.json"
+    }
+  ],
+  "kcoder_first_64ki": [
+    {
+      "platform": "MI300X",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "users": 32,
+      "checkpoint_elapsed_s": 42.38001465797424,
+      "first_input": 69135,
+      "complete_requests": 243,
+      "output_tokens": 52017,
+      "output_tok_s": 1227.3945731213298,
+      "tail_user_metrics": {
+        "samples": 32,
+        "input_p50": 38803.5,
+        "ttft_p50_s": 1.041982796501543,
+        "decode_p50_tok_s": 61.64069006490375
+      },
+      "all_requests_at_most_64ki": {
+        "samples": 547,
+        "input_p50": 42034,
+        "ttft_p50_s": 1.0219790849951096,
+        "decode_p50_tok_s": 64.26244890657328
+      },
+      "gpu_count": 8
+    },
+    {
+      "platform": "MI308X",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "users": 32,
+      "checkpoint_elapsed_s": 85.16195106506348,
+      "first_input": 65792,
+      "complete_requests": 267,
+      "output_tokens": 72444,
+      "output_tok_s": 850.6615817743889,
+      "tail_user_metrics": {
+        "samples": 32,
+        "input_p50": 43180.5,
+        "ttft_p50_s": 1.7536323289677966,
+        "decode_p50_tok_s": 43.17840549941714
+      },
+      "all_requests_at_most_64ki": {
+        "samples": 480,
+        "input_p50": 38363.0,
+        "ttft_p50_s": 1.6108797539782245,
+        "decode_p50_tok_s": 43.440383199657234
+      },
+      "gpu_count": 8
+    },
+    {
+      "platform": "MI300X",
+      "model": "GLM-5.3-Flash",
+      "users": 32,
+      "checkpoint_elapsed_s": 135.96605491638184,
+      "first_input": 66630,
+      "complete_requests": 349,
+      "output_tokens": 88982,
+      "output_tok_s": 654.4427581922804,
+      "tail_user_metrics": {
+        "samples": 29,
+        "input_p50": 51600,
+        "ttft_p50_s": 1.5203065109672025,
+        "decode_p50_tok_s": 45.00368790909823
+      },
+      "all_requests_at_most_64ki": {
+        "samples": 517,
+        "input_p50": 40551,
+        "ttft_p50_s": 1.5762233490822837,
+        "decode_p50_tok_s": 47.552777254026374
+      },
+      "gpu_count": 8
+    },
+    {
+      "platform": "MI308X",
+      "model": "GLM-5.3-Flash",
+      "users": 32,
+      "checkpoint_elapsed_s": 121.94766473770142,
+      "first_input": 69105,
+      "complete_requests": 266,
+      "output_tokens": 46708,
+      "output_tok_s": 383.0167646134492,
+      "tail_user_metrics": {
+        "samples": 32,
+        "input_p50": 44361.0,
+        "ttft_p50_s": 12.997406270500505,
+        "decode_p50_tok_s": 75.62223625329554
+      },
+      "all_requests_at_most_64ki": {
+        "samples": 549,
+        "input_p50": 44035,
+        "ttft_p50_s": 2.8230160690145567,
+        "decode_p50_tok_s": 55.8254406275439
+      },
+      "gpu_count": 8
+    },
+    {
+      "platform": "MI300X",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "users": 64,
+      "checkpoint_elapsed_s": 94.07504272460938,
+      "first_input": 70876,
+      "complete_requests": 594,
+      "output_tokens": 153805,
+      "output_tok_s": 1634.9182051422622,
+      "tail_user_metrics": {
+        "samples": 63,
+        "input_p50": 37958,
+        "ttft_p50_s": 1.0506981080397964,
+        "decode_p50_tok_s": 36.223118504500015
+      },
+      "all_requests_at_most_64ki": {
+        "samples": 1097,
+        "input_p50": 39436,
+        "ttft_p50_s": 1.0702748629264534,
+        "decode_p50_tok_s": 42.5646731235922
+      },
+      "gpu_count": 8
+    },
+    {
+      "platform": "MI308X",
+      "model": "DeepSeek-V4.1-Flash-1017",
+      "users": 64,
+      "checkpoint_elapsed_s": 74.3391227722168,
+      "first_input": 66065,
+      "complete_requests": 355,
+      "output_tokens": 66703,
+      "output_tok_s": 897.2798912947263,
+      "tail_user_metrics": {
+        "samples": 64,
+        "input_p50": 33236.0,
+        "ttft_p50_s": 2.8769910004921257,
+        "decode_p50_tok_s": 21.151842558329374
+      },
+      "all_requests_at_most_64ki": {
+        "samples": 869,
+        "input_p50": 40591,
+        "ttft_p50_s": 2.268815981980879,
+        "decode_p50_tok_s": 26.850761760173246
+      },
+      "gpu_count": 8
+    },
+    {
+      "platform": "MI300X",
+      "model": "GLM-5.3-Flash",
+      "users": 64,
+      "checkpoint_elapsed_s": 172.4819037914276,
+      "first_input": 68402,
+      "complete_requests": 608,
+      "output_tokens": 135846,
+      "output_tok_s": 787.5956666403143,
+      "tail_user_metrics": {
+        "samples": 63,
+        "input_p50": 42982,
+        "ttft_p50_s": 6.758174557005987,
+        "decode_p50_tok_s": 33.0153670921241
+      },
+      "all_requests_at_most_64ki": {
+        "samples": 1125,
+        "input_p50": 40125,
+        "ttft_p50_s": 2.3099176560062915,
+        "decode_p50_tok_s": 37.36137703334671
+      },
+      "gpu_count": 8
+    },
+    {
+      "platform": "MI308X",
+      "model": "GLM-5.3-Flash",
+      "users": 64,
+      "checkpoint_elapsed_s": 171.9885230064392,
+      "first_input": 65677,
+      "complete_requests": 444,
+      "output_tokens": 68303,
+      "output_tok_s": 397.1369647580656,
+      "tail_user_metrics": {
+        "samples": 64,
+        "input_p50": 36360.0,
+        "ttft_p50_s": 37.29556353299995,
+        "decode_p50_tok_s": 79.35307854370116
+      },
+      "all_requests_at_most_64ki": {
+        "samples": 1085,
+        "input_p50": 42062,
+        "ttft_p50_s": 8.399228663009126,
+        "decode_p50_tok_s": 41.251120709170756
+      },
+      "gpu_count": 8
+    }
+  ],
+  "kcoder_deepseek_c64_logical_throughput": [
+    {
+      "platform": "MI300X",
+      "input_tokens_including_cache_hits": 81760248,
+      "output_tokens": 941053,
+      "gpu_count": 8,
+      "wall_s": 477.32384634017944
+    },
+    {
+      "platform": "MI308X",
+      "input_tokens_including_cache_hits": 75857549,
+      "output_tokens": 772498,
+      "gpu_count": 8,
+      "wall_s": 565.6053168773651
+    }
+  ],
+  "cold_random": {
+    "manifest_sha256": "80848d6386cf20ad0e41f8c9f007173bd9c5eb54ee08c5ec941d99ff5aabdb96",
+    "seed_decimal": "11293295978219294408",
+    "input_tokens_per_request": 50000,
+    "output_tokens_per_request": 5000,
+    "client_concurrency": 64,
+    "requests": 200,
+    "results": [
+      {
+        "platform": "MI300X",
+        "gpu_count": 8,
+        "model": "DeepSeek-V4.1-Flash-1017",
+        "wall_s": 378.1343738939904,
+        "successful_requests": 200,
+        "output_tok_s": 2644.5625392425945,
+        "uncached_input_tok_s": 26445.625392425947,
+        "total_tpm": 1745411.2759001125,
+        "ttft_p50_s": 13.485454127003322,
+        "ttft_p95_s": 78.2206541810017,
+        "decode_p50_tok_s": 62.25284822105059,
+        "verification": {
+          "no_local_prefix_cache_reuse": true,
+          "expected_pd_routes": true,
+          "engine_success_counts": true,
+          "pd_external_transfer": true,
+          "no_nixl_errors": true
+        },
+        "source_summary_sha256": "79f9209cd056146142e1f28e392240ce9971ba76559927fb6ffabc7e3858391f"
+      },
+      {
+        "platform": "MI308X",
+        "gpu_count": 8,
+        "model": "DeepSeek-V4.1-Flash-1017",
+        "wall_s": 532.5715648210025,
+        "successful_requests": 200,
+        "output_tok_s": 1877.6819230596743,
+        "uncached_input_tok_s": 18776.819230596742,
+        "total_tpm": 1239270.069219385,
+        "ttft_p50_s": 9.883962200954556,
+        "ttft_p95_s": 71.47915341585754,
+        "decode_p50_tok_s": 37.07058424341908,
+        "verification": {
+          "no_local_prefix_cache_reuse": true,
+          "engine_success_counts": true,
+          "no_external_transfer": true
+        },
+        "source_summary_sha256": "2a990c634c0bfea5366ae2e4a7dfa70a84f1955e0b792b1c3f0f77771c84d4d8"
+      },
+      {
+        "platform": "MI300X",
+        "gpu_count": 8,
+        "model": "GLM-5.3-Flash",
+        "wall_s": 550.7748495369742,
+        "successful_requests": 200,
+        "output_tok_s": 1815.6239356983724,
+        "uncached_input_tok_s": 18156.239356983722,
+        "total_tpm": 1198311.7975609258,
+        "ttft_p50_s": 8.760531600491959,
+        "ttft_p95_s": 88.5653528374605,
+        "decode_p50_tok_s": 38.896689006583436,
+        "verification": {
+          "no_local_prefix_cache_reuse": true,
+          "engine_success_counts": true,
+          "no_external_transfer": true
+        },
+        "source_summary_sha256": "f715edf0edad957adf676c31fd4153eb65a5184ad47fbcbdacbabd9345a88131"
+      },
+      {
+        "platform": "MI308X",
+        "gpu_count": 8,
+        "model": "GLM-5.3-Flash",
+        "wall_s": 893.4944728880073,
+        "successful_requests": 200,
+        "output_tok_s": 1119.2011034693244,
+        "uncached_input_tok_s": 11192.011034693243,
+        "total_tpm": 738672.728289754,
+        "ttft_p50_s": 11.981056199991144,
+        "ttft_p95_s": 162.17812487453912,
+        "decode_p50_tok_s": 23.19000959805776,
+        "verification": {
+          "no_local_prefix_cache_reuse": true,
+          "engine_success_counts": true,
+          "no_external_transfer": true
+        },
+        "source_summary_sha256": "d9e4080b0f346870716db3db332f816c566d91299945868614cd57e0676c103e"
+      }
+    ]
+  },
+  "public_references": [
+    {
+      "source": "InferenceX",
+      "model": "DeepSeek-V4.1-Flash-0909",
+      "gpu_count": 4,
+      "users": 32,
+      "output_tok_s": 954.54593,
+      "input_p50": 111469,
+      "median_itl_inverse_tok_s": 65.78947,
+      "ttft_p50_s": 0.25517,
+      "point_id": "448270",
+      "platform": "MI300X"
+    },
+    {
+      "source": "InferenceX",
+      "model": "DeepSeek-V4.1-Flash-0909",
+      "gpu_count": 8,
+      "users": 32,
+      "output_tok_s": 1056.45737,
+      "input_p50": 114371,
+      "median_itl_inverse_tok_s": 84.10429,
+      "ttft_p50_s": 0.2158,
+      "point_id": "448276",
+      "platform": "MI300X"
+    },
+    {
+      "source": "InferenceX candidate",
+      "model": "DeepSeek-V4.1-Flash",
+      "gpu_count": 8,
+      "users": 32,
+      "output_tok_s": 1225.44,
+      "run_id": "47625704535",
+      "pull_request": 5046,
+      "platform": "MI300X"
+    },
+    {
+      "source": "InferenceX",
+      "model": "GLM-5.3-Flash",
+      "gpu_count": 4,
+      "users": 32,
+      "output_tok_s": 438.01727,
+      "input_p50": 91962,
+      "median_itl_inverse_tok_s": 21.29472,
+      "ttft_p50_s": 1.05568,
+      "point_id": "448393",
+      "platform": "MI300X"
+    },
+    {
+      "source": "InferenceX candidate",
+      "model": "GLM-5.3-Flash",
+      "gpu_count": 4,
+      "users": 32,
+      "output_tok_s": 732.6072,
+      "run_id": "47197556825",
+      "pull_request": 5377,
+      "platform": "MI300X"
+    },
+    {
+      "source": "AA-AgentPerf",
+      "model": "DeepSeek-V4.1-Flash",
+      "gpu_count": 4,
+      "users": 64,
+      "total_tok_s_per_gpu": 49372.84,
+      "decode_p50_tok_s": 32.74,
+      "ttft_p95_s": 2.69027390480041,
+      "platform": "MI300X"
+    }
+  ]
+}

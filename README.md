@@ -2,7 +2,18 @@
 
 本仓库按 GPU 型号记录推理优化和实测结果，覆盖单机 8×MI300X 与 8×MI308X，包含固定请求基准和 KCoder 多轮实测。
 
-两机型的最高完整吞吐、同拓扑对照、延迟和验收见 [MI300X／MI308X 八卡压测报告](reports/mi30x-optimal-serving.md)。
+## DeepSeek 与 GLM Flash 的八卡最优实测
+
+2026 年 12 月 7 日汇总。每个平台、模型和负载各选一轮完整验收且整轮输出最高的结果。下表按 MI300X／MI308X 顺序列出整机输出，单位为 tok/s。
+
+| 模型 | KCoder 32 会话至 256K | KCoder 64 会话至 128 Ki | 冷随机 50K／5K，C64 |
+|---|---:|---:|---:|
+| DeepSeek V4.1 Flash | 1,691.26 / 1,309.09 | 1,971.52 / 1,365.79 | 2,644.56 / 1,877.68 |
+| GLM-5.3-Flash | 1,310.87 / 1,212.41 | 1,837.29 / 1,488.93 | 1,815.62 / 1,119.20 |
+
+图表同时收录首条成功达到 64 Ki 时的吞吐与用户体验，以及 InferenceX 和 Artificial Analysis 在 MI300X 上的基线。冷随机四组共用同一批输入，均通过 200/200 验收，无本地前缀命中。[完整对比图](flash-external-benchmark-comparison-mi300x-mi308x.png) · [报告、口径与机器可读数据](reports/flash-mi30x-20261207/README.md)
+
+此前的配置对照、延迟与验收记录见 [MI300X／MI308X 八卡压测报告](reports/mi30x-optimal-serving.md)。
 
 ## MI300X 的 Qwen 四路 TP2 与共享 PLE
 
@@ -29,7 +40,7 @@
 
 各组均完成 128/128 条，最快组合通过 8,192、8,197 和 50,000 token 的冷召回。最优整批吞吐达到 AMD 公开参考的 **71.51%**。[完整报告](reports/glm53-tp8-20261206/README.md) · [复测脚本](scripts/glm53-tp8/README.md) · [指标摘要](reports/glm53-tp8-20261206/benchmark-evidence.json)
 
-## DeepSeek-V4.1-Flash-1017 在 MI300X 上的最新结果
+## DeepSeek-V4.1-Flash-1017 在 MI300X 上的解码端 MoE 对照
 
 **8×MI300X、vLLM 0.34.0、4P4D。只替换解码端主模型和 DSpark 草稿的 FP8 MoE 参数表，整批输出从 2,371.58 提至 2,564.73 tok/s（+8.14%）。** 两组均通过同一批 200 条、50,000 输入／5,000 输出、并发 64 的请求验收，各输出 100 万 token。
 
@@ -42,7 +53,7 @@
 
 两轮本地缓存命中量和 NIXL 传输量相同。主模型和草稿的参数分别按 MI300X 上的实际专家形状筛选。[完整结果、正确性检查与复现](reports/vllm-mi300x-decode-moe.md)
 
-## MI300X 三模型的 KCoder 长程实测
+## MI300X 三模型的 4P4D KCoder 对照
 
 DeepSeek、GLM-5.3-Flash 和 Qwen 均使用 8×MI300X、4P4D、双端 `0.95` 显存利用率及 262,144-token 引擎上下文。64 用户轮使用 D48/P16，首条成功达到 131,072 输入 token 时停测。32 用户轮使用 D24/P8，首条成功达到 256,000 输入 token 时停测。六轮的 P、D 均无 KV 抢占。[六轮综合表](reports/vllm-mi300x-kcoder-4p4d-summary-20261205.md) · [64 用户策略](scripts/flash-pd/kcoder-policy/c64/config.json) · [32 用户策略](scripts/flash-pd/kcoder-policy/c32/config.json)
 
@@ -80,7 +91,7 @@ DeepSeek 的两个副本各自启用 CPU Engram offload，归档配置没有跨�
 | GLM-5.3-Flash，4P4D、TP4、MTP5，P 端启用 INT4 QuickReduce | 1,514.11 | **1,645.46** | **+8.67%** |
 | GLM 在 P 端 INT4 基础上补充六个密集 FP8 GEMM 形状 | 1,645.46 | 1,615.42 | −1.83% |
 
-GLM 的 P 端 INT4 组仍是整批最快配置。密集 GEMM 调优令 P 提前 13.48 秒交付完 200 条，D 的排空阶段多用约 25 秒。Qwen 扩展表与上一版整批吞吐基本持平，P99 输出间隔从 32.98 增至 40.55 ms。[完整结果、延迟分布与测量方法](reports/flash-pd-20261204/README.md) · [Qwen 启动器](scripts/flash-pd/qwen/launch.sh) · [GLM 启动器](scripts/flash-pd/glm/launch.sh)
+GLM 的 P 端 INT4 组在这批 4P4D 参数对照中的整轮输出最高。密集 GEMM 调优令 P 提前 13.48 秒交付完 200 条，D 的排空阶段多用约 25 秒。Qwen 扩展表与上一版整批吞吐基本持平，P99 输出间隔从 32.98 增至 40.55 ms。[完整结果、延迟分布与测量方法](reports/flash-pd-20261204/README.md) · [Qwen 启动器](scripts/flash-pd/qwen/launch.sh) · [GLM 启动器](scripts/flash-pd/glm/launch.sh)
 
 ## GLM-5.3-Flash 的早期 KCoder 长程会话
 
