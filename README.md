@@ -2,6 +2,10 @@
 
 本仓库按 GPU 型号记录推理优化和实测结果，覆盖单机 8×MI300X 与 8×MI308X，包含固定请求基准和 KCoder 多轮实测。
 
+## GLM 系列部署配置与镜像
+
+完整版 GLM-5.3 在 MI300X 的固定负载最快组合为 vLLM TP8、FP8 KV、分片索引器与 Native HIP INT4。GLM-5.3-Flash 的冷随机吞吐由双 TP4 共置取得，KCoder 长程实测的最快配置使用 4P4D。[最佳配置、镜像摘要及逐容器参数](reports/glm-serving-profiles/README.md)
+
 ## DeepSeek 与 GLM Flash 的八卡最优实测
 
 2026 年 12 月 7 日汇总。每个平台、模型和负载各选一轮完整验收且整轮输出最高的结果。下表按 MI300X／MI308X 顺序列出整机输出，单位为 tok/s。

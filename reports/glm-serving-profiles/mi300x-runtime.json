@@ -1,0 +1,1667 @@
+{
+  "schema_version": 1,
+  "notes": [
+    "Local Docker inspection of the recorded measured containers. Source paths are on the MI300X test host.",
+    "image_id identifies the exact recorded artifact. Use repository_digests or a documented builder for registry retrieval.",
+    "Environment records selected serving overrides. Image defaults are inherited."
+  ],
+  "profiles": {
+    "glm53-mi300x-fixed-tp8": [
+      {
+        "container": "glm53-full-tp8-combined-t7Ouj5YQ",
+        "image_tag": "sha256:58d9b9ee7c06da20c416788be70f924aa9da776e2f5ecf0ae008df9e5c2ee817",
+        "image_id": "sha256:58d9b9ee7c06da20c416788be70f924aa9da776e2f5ecf0ae008df9e5c2ee817",
+        "repository_digests": [
+          "glm53-vllm@sha256:58d9b9ee7c06da20c416788be70f924aa9da776e2f5ecf0ae008df9e5c2ee817"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "GLM-5.3",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "33051",
+          "--tensor-parallel-size",
+          "8",
+          "--tokenizer-mode",
+          "glm5_next",
+          "--kv-cache-dtype",
+          "fp8_e4m3",
+          "--linear-backend",
+          "aiter",
+          "--moe-backend",
+          "aiter",
+          "--tool-call-parser",
+          "glm47",
+          "--reasoning-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--gpu-memory-utilization",
+          "0.90",
+          "--max-model-len",
+          "202752",
+          "--max-num-seqs",
+          "128",
+          "--max-num-batched-tokens",
+          "16384",
+          "--no-enable-prefix-caching"
+        ],
+        "environment_overrides": {
+          "AITER_CONFIG_FMOE": "/root/.cache/combined-moe.csv",
+          "AITER_JIT_DIR": "/root/.cache/aiter-jit",
+          "AITER_ROCM_ARCH": "gfx942",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "MAX_JOBS": "16",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_DEBUG": "WARN",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "1",
+          "PYTORCH_ROCM_ARCH": "gfx942",
+          "ROCR_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+          "TRANSFORMERS_OFFLINE": "1",
+          "TRITON_CACHE_DIR": "/root/.cache/triton",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_GLM53_TP_SHARDED_PREFILL_INDEXER": "1",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_QUICK_REDUCE_CAST_BF16_TO_FP16": "0",
+          "VLLM_ROCM_QUICK_REDUCE_MAX_SIZE_BYTES_MB": "256",
+          "VLLM_ROCM_QUICK_REDUCE_MIN_SIZE_BYTES_MB": "16",
+          "VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "1",
+          "VLLM_USE_RUST_FRONTEND": "1"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/GLM-5.3",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/glm53-full-tp8-combined-t7Ouj5YQ-58d9b9ee7c06",
+            "target": "/root/.cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/aiter-58d9b9ee7c06",
+            "target": "/root/.cache/aiter-jit",
+            "read_only": false
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "",
+          "Privileged": false,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "video"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "stack",
+              "Hard": 67108864,
+              "Soft": 67108864
+            }
+          ]
+        }
+      }
+    ],
+    "glm53-mi300x-kcoder-c1-c2-c4": [
+      {
+        "container": "glm53-aa-gpu80-seq8",
+        "image_tag": "sha256:c65f233b33d269f87336a1497e4ab53f3bf7659096c424586ad7a2065ecfa32b",
+        "image_id": "sha256:c65f233b33d269f87336a1497e4ab53f3bf7659096c424586ad7a2065ecfa32b",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:c65f233b33d269f87336a1497e4ab53f3bf7659096c424586ad7a2065ecfa32b"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "zai-org/GLM-5.3",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "30000",
+          "--tokenizer-mode",
+          "glm5_next",
+          "--kv-cache-dtype",
+          "fp8_e4m3",
+          "--tensor-parallel-size",
+          "8",
+          "--linear-backend",
+          "aiter",
+          "--moe-backend",
+          "aiter",
+          "--tool-call-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--reasoning-parser",
+          "glm47",
+          "--gpu-memory-utilization",
+          "0.80",
+          "--max-model-len",
+          "262144",
+          "--max-num-seqs",
+          "8",
+          "--disable-uvicorn-access-log",
+          "--enable-prompt-tokens-details",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}"
+        ],
+        "environment_overrides": {
+          "HF_HOME": "/cache",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_DEBUG": "WARN",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "1",
+          "ROCR_VISIBLE_DEVICES": "1,2,3,4,5,6,7,0",
+          "SAFETENSORS_FAST_GPU": "0",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_USE_RUST_FRONTEND": "1"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/cache/huggingface",
+            "target": "/cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/GLM-5.3",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/cache/vllm",
+            "target": "/root/.cache/vllm",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/compatibility/mha_varlen_fwd_bf16_nlogits_nbias_mask_lse_ndropout_nskip_nqscale.so",
+            "target": "/usr/local/lib/python3.12/dist-packages/aiter/jit/mha_varlen_fwd_bf16_nlogits_nbias_mask_lse_ndropout_nskip_nqscale.so",
+            "read_only": true,
+            "sha256": "a77e91bf784898c87cbd3e3f90d6683db36c64b57c5fd3313caff51922b89c12"
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/compatibility/rocm_aiter_mla_sparse.py",
+            "target": "/usr/local/lib/python3.12/dist-packages/vllm/v1/attention/ops/rocm_aiter_mla_sparse.py",
+            "read_only": true,
+            "sha256": "a8b6c9ced7459523c4683123c087f8f5def376c8a301f87bbad1f3e7231f5c7e"
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "",
+          "Privileged": true,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "44",
+            "993"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "nofile",
+              "Hard": 1048576,
+              "Soft": 1048576
+            }
+          ]
+        }
+      }
+    ],
+    "glm53-mi300x-kcoder-c8": [
+      {
+        "container": "glm53-aa-gpu80-seq8-comm",
+        "image_tag": "sha256:c65f233b33d269f87336a1497e4ab53f3bf7659096c424586ad7a2065ecfa32b",
+        "image_id": "sha256:c65f233b33d269f87336a1497e4ab53f3bf7659096c424586ad7a2065ecfa32b",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:c65f233b33d269f87336a1497e4ab53f3bf7659096c424586ad7a2065ecfa32b"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "zai-org/GLM-5.3",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "30000",
+          "--tokenizer-mode",
+          "glm5_next",
+          "--kv-cache-dtype",
+          "fp8_e4m3",
+          "--tensor-parallel-size",
+          "8",
+          "--linear-backend",
+          "aiter",
+          "--moe-backend",
+          "aiter",
+          "--tool-call-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--reasoning-parser",
+          "glm47",
+          "--gpu-memory-utilization",
+          "0.80",
+          "--max-model-len",
+          "262144",
+          "--max-num-seqs",
+          "8",
+          "--disable-uvicorn-access-log",
+          "--enable-prompt-tokens-details",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}"
+        ],
+        "environment_overrides": {
+          "AITER_CUSTOM_AR_DISABLE_LAMPORT": "1",
+          "HF_HOME": "/cache",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_DEBUG": "WARN",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "1",
+          "ROCR_VISIBLE_DEVICES": "1,2,3,4,5,6,7,0",
+          "SAFETENSORS_FAST_GPU": "0",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_USE_RUST_FRONTEND": "1"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/cache/huggingface",
+            "target": "/cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/GLM-5.3",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/cache/vllm",
+            "target": "/root/.cache/vllm",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/compatibility/mha_varlen_fwd_bf16_nlogits_nbias_mask_lse_ndropout_nskip_nqscale.so",
+            "target": "/usr/local/lib/python3.12/dist-packages/aiter/jit/mha_varlen_fwd_bf16_nlogits_nbias_mask_lse_ndropout_nskip_nqscale.so",
+            "read_only": true,
+            "sha256": "a77e91bf784898c87cbd3e3f90d6683db36c64b57c5fd3313caff51922b89c12"
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/compatibility/rocm_aiter_mla_sparse.py",
+            "target": "/usr/local/lib/python3.12/dist-packages/vllm/v1/attention/ops/rocm_aiter_mla_sparse.py",
+            "read_only": true,
+            "sha256": "a8b6c9ced7459523c4683123c087f8f5def376c8a301f87bbad1f3e7231f5c7e"
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "",
+          "Privileged": true,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "44",
+            "993"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "nofile",
+              "Hard": 1048576,
+              "Soft": 1048576
+            }
+          ]
+        }
+      }
+    ],
+    "glm53-mi300x-kcoder-c16": [
+      {
+        "container": "glm53-aa-gpu80-seq32-comm",
+        "image_tag": "sha256:c65f233b33d269f87336a1497e4ab53f3bf7659096c424586ad7a2065ecfa32b",
+        "image_id": "sha256:c65f233b33d269f87336a1497e4ab53f3bf7659096c424586ad7a2065ecfa32b",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:c65f233b33d269f87336a1497e4ab53f3bf7659096c424586ad7a2065ecfa32b"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "zai-org/GLM-5.3",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "30000",
+          "--tokenizer-mode",
+          "glm5_next",
+          "--kv-cache-dtype",
+          "fp8_e4m3",
+          "--tensor-parallel-size",
+          "8",
+          "--linear-backend",
+          "aiter",
+          "--moe-backend",
+          "aiter",
+          "--tool-call-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--reasoning-parser",
+          "glm47",
+          "--gpu-memory-utilization",
+          "0.80",
+          "--max-model-len",
+          "262144",
+          "--max-num-seqs",
+          "32",
+          "--disable-uvicorn-access-log",
+          "--enable-prompt-tokens-details",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}"
+        ],
+        "environment_overrides": {
+          "AITER_CUSTOM_AR_DISABLE_LAMPORT": "1",
+          "HF_HOME": "/cache",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_DEBUG": "WARN",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "1",
+          "ROCR_VISIBLE_DEVICES": "1,2,3,4,5,6,7,0",
+          "SAFETENSORS_FAST_GPU": "0",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_USE_RUST_FRONTEND": "1"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/cache/huggingface",
+            "target": "/cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/GLM-5.3",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/cache/vllm",
+            "target": "/root/.cache/vllm",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/compatibility/mha_varlen_fwd_bf16_nlogits_nbias_mask_lse_ndropout_nskip_nqscale.so",
+            "target": "/usr/local/lib/python3.12/dist-packages/aiter/jit/mha_varlen_fwd_bf16_nlogits_nbias_mask_lse_ndropout_nskip_nqscale.so",
+            "read_only": true,
+            "sha256": "a77e91bf784898c87cbd3e3f90d6683db36c64b57c5fd3313caff51922b89c12"
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-vllm-aa-reference/compatibility/rocm_aiter_mla_sparse.py",
+            "target": "/usr/local/lib/python3.12/dist-packages/vllm/v1/attention/ops/rocm_aiter_mla_sparse.py",
+            "read_only": true,
+            "sha256": "a8b6c9ced7459523c4683123c087f8f5def376c8a301f87bbad1f3e7231f5c7e"
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "",
+          "Privileged": true,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "44",
+            "993"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "nofile",
+              "Hard": 1048576,
+              "Soft": 1048576
+            }
+          ]
+        }
+      }
+    ],
+    "glm53-mi300x-sglang-kcoder": [
+      {
+        "container": "glm53-full-sglang-tuned-fp8-moe-kcoder",
+        "image_tag": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+        "image_id": "sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44",
+        "repository_digests": [
+          "lmsysorg/sglang@sha256:5269b8c95150ba884e3750b8a334864649de33d44c69140edffa2b8fc1c51a44"
+        ],
+        "entrypoint": null,
+        "argv": [
+          "python3",
+          "-m",
+          "sglang.launch_server",
+          "--model-path",
+          "/model",
+          "--served-model-name",
+          "GLM-5.3",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "31853",
+          "--tp",
+          "8",
+          "--context-length",
+          "327680",
+          "--mem-fraction-static",
+          "0.80",
+          "--kv-cache-dtype",
+          "fp8_e4m3",
+          "--speculative-algorithm",
+          "NEXTN",
+          "--moe-runner-backend",
+          "triton",
+          "--speculative-moe-runner-backend",
+          "triton",
+          "--reasoning-parser",
+          "glm45",
+          "--tool-call-parser",
+          "glm47",
+          "--trust-remote-code",
+          "--enable-metrics"
+        ],
+        "environment_overrides": {
+          "HF_HUB_OFFLINE": "1",
+          "ROCR_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+          "SGLANG_ENABLE_TP_MEMORY_INBALANCE_CHECK": "0",
+          "SGLANG_MOE_CONFIG_DIR": "/moe-tiles",
+          "TRANSFORMERS_OFFLINE": "1"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/GLM-5.3",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/08/glm53-sglang-mtp-fp8kv-triton-moe-kcoder/tuning/moe-repeat",
+            "target": "/moe-tiles",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/07/glm53-sglang-v1.0.0-mi300x/cache",
+            "target": "/root/.cache",
+            "read_only": false
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "",
+          "Privileged": false,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "video"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "stack",
+              "Hard": 67108864,
+              "Soft": 67108864
+            }
+          ]
+        }
+      }
+    ],
+    "glm53-flash-mi300x-fixed-dual-tp4": [
+      {
+        "container": "glm53-flash-mi300x-colocated-tp4-headroom82-90-0",
+        "image_tag": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "image_id": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "GLM-5.3-Flash",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "31391",
+          "--device-ids",
+          "0,1,2,3",
+          "--tensor-parallel-size",
+          "4",
+          "--distributed-executor-backend",
+          "mp",
+          "--limit-mm-per-prompt",
+          "{\"video\":0}",
+          "--disable-custom-all-reduce",
+          "--no-async-scheduling",
+          "--enable-prefix-caching",
+          "--max-model-len",
+          "262144",
+          "--max-num-seqs",
+          "96",
+          "--max-num-batched-tokens",
+          "24576",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}",
+          "--long-prefill-token-threshold",
+          "8192",
+          "--gpu-memory-utilization",
+          "0.82",
+          "--compilation-config",
+          "{\"custom_ops\":[\"+silu_and_mul\",\"+silu_and_mul_with_clamp\"]}",
+          "--tool-call-parser",
+          "glm47",
+          "--reasoning-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--enable-prompt-tokens-details"
+        ],
+        "environment_overrides": {
+          "AITER_JIT_DIR": "/root/.cache/aiter-jit",
+          "AITER_ROCM_ARCH": "gfx942",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "MAX_JOBS": "8",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "4",
+          "PYTORCH_ROCM_ARCH": "gfx942",
+          "ROCR_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+          "TILELANG_CACHE_DIR": "/root/.cache/tilelang",
+          "TRANSFORMERS_OFFLINE": "1",
+          "TRITON_CACHE_DIR": "/root/.cache/triton",
+          "VLLM_DISABLE_SHARED_EXPERTS_STREAM": "1",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_HOST_IP": "127.0.0.1",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_ROCM_USE_AITER_MOE": "0",
+          "VLLM_SSM_CONV_STATE_LAYOUT": "DS",
+          "VLLM_TUNED_CONFIG_FOLDER": "/opt/glm-pd-moe",
+          "VLLM_USE_RUST_FRONTEND": "0"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/GLM-5.3-Flash",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/07/flash-mi300x-random-50k5k-c64/glm-colocated-moe",
+            "target": "/opt/glm-pd-moe",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/glm53-flash-vllm-pd-prefill-v034-ucx-none-mtp5-kcoder-native-combined",
+            "target": "/root/.cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/aiter-4ddadc9b1b7b",
+            "target": "/root/.cache/aiter-jit",
+            "read_only": false
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "host",
+          "Privileged": false,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "video"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "stack",
+              "Hard": 67108864,
+              "Soft": 67108864
+            }
+          ]
+        }
+      },
+      {
+        "container": "glm53-flash-mi300x-colocated-tp4-headroom82-90-1",
+        "image_tag": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "image_id": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "GLM-5.3-Flash",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "31392",
+          "--device-ids",
+          "4,5,6,7",
+          "--tensor-parallel-size",
+          "4",
+          "--distributed-executor-backend",
+          "mp",
+          "--limit-mm-per-prompt",
+          "{\"video\":0}",
+          "--disable-custom-all-reduce",
+          "--no-async-scheduling",
+          "--enable-prefix-caching",
+          "--max-model-len",
+          "262144",
+          "--max-num-seqs",
+          "96",
+          "--max-num-batched-tokens",
+          "24576",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}",
+          "--long-prefill-token-threshold",
+          "8192",
+          "--gpu-memory-utilization",
+          "0.9",
+          "--compilation-config",
+          "{\"custom_ops\":[\"+silu_and_mul\",\"+silu_and_mul_with_clamp\"]}",
+          "--tool-call-parser",
+          "glm47",
+          "--reasoning-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--enable-prompt-tokens-details"
+        ],
+        "environment_overrides": {
+          "AITER_JIT_DIR": "/root/.cache/aiter-jit",
+          "AITER_ROCM_ARCH": "gfx942",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "MAX_JOBS": "8",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "4",
+          "PYTORCH_ROCM_ARCH": "gfx942",
+          "ROCR_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+          "TILELANG_CACHE_DIR": "/root/.cache/tilelang",
+          "TRANSFORMERS_OFFLINE": "1",
+          "TRITON_CACHE_DIR": "/root/.cache/triton",
+          "VLLM_DISABLE_SHARED_EXPERTS_STREAM": "1",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_HOST_IP": "127.0.0.1",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_ROCM_USE_AITER_MOE": "0",
+          "VLLM_SSM_CONV_STATE_LAYOUT": "DS",
+          "VLLM_TUNED_CONFIG_FOLDER": "/opt/glm-pd-moe",
+          "VLLM_USE_RUST_FRONTEND": "0"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/GLM-5.3-Flash",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/07/flash-mi300x-random-50k5k-c64/glm-colocated-moe",
+            "target": "/opt/glm-pd-moe",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/glm53-flash-vllm-pd-decode-v034-ucx-none-mtp5-kcoder-native-d-custom-dmoe",
+            "target": "/root/.cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/aiter-4ddadc9b1b7b",
+            "target": "/root/.cache/aiter-jit",
+            "read_only": false
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "host",
+          "Privileged": false,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "video"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "stack",
+              "Hard": 67108864,
+              "Soft": 67108864
+            }
+          ]
+        }
+      }
+    ],
+    "glm53-flash-mi300x-kcoder-4p4d": [
+      {
+        "container": "glm53-flash-vllm-pd-prefill-v034-ucx-none-mtp5-kcoder-native-combined",
+        "image_tag": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "image_id": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "GLM-5.3-Flash",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "32251",
+          "--device-ids",
+          "0,1,2,3",
+          "--tensor-parallel-size",
+          "4",
+          "--distributed-executor-backend",
+          "mp",
+          "--limit-mm-per-prompt",
+          "{\"video\":0}",
+          "--disable-custom-all-reduce",
+          "--no-async-scheduling",
+          "--enable-prefix-caching",
+          "--max-model-len",
+          "262144",
+          "--max-num-seqs",
+          "96",
+          "--max-num-batched-tokens",
+          "24576",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}",
+          "--long-prefill-token-threshold",
+          "8192",
+          "--gpu-memory-utilization",
+          "0.95",
+          "--compilation-config",
+          "{\"custom_ops\":[\"+silu_and_mul\",\"+silu_and_mul_with_clamp\"]}",
+          "--tool-call-parser",
+          "glm47",
+          "--reasoning-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--enable-prompt-tokens-details",
+          "--kv-transfer-config",
+          "{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_producer\",\"kv_buffer_device\":\"cuda\",\"kv_load_failure_policy\":\"fail\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"],\"ucx_backend_params\":{\"ucx_error_handling_mode\":\"none\"}}}"
+        ],
+        "environment_overrides": {
+          "AITER_JIT_DIR": "/root/.cache/aiter-jit",
+          "AITER_ROCM_ARCH": "gfx942",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "MAX_JOBS": "8",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "4",
+          "PYTORCH_ROCM_ARCH": "gfx942",
+          "ROCR_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+          "TILELANG_CACHE_DIR": "/root/.cache/tilelang",
+          "TRANSFORMERS_OFFLINE": "1",
+          "TRITON_CACHE_DIR": "/root/.cache/triton",
+          "UCX_PROTO_INFO": "y",
+          "UCX_RCACHE_MAX_UNRELEASED": "1024",
+          "UCX_TLS": "self,sm,tcp,rocm_copy,rocm_ipc",
+          "VLLM_DISABLE_SHARED_EXPERTS_STREAM": "1",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_HOST_IP": "127.0.0.1",
+          "VLLM_NIXL_SIDE_CHANNEL_HOST": "127.0.0.1",
+          "VLLM_NIXL_SIDE_CHANNEL_PORT": "32351",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_ROCM_USE_AITER_MOE": "0",
+          "VLLM_SSM_CONV_STATE_LAYOUT": "DS",
+          "VLLM_TUNED_CONFIG_FOLDER": "/opt/glm-pd-moe",
+          "VLLM_USE_RUST_FRONTEND": "0"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/GLM-5.3-Flash",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/home/kunlun/cyx/deepseek-v41-mi300x-benchmarks/scripts/flash-pd/tables/glm-prefill",
+            "target": "/opt/glm-pd-moe",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/glm53-flash-vllm-pd-prefill-v034-ucx-none-mtp5-kcoder-native-combined",
+            "target": "/root/.cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/aiter-4ddadc9b1b7b",
+            "target": "/root/.cache/aiter-jit",
+            "read_only": false
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "host",
+          "Privileged": false,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "video"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "stack",
+              "Hard": 67108864,
+              "Soft": 67108864
+            }
+          ]
+        }
+      },
+      {
+        "container": "glm53-flash-vllm-pd-decode-v034-ucx-none-mtp5-kcoder-native-d-custom-dmoe",
+        "image_tag": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "image_id": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "GLM-5.3-Flash",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "32252",
+          "--device-ids",
+          "4,5,6,7",
+          "--tensor-parallel-size",
+          "4",
+          "--distributed-executor-backend",
+          "mp",
+          "--limit-mm-per-prompt",
+          "{\"video\":0}",
+          "--no-async-scheduling",
+          "--enable-prefix-caching",
+          "--max-model-len",
+          "262144",
+          "--max-num-seqs",
+          "96",
+          "--max-num-batched-tokens",
+          "8192",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}",
+          "--gpu-memory-utilization",
+          "0.95",
+          "--compilation-config",
+          "{\"custom_ops\":[\"+silu_and_mul\",\"+silu_and_mul_with_clamp\"]}",
+          "--tool-call-parser",
+          "glm47",
+          "--reasoning-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--enable-prompt-tokens-details",
+          "--kv-transfer-config",
+          "{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_consumer\",\"kv_buffer_device\":\"cuda\",\"kv_load_failure_policy\":\"fail\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"],\"ucx_backend_params\":{\"ucx_error_handling_mode\":\"none\"}}}"
+        ],
+        "environment_overrides": {
+          "AITER_JIT_DIR": "/root/.cache/aiter-jit",
+          "AITER_ROCM_ARCH": "gfx942",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "MAX_JOBS": "8",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "4",
+          "PYTORCH_ROCM_ARCH": "gfx942",
+          "ROCR_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+          "TILELANG_CACHE_DIR": "/root/.cache/tilelang",
+          "TRANSFORMERS_OFFLINE": "1",
+          "TRITON_CACHE_DIR": "/root/.cache/triton",
+          "UCX_PROTO_INFO": "y",
+          "UCX_RCACHE_MAX_UNRELEASED": "1024",
+          "UCX_TLS": "self,sm,tcp,rocm_copy,rocm_ipc",
+          "VLLM_DISABLE_SHARED_EXPERTS_STREAM": "1",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_HOST_IP": "127.0.0.1",
+          "VLLM_NIXL_SIDE_CHANNEL_HOST": "127.0.0.1",
+          "VLLM_NIXL_SIDE_CHANNEL_PORT": "32361",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_ROCM_USE_AITER_MOE": "0",
+          "VLLM_SSM_CONV_STATE_LAYOUT": "DS",
+          "VLLM_TUNED_CONFIG_FOLDER": "/opt/glm-d-moe",
+          "VLLM_USE_RUST_FRONTEND": "0"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/GLM-5.3-Flash",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/home/kunlun/cyx/deepseek-v41-mi300x-benchmarks/scripts/flash-pd/tables/glm-decode-mtp5",
+            "target": "/opt/glm-d-moe",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/glm53-flash-vllm-pd-decode-v034-ucx-none-mtp5-kcoder-native-d-custom-dmoe",
+            "target": "/root/.cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/aiter-4ddadc9b1b7b",
+            "target": "/root/.cache/aiter-jit",
+            "read_only": false
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "host",
+          "Privileged": false,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "video"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "stack",
+              "Hard": 67108864,
+              "Soft": 67108864
+            }
+          ]
+        }
+      },
+      {
+        "container": "glm53-flash-vllm-pd-proxy-v034-ucx-none-mtp5-kcoder-native-overflow-production-live",
+        "image_tag": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "image_id": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7"
+        ],
+        "entrypoint": [
+          "python3"
+        ],
+        "argv": [
+          "-u",
+          "/bench/proxy.py",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "32250",
+          "--prefiller-host",
+          "127.0.0.1",
+          "--prefiller-port",
+          "32251",
+          "--decoder-host",
+          "127.0.0.1",
+          "--decoder-port",
+          "32252",
+          "--decode-overflow",
+          "--overflow-config-file",
+          "/bench/overflow-policy/config.json"
+        ],
+        "environment_overrides": {},
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/04/glm-opencode-mi300x/research-kcoder-glm53flash-c64-p4d4-128ki-gpu0950-overflow-d48-control/live-policy",
+            "target": "/bench/overflow-policy",
+            "read_only": true
+          },
+          {
+            "source": "/home/kunlun/cyx/deepseek-v41-mi300x-benchmarks/scripts/vllm-gfx942/disagg_proxy_multiturn_sse_lf.py",
+            "target": "/bench/proxy.py",
+            "read_only": true,
+            "sha256": "866b3b9d09f160570e078496fd2b290c5821d35105dd167c845e6de4fdbc1087"
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "private",
+          "PidMode": "",
+          "Privileged": false,
+          "SecurityOpt": null,
+          "Devices": [],
+          "GroupAdd": null,
+          "Ulimits": []
+        }
+      }
+    ],
+    "glm53-flash-mi300x-fixed-4p4d-int4": [
+      {
+        "container": "glm53-flash-vllm-pd-prefill-v034-ucx-none-mtp5-combined-qrint4-batch32768",
+        "image_tag": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "image_id": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "GLM-5.3-Flash",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "32251",
+          "--device-ids",
+          "0,1,2,3",
+          "--tensor-parallel-size",
+          "4",
+          "--distributed-executor-backend",
+          "mp",
+          "--language-model-only",
+          "--no-async-scheduling",
+          "--enable-prefix-caching",
+          "--max-model-len",
+          "67584",
+          "--max-num-seqs",
+          "64",
+          "--max-num-batched-tokens",
+          "32768",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}",
+          "--long-prefill-token-threshold",
+          "8192",
+          "--gpu-memory-utilization",
+          "0.90",
+          "--compilation-config",
+          "{\"custom_ops\":[\"+silu_and_mul\",\"+silu_and_mul_with_clamp\"]}",
+          "--tool-call-parser",
+          "glm47",
+          "--reasoning-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--enable-prompt-tokens-details",
+          "--kv-transfer-config",
+          "{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_producer\",\"kv_buffer_device\":\"cuda\",\"kv_load_failure_policy\":\"fail\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"],\"ucx_backend_params\":{\"ucx_error_handling_mode\":\"none\"}}}"
+        ],
+        "environment_overrides": {
+          "AITER_JIT_DIR": "/root/.cache/aiter-jit",
+          "AITER_ROCM_ARCH": "gfx942",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "MAX_JOBS": "8",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "4",
+          "PYTORCH_ROCM_ARCH": "gfx942",
+          "ROCR_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+          "TILELANG_CACHE_DIR": "/root/.cache/tilelang",
+          "TRANSFORMERS_OFFLINE": "1",
+          "TRITON_CACHE_DIR": "/root/.cache/triton",
+          "UCX_PROTO_INFO": "y",
+          "UCX_RCACHE_MAX_UNRELEASED": "1024",
+          "UCX_TLS": "self,sm,tcp,rocm_copy,rocm_ipc",
+          "VLLM_DISABLE_SHARED_EXPERTS_STREAM": "1",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_HOST_IP": "127.0.0.1",
+          "VLLM_NIXL_SIDE_CHANNEL_HOST": "127.0.0.1",
+          "VLLM_NIXL_SIDE_CHANNEL_PORT": "32351",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_QUICK_REDUCE_CAST_BF16_TO_FP16": "0",
+          "VLLM_ROCM_QUICK_REDUCE_MAX_SIZE_BYTES_MB": "256",
+          "VLLM_ROCM_QUICK_REDUCE_QUANTIZATION": "INT4",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_ROCM_USE_AITER_MOE": "0",
+          "VLLM_SSM_CONV_STATE_LAYOUT": "DS",
+          "VLLM_TUNED_CONFIG_FOLDER": "/opt/glm-pd-moe",
+          "VLLM_USE_RUST_FRONTEND": "0"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/GLM-5.3-Flash",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/03/glm53-flash-pd/results/v034-tune",
+            "target": "/opt/glm-pd-moe",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/glm53-flash-vllm-pd-prefill-v034-ucx-none-mtp5-combined-qrint4",
+            "target": "/root/.cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/aiter-4ddadc9b1b7b",
+            "target": "/root/.cache/aiter-jit",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/04/glm-p-reoptimization/quick_all_reduce.py",
+            "target": "/usr/local/lib/python3.12/dist-packages/vllm/distributed/device_communicators/quick_all_reduce.py",
+            "read_only": true,
+            "sha256": "9b4512195eaf7084f9d8532ed3c5efc39b43df5cc2c8d30cfda185c91c956b1b"
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "host",
+          "Privileged": false,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "video"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "stack",
+              "Hard": 67108864,
+              "Soft": 67108864
+            }
+          ]
+        }
+      },
+      {
+        "container": "glm53-flash-vllm-pd-decode-v034-ucx-none-mtp5-dmoe-d-custom-moe-83b542a6",
+        "image_tag": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "image_id": "sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:4ddadc9b1b7b1b9330e87424931382394d288375b870522cf1cf39ee06a07da7"
+        ],
+        "entrypoint": [
+          "vllm"
+        ],
+        "argv": [
+          "serve",
+          "/model",
+          "--served-model-name",
+          "GLM-5.3-Flash",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "32252",
+          "--device-ids",
+          "4,5,6,7",
+          "--tensor-parallel-size",
+          "4",
+          "--distributed-executor-backend",
+          "mp",
+          "--language-model-only",
+          "--no-async-scheduling",
+          "--enable-prefix-caching",
+          "--max-model-len",
+          "67584",
+          "--max-num-seqs",
+          "64",
+          "--max-num-batched-tokens",
+          "8192",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}",
+          "--gpu-memory-utilization",
+          "0.90",
+          "--compilation-config",
+          "{\"custom_ops\":[\"+silu_and_mul\",\"+silu_and_mul_with_clamp\"]}",
+          "--tool-call-parser",
+          "glm47",
+          "--reasoning-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--enable-prompt-tokens-details",
+          "--kv-transfer-config",
+          "{\"kv_connector\":\"NixlConnector\",\"kv_role\":\"kv_consumer\",\"kv_buffer_device\":\"cuda\",\"kv_load_failure_policy\":\"fail\",\"kv_connector_extra_config\":{\"backends\":[\"UCX\"],\"ucx_backend_params\":{\"ucx_error_handling_mode\":\"none\"}}}"
+        ],
+        "environment_overrides": {
+          "AITER_JIT_DIR": "/root/.cache/aiter-jit",
+          "AITER_ROCM_ARCH": "gfx942",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "MAX_JOBS": "8",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "OMP_NUM_THREADS": "4",
+          "PYTORCH_ROCM_ARCH": "gfx942",
+          "ROCR_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+          "TILELANG_CACHE_DIR": "/root/.cache/tilelang",
+          "TRANSFORMERS_OFFLINE": "1",
+          "TRITON_CACHE_DIR": "/root/.cache/triton",
+          "UCX_PROTO_INFO": "y",
+          "UCX_RCACHE_MAX_UNRELEASED": "1024",
+          "UCX_TLS": "self,sm,tcp,rocm_copy,rocm_ipc",
+          "VLLM_DISABLE_SHARED_EXPERTS_STREAM": "1",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_HOST_IP": "127.0.0.1",
+          "VLLM_NIXL_SIDE_CHANNEL_HOST": "127.0.0.1",
+          "VLLM_NIXL_SIDE_CHANNEL_PORT": "32361",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_ROCM_USE_AITER_MOE": "0",
+          "VLLM_SSM_CONV_STATE_LAYOUT": "DS",
+          "VLLM_TUNED_CONFIG_FOLDER": "/opt/glm-d-moe",
+          "VLLM_USE_RUST_FRONTEND": "0"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/GLM-5.3-Flash",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/04/glm-opencode-mi300x/d-screen-moe-tune/merged",
+            "target": "/opt/glm-d-moe",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/glm53-flash-vllm-pd-decode-v034-ucx-none-mtp5-dmoe",
+            "target": "/root/.cache",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/.runtime-cache/aiter-4ddadc9b1b7b",
+            "target": "/root/.cache/aiter-jit",
+            "read_only": false
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "host",
+          "Privileged": false,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "video"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "stack",
+              "Hard": 67108864,
+              "Soft": 67108864
+            }
+          ]
+        }
+      }
+    ],
+    "glm53-flash-mi300x-v035-tp8": [
+      {
+        "container": "glm53-flash-vllm035-tp8-triton-indexer",
+        "image_tag": "vllm/vllm-openai-rocm:v0.35.0",
+        "image_id": "sha256:f31ea27127652b73551196363a2f25b6622f4415b63a9f004e23da0063c1ee5c",
+        "repository_digests": [
+          "vllm/vllm-openai-rocm@sha256:f31ea27127652b73551196363a2f25b6622f4415b63a9f004e23da0063c1ee5c"
+        ],
+        "entrypoint": [
+          "vllm",
+          "serve"
+        ],
+        "argv": [
+          "/model",
+          "--served-model-name",
+          "GLM-5.3-Flash",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "32350",
+          "--tokenizer-mode",
+          "glm5_next",
+          "--tensor-parallel-size",
+          "8",
+          "--attention-backend",
+          "ROCM_AITER_MLA_SPARSE",
+          "--gpu-memory-utilization",
+          "0.85",
+          "--max-model-len",
+          "262144",
+          "--max-num-seqs",
+          "64",
+          "--tool-call-parser",
+          "glm47",
+          "--reasoning-parser",
+          "glm47",
+          "--enable-auto-tool-choice",
+          "--speculative-config",
+          "{\"method\":\"mtp\",\"num_speculative_tokens\":5}",
+          "--kernel-config",
+          "{\"enable_jit_warmup\":false}"
+        ],
+        "environment_overrides": {
+          "GLM53_FLASH_GFX942_TRITON_PREFILL_INDEXER": "1",
+          "HF_HUB_OFFLINE": "1",
+          "HSA_ENABLE_IPC_MODE_LEGACY": "0",
+          "NCCL_CUMEM_ENABLE": "0",
+          "NCCL_IB_DISABLE": "1",
+          "NCCL_SOCKET_IFNAME": "lo",
+          "ROCR_VISIBLE_DEVICES": "0,1,2,3,4,5,6,7",
+          "VLLM_ENGINE_READY_TIMEOUT_S": "3600",
+          "VLLM_HOST_IP": "127.0.0.1",
+          "VLLM_NO_USAGE_STATS": "1",
+          "VLLM_ROCM_USE_AITER": "1",
+          "VLLM_ROCM_USE_AITER_FUSION_SHARED_EXPERTS": "0",
+          "VLLM_ROCM_USE_AITER_MOE": "1",
+          "VLLM_USE_RUST_FRONTEND": "1"
+        },
+        "mounts": [
+          {
+            "source": "/data/nvme0/weights/GLM-5.3-Flash",
+            "target": "/model",
+            "read_only": true
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/09/glm53-flash-vllm035/cache",
+            "target": "/root/.cache/vllm",
+            "read_only": false
+          },
+          {
+            "source": "/data/nvme0/weights/scripts/2026/12/09/glm53-flash-vllm035/compat/rocm_aiter_mla_sparse.triton.py",
+            "target": "/usr/local/lib/python3.14/dist-packages/vllm/v1/attention/ops/rocm_aiter_mla_sparse.py",
+            "read_only": true,
+            "sha256": "76832f2e13c47a48c008343e17007e0e744ca08b99e42927184e193cd34a2761"
+          }
+        ],
+        "docker": {
+          "NetworkMode": "host",
+          "IpcMode": "host",
+          "PidMode": "",
+          "Privileged": false,
+          "SecurityOpt": [
+            "seccomp=unconfined",
+            "label=disable"
+          ],
+          "Devices": [
+            {
+              "PathOnHost": "/dev/kfd",
+              "PathInContainer": "/dev/kfd",
+              "CgroupPermissions": "rwm"
+            },
+            {
+              "PathOnHost": "/dev/dri",
+              "PathInContainer": "/dev/dri",
+              "CgroupPermissions": "rwm"
+            }
+          ],
+          "GroupAdd": [
+            "44",
+            "993"
+          ],
+          "Ulimits": [
+            {
+              "Name": "memlock",
+              "Hard": -1,
+              "Soft": -1
+            },
+            {
+              "Name": "nofile",
+              "Hard": 1048576,
+              "Soft": 1048576
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
