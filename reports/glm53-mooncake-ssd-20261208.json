@@ -1,0 +1,67 @@
+{
+  "benchmark_date_utc": "2026-12-08",
+  "model": "GLM-5.3",
+  "platform": {
+    "gpu": "MI300X",
+    "gpu_count": 8,
+    "tensor_parallel_size": 8
+  },
+  "configuration": {
+    "vllm_version": "0.34.0rc1.dev398+g153dc0464",
+    "mooncake_rocm_version": "0.3.14",
+    "store_mode": "standalone-store",
+    "transport": "tcp",
+    "kv_cache_dtype": "fp8_e4m3",
+    "gpu_kv_tokens": 100032,
+    "max_model_len": 65536,
+    "mtp_draft_tokens": 5,
+    "dram_kv_pool_bytes": 2147483648,
+    "nvme_quota_bytes": 68719476736,
+    "ssd_restore_staging_bytes": 4294967296,
+    "ssd_restore_buffer_lease_ms_for_tp8_probes": 60000,
+    "ssd_io_mode": "O_DIRECT with non-fixed-buffer io_uring"
+  },
+  "single_gpu_ssd_restore": {
+    "ssd_objects_per_pass": 60,
+    "restored_bytes_per_pass": 185886720,
+    "pass_wall_seconds": [
+      0.2584204949962441,
+      0.19284496299223974,
+      0.20202493100077845
+    ],
+    "total_payload_bytes": 557660160,
+    "physical_nvme_read_bytes": 558329856,
+    "weighted_payload_gb_s": 0.853617578643371,
+    "payload_hashes_match": true
+  },
+  "tp8_ssd_restore_recall": {
+    "concurrent_requests": 1,
+    "input_tokens": 4096,
+    "ssd_restored_prefix_tokens": 4032,
+    "successful_ranks": 8,
+    "failed_keys": 0,
+    "aggregate_payload_bytes": 1561448448,
+    "physical_nvme_read_bytes": 1563459584,
+    "restore_window_seconds": 2.22493314743042,
+    "aggregate_payload_gb_s": 0.7017956695927338,
+    "ttft_seconds": {
+      "gpu_prefix_hit": 0.28284519602311775,
+      "cold_recompute": 0.4349868349963799,
+      "ssd_restore": 2.4894511949969456
+    },
+    "exact_answer_all_paths": true
+  },
+  "tp8_random_token_probe": {
+    "input_tokens": 4096,
+    "ssd_restored_prefix_tokens": 4032,
+    "successful_ranks": 8,
+    "aggregate_payload_gb_s": 0.7071309508644253,
+    "generation_token_sequences_match_across_cache_paths": false
+  },
+  "kcoder_concurrent_restore": {
+    "users": 4,
+    "status": "failed",
+    "error": "BUFFER_OVERFLOW",
+    "stable_output_tok_s": null
+  }
+}
